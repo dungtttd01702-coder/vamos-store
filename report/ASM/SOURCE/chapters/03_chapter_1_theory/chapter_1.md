@@ -1,185 +1,116 @@
-# CHƯƠNG I: CƠ SỞ LÝ THUYẾT (THEORETICAL FOUNDATION)
+<!-- PAGEBREAK -->
 
----
+# CHƯƠNG I: CƠ SỞ LÝ THUYẾT
 
-## 1. MÔ HÌNH CÔNG NGHỆ CLIENT - SERVER
+## 1. MÔ HÌNH CLIENT - SERVER
 
-### 1.1. Khái niệm và nguyên lý hoạt động
+- **Khái niệm:** Client - Server là mô hình kiến trúc mạng phân tán chia hệ thống thành hai thành phần: máy khách (Client) gửi yêu cầu dịch vụ và máy chủ (Server) tiếp nhận, xử lý nghiệp vụ, truy xuất dữ liệu và trả kết quả phản hồi qua giao thức HTTP/HTTPS.
+- **Nguyên lý hoạt động:** Trình duyệt phía Client gửi HTTP Request tới địa chỉ máy chủ. Express Server tiếp nhận Request, thực thi kiểm tra phiên, truy vấn SQL Server, kết xuất HTML thông qua Pug và trả HTTP Response về trình duyệt hiển thị.
 
-Mô hình Client - Server (Máy khách - Máy chủ) là một kiến trúc mạng máy tính phân tán, trong đó các tác vụ được phân chia rõ ràng giữa hai thành phần chính:
+![Hình 1: Mô hình Client - Server trong ứng dụng web](images/hinh_01_client_server.png)
 
-- **Client (Máy khách):** Là các thiết bị đầu cuối của người dùng (máy tính để bàn, laptop, máy tính bảng, điện thoại thông minh) chạy các trình duyệt web (Google Chrome, Mozilla Firefox, Microsoft Edge, Safari). Client có nhiệm vụ gửi các yêu cầu dịch vụ (HTTP/HTTPS Requests) đến máy chủ và hiển thị kết quả (HTML/CSS/JavaScript) nhận về cho người dùng.
-- **Server (Máy chủ):** Là hệ thống máy tính chuyên dụng có cấu hình mạnh, chạy liên tục và tiếp nhận các yêu cầu từ Client. Server đảm nhận các tác vụ xử lý logic nghiệp vụ, xác thực danh tính, truy xuất và lưu trữ dữ liệu vào Cơ sở dữ liệu, sau đó đóng gói phản hồi (HTTP Responses) gửi trả về cho Client.
+*Hình 1: Mô hình Client - Server trong ứng dụng web*
 
-<div align="center">
-  <img src="images/hinh_01_client_server.png" alt="Hình 1: Mô hình Client - Server trong ứng dụng web" style="max-width: 65%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin: 15px 0;" />
-  <p><em>Hình 1: Mô hình Client - Server trong ứng dụng web</em></p>
-</div>
+- **Ưu điểm và hạn chế:**
+  - *Ưu điểm:* Tập trung hóa dữ liệu và logic nghiệp vụ tại máy chủ, dễ kiểm soát bảo mật, đồng bộ dữ liệu trên mọi thiết bị truy cập.
+  - *Hạn chế:* Máy chủ có thể bị quá tải nếu lượng truy cập đồng thời tăng cao mà chưa có cơ chế cân bằng tải hoặc tối ưu truy vấn.
+- **Lý do lựa chọn:** Phù hợp với hệ thống thương mại điện tử cần bảo mật giá bán, tồn kho và quy trình thanh toán COD ở phía máy chủ.
+- **Áp dụng thực tế trong VAMOS STORE:** Ứng dụng chạy theo cơ chế Server-Side Rendering (SSR) tại cổng `3000` (`server.js`), xử lý toàn bộ nghiệp vụ mua hàng, kho và quản trị trên Server trước khi trả HTML về trình duyệt.
 
-### 1.2. Ứng dụng trong hệ thống VAMOS STORE
+## 2. NGÔN NGỮ JAVASCRIPT VÀ NODE.JS
 
-Trong hệ thống VAMOS STORE, mô hình Client - Server được ứng dụng theo cơ chế **Server-Side Rendering (SSR)**:
-
-- Khi khách hàng truy cập xem danh sách giày dép hoặc bấm đặt hàng, trình duyệt gửi request về Node.js Server.
-- Server tiếp nhận request, gọi xuống Microsoft SQL Server 2022 để lấy dữ liệu sản phẩm, biến thể kho, sau đó sử dụng Template Engine Pug để biên dịch trực tiếp thành mã HTML hoàn chỉnh và trả về cho trình duyệt.
-- **Ưu điểm áp dụng:** Giúp trang web tải nhanh, cải thiện khả năng lập chỉ mục tìm kiếm (SEO) cho các sản phẩm giày, đồng thời giữ mã nguồn xử lý giá và logic kho phía máy chủ tránh lộ ra trình duyệt.
-
----
-
-## 2. NGÔN NGỮ JAVASCRIPT VÀ NỀN TẢNG NODE.JS
-
-### 2.1. Ngôn ngữ JavaScript (ES6+)
-
-JavaScript là ngôn ngữ lập trình thông dịch bậc cao, hướng đối tượng dựa trên prototype, ban đầu được phát triển để tạo các hiệu ứng tương tác trên trình duyệt web. Cùng với sự phát triển mạnh mẽ của tiêu chuẩn ECMAScript (đặc biệt từ phiên bản ES6/ES2015 trở đi), JavaScript đã trang bị các tính năng ngôn ngữ hiện đại:
-
-- Cú pháp `async/await` và `Promise` giúp xử lý các tác vụ bất đồng bộ một cách trực quan, tránh hiện tượng "Callback Hell".
-- `Arrow functions`, `Destructuring assignment`, `Spread/Rest operator` giúp viết mã ngắn gọn, rõ ràng và dễ bảo trì.
-- `Classes` và cú pháp module `import/export` hoặc `CommonJS` hỗ trợ lập trình hướng đối tượng và module hóa chuẩn mực.
-
-### 2.2. Nền tảng Node.js
-
-Node.js là một môi trường thực thi mã JavaScript đa nền tảng, mã nguồn mở, hoạt động bên ngoài trình duyệt web, được xây dựng trên nền tảng JavaScript Engine V8 của Google Chrome.
-
-- **Kiến trúc hướng sự kiện (Event-driven):** Node.js vận hành dựa trên cơ chế phát và lắng nghe sự kiện, giúp hệ thống phản hồi cực nhanh với các hành động của người dùng.
-- **Cơ chế I/O bất đồng bộ, không phong tỏa (Non-blocking I/O) và Vòng lặp sự kiện (Event Loop):** Thay vì tạo ra một luồng (thread) mới cho mỗi request như kiến trúc truyền thống đa luồng (multi-threaded) của Java hay PHP, Node.js sử dụng một luồng đơn (Single Thread) để xử lý hàng ngàn kết nối đồng thời mà không bị nghẽn I/O trong lúc chờ truy vấn cơ sở dữ liệu.
-- **Lý do lựa chọn cho VAMOS STORE:** Nền tảng Node.js cho phép đội ngũ phát triển sử dụng duy nhất một ngôn ngữ JavaScript xuyên suốt từ Backend đến Frontend, xử lý I/O bất đồng bộ hiệu quả cho bài toán thương mại điện tử cần nhiều truy vấn duyệt sản phẩm và đặt hàng đồng thời.
-
----
+- **Khái niệm:** JavaScript (chuẩn ES6+) là ngôn ngữ lập trình thông dịch bậc cao, hỗ trợ lập trình hướng đối tượng và bất đồng bộ (`Promise`, `async/await`). Node.js là môi trường thực thi JavaScript phía máy chủ xây dựng trên V8 Engine.
+- **Nguyên lý hoạt động:** Node.js vận hành theo cơ chế đơn luồng kết hợp vòng lặp sự kiện (Event Loop) và I/O bất đồng bộ không phong tỏa (Non-blocking I/O), cho phép tiếp nhận nhiều kết nối đồng thời trong khi chờ phản hồi từ CSDL.
+- **Ưu điểm và hạn chế:**
+  - *Ưu điểm:* Dùng chung một ngôn ngữ JavaScript cho cả Backend và Frontend, hệ sinh thái `npm` phong phú, xử lý tác vụ I/O web nhanh.
+  - *Hạn chế:* Không phù hợp cho các tác vụ tính toán CPU nặng kéo dài trên luồng chính; cần xử lý lỗi bất đồng bộ chặt chẽ.
+- **Lý do lựa chọn:** Đội ngũ phát triển quen thuộc với hệ sinh thái JavaScript, giúp rút ngắn thời gian xây dựng cả server Express và các script tương tác DOM phía trình duyệt.
+- **Áp dụng thực tế trong VAMOS STORE:** Toàn bộ tầng xử lý Backend (`src/controllers/`, `src/services/`, `src/repositories/`), worker chạy nền (`src/workers/loyalty.worker.js`) và tập lệnh kiểm thử (`tests/`) được viết bằng JavaScript trên nền Node.js.
 
 ## 3. FRAMEWORK EXPRESS.JS
 
-### 3.1. Tổng quan về Express.js
+- **Khái niệm:** Express.js là web framework tối giản và linh hoạt dành cho Node.js, cung cấp bộ công cụ xây dựng ứng dụng web SSR và REST API.
+- **Nguyên lý hoạt động:** Mỗi yêu cầu HTTP đi qua chuỗi Middleware tuần tự (`helmet`, `session`, `csrf`, `auth`) trước khi được bộ định tuyến (`Router`) chuyển tới hàm Controller tương ứng.
+- **Ưu điểm và hạn chế:**
+  - *Ưu điểm:* Nhẹ, dễ cấu hình, hỗ trợ Middleware linh hoạt và tích hợp trực tiếp với các Template Engine như Pug.
+  - *Hạn chế:* Không áp đặt sẵn cấu trúc thư mục cố định, đòi hỏi nhóm phát triển tự quy ước phân lớp rõ ràng.
+- **Lý do lựa chọn:** Phù hợp với quy mô đồ án web thương mại điện tử, cho phép kiểm soát chặt chẽ từng tầng bảo mật và luồng xử lý.
+- **Áp dụng thực tế trong VAMOS STORE:** `src/app.js` cấu hình 11 tệp định tuyến trong `src/routes/` (gồm khu vực công khai, tài khoản khách hàng, VAMOS CLUB và 30 endpoints quản trị trong `admin.routes.js`).
 
-Express.js là một web framework mã nguồn mở tối giản (minimalist), linh hoạt và phổ biến hàng đầu dành cho Node.js. Express.js cung cấp một tập hợp các tính năng cốt lõi mạnh mẽ để phát triển các ứng dụng web và API:
+## 4. MÔ HÌNH MVC VÀ KIẾN TRÚC HYBRID MVC
 
-- **Hệ thống định tuyến (Routing):** Quản lý điều hướng URL request (GET, POST, PUT, DELETE) đến các controller xử lý tương ứng một cách mạch lạc.
-- **Cơ chế Middleware:** Là các hàm trung gian có quyền truy cập vào đối tượng request (`req`), response (`res`) và hàm `next()` trong chu trình xử lý. Middleware được dùng để xác thực quyền đăng nhập, ghi log, phân tích dữ liệu form (`body-parser`), quản lý phiên và xử lý lỗi tập trung.
-- **Tích hợp Template Engine linh hoạt:** Hỗ trợ kết nối liền mạch với Pug để kết xuất giao diện HTML phía máy chủ.
+- **Khái niệm:** MVC (Model - View - Controller) là mẫu kiến trúc chia tách ứng dụng thành ba phần: Model (dữ liệu và logic nghiệp vụ), View (giao diện hiển thị) và Controller (tiếp nhận yêu cầu và điều phối).
 
-### 3.2. Vai trò trong dự án VAMOS STORE
+![Hình 2: Mô hình kiến trúc MVC](images/hinh_02_mvc.png)
 
-Express.js đóng vai trò là "bộ xương sống" kết nối toàn bộ hệ thống VAMOS STORE:
+*Hình 2: Mô hình kiến trúc MVC*
 
-- Phân tách mạch lạc giữa các route công khai cho khách hàng (`/products`, `/cart`, `/checkout`) và các route quản trị bảo mật (`/admin/products`, `/admin/orders`, `/admin/inventory`).
-- Cung cấp các Middleware kiểm tra vai trò (`requireAdmin`, `sessionContextMiddleware`): ngăn chặn khách vãng lai chưa đăng nhập truy cập trang thanh toán, ngăn chặn khách hàng thông thường truy cập trái phép vào các trang quản trị của Admin.
+- **Nguyên lý hoạt động:** Client gửi yêu cầu tới Route/Controller. Controller gọi tầng nghiệp vụ hoặc truy xuất dữ liệu từ CSDL, sau đó truyền dữ liệu sang View (Pug) để kết xuất giao diện HTML trả về cho người dùng.
 
----
+![Hình 3: Luồng xử lý một Request trong kiến trúc ứng dụng](images/hinh_03_mvc_flow.png)
 
-## 4. MÔ HÌNH MVC VÀ KIẾN TRÚC THỰC THI (APPLICATION ARCHITECTURE)
+*Hình 3: Luồng xử lý một Request trong kiến trúc ứng dụng*
 
-### 4.1. Khái niệm Model - View - Controller (MVC)
+- **Ưu điểm và hạn chế:**
+  - *Ưu điểm:* Tách biệt giao diện khỏi logic xử lý, dễ bảo trì và phân công công việc giữa các thành viên.
+  - *Hạn chế:* Nếu không kiểm soát tốt, Controller dễ phình to hoặc truy xuất CSDL không đồng nhất giữa các phân hệ.
+- **Lý do lựa chọn:** Đáp ứng tốt yêu cầu tách biệt giao diện Pug và logic SQL Server trong Node.js/Express.
+- **Áp dụng thực tế trong VAMOS STORE (Hybrid MVC):** Hệ thống thực tế vận hành theo kiến trúc **Hybrid MVC** phù hợp độ phức tạp từng phân hệ (không đồng nhất 5 tầng ở mọi route):
+  - **Mô hình 3 tầng (`Controller -> Service -> Repository -> DB`):** `HomeController`, `ProductController`, `WishlistController`.
+  - **Mô hình qua Service (`Controller -> Service -> DB`):** `LoyaltyController` (`LoyaltyService`, `ReviewService`).
+  - **Mô hình hỗn hợp (`Controller -> Service` kết hợp `database.js`):** `CheckoutController`, `AccountController`, `AdminController`.
+  - **Mô hình 2 tầng trực tiếp (`Controller -> DB`):** `AuthController`, `CartController`.
 
-Mô hình MVC là một mẫu kiến trúc phần mềm kinh điển trong công nghệ web, chia tách ứng dụng thành ba thành phần độc lập:
+![Hình 4: Cấu trúc tầng thực tế trong VAMOS STORE](images/hinh_04_mvc_layers.png)
 
-1. **Model (Mô hình dữ liệu):** Đại diện cho dữ liệu và các quy tắc nghiệp vụ lưu trữ. Model tương tác trực tiếp với hệ quản trị cơ sở dữ liệu để thực hiện các thao tác CRUD (Create, Read, Update, Delete).
-2. **View (Giao diện hiển thị):** Chịu trách nhiệm trực quan hóa dữ liệu nhận được từ Controller thành giao diện HTML mà người dùng nhìn thấy trên trình duyệt.
-3. **Controller (Bộ điều khiển):** Tiếp nhận yêu cầu từ View/Client, điều phối các thao tác xử lý nghiệp vụ, gọi Model để lấy dữ liệu và chỉ định View tương ứng để render kết quả trả về.
+*Hình 4: Cấu trúc tầng thực tế trong VAMOS STORE*
 
-<div align="center">
-  <img src="images/hinh_02_mvc.png" alt="Hình 2: Mô hình kiến trúc MVC phân lớp" style="max-width: 70%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin: 15px 0;" />
-  <p><em>Hình 2: Mô hình kiến trúc MVC phân lớp</em></p>
-</div>
+## 5. TEMPLATE ENGINE PUG
 
-<div align="center">
-  <img src="images/hinh_03_mvc_flow.png" alt="Hình 3: Luồng xử lý một Request trong kiến trúc phân lớp" style="max-width: 85%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin: 15px 0;" />
-  <p><em>Hình 3: Luồng xử lý một Request trong kiến trúc phân lớp</em></p>
-</div>
-
-### 4.2. Hiện thực Kiến trúc thực tế trong VAMOS STORE (Hybrid MVC)
-
-Để phù hợp với độ phức tạp của từng phân hệ, hệ thống VAMOS STORE hiện vận hành theo mô hình **Hybrid MVC** (không đồng nhất 5 tầng ở toàn bộ ứng dụng):
-
-- **Mô hình Ba tầng (`Controller -> Service -> Repository -> Database`):** Áp dụng cho phân hệ Trang chủ (`HomeController`), Danh mục & Sản phẩm (`ProductController` -> `ProductService` -> `ProductRepository`) và Danh sách yêu thích (`WishlistController` -> `WishlistService` -> `WishlistRepository`).
-- **Mô hình qua Service (`Controller -> Service -> Database`):** Áp dụng cho phân hệ VAMOS CLUB (`LoyaltyController` -> `LoyaltyService`, `ReviewService`).
-- **Mô hình Hỗn hợp (`Controller -> Service` kết hợp gọi `database.js`):** Áp dụng cho `CheckoutController` (`OrderService` + `query`), `AccountController` (`OrderService`, `WishlistService` + `query`) và `AdminController` (`OrderService` + `getPool`/`query`).
-- **Mô hình Hai tầng trực tiếp (`Controller -> Database`):** Áp dụng cho `AuthController` và `CartController` (gọi trực tiếp `database.js`); ngoài ra `info.routes.js` gọi trực tiếp `ProductService`.
-
-<div align="center">
-  <img src="images/hinh_04_mvc_layers.png" alt="Hình 4: Chi tiết cấu trúc tầng trong kiến trúc phân lớp VAMOS STORE" style="max-width: 85%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin: 15px 0;" />
-  <p><em>Hình 4: Chi tiết cấu trúc tầng trong kiến trúc phân lớp VAMOS STORE</em></p>
-</div>
-
----
-
-## 5. TEMPLATE ENGINE PUG (JADE)
-
-### 5.1. Khái niệm và đặc điểm
-
-Pug (trước đây có tên là Jade) là một công cụ tạo mẫu (Template Engine) hiệu năng cao dành cho Node.js:
-
-- **Cú pháp tối giản dựa trên thụt lề (Indentation-based):** Pug loại bỏ hoàn toàn các thẻ đóng `</...>` và dấu ngoặc nhọn `< >` rườm rà của HTML truyền thống, giúp mã nguồn giao diện gọn gàng hơn từ 30% đến 50%.
-- **Kế thừa giao diện (Template Inheritance):** Hỗ trợ cơ chế kế thừa thông qua từ khóa `extends` và ghi đè nội dung theo từng vùng bằng `block`. Điều này cho phép xây dựng một layout khung chuẩn (`layout.pug`) chứa Header, Navigation, Footer dùng chung, các trang con chỉ cần chèn nội dung đặc thù.
-- **Tính năng Mixin:** Cho phép đóng gói các đoạn giao diện lặp lại (như Card sản phẩm, Badge trạng thái đơn hàng, Hộp thoại xác nhận) thành các hàm tái sử dụng linh hoạt.
-
-```pug
-//- Ví dụ cú pháp Pug kế thừa layout trong VAMOS STORE
-extends ../layouts/main.pug
-
-block content
-  div(class="container mx-auto px-4 py-8")
-    h1(class="text-2xl font-bold text-gray-900") Danh sách giày Sneaker
-    div(class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-6")
-      each product in products
-        +productCard(product)
-```
-
----
+- **Khái niệm:** Pug là Template Engine hỗ trợ kết xuất HTML phía máy chủ dựa trên cú pháp thụt lề gọn nhẹ, loại bỏ thẻ đóng mở rườm rà.
+- **Nguyên lý hoạt động:** Express truyền dữ liệu JSON từ Controller vào tệp `.pug`. Bộ biên dịch Pug thực hiện nội suy biến, vòng lặp, điều kiện và kế thừa layout (`extends`, `block`, `include`) để sinh mã HTML hoàn chỉnh.
+- **Ưu điểm và hạn chế:**
+  - *Ưu điểm:* Tái sử dụng bố cục header/footer/sidebar dễ dàng, tự động escape dữ liệu xuất ra (`#{}`) giúp hạn chế lỗi XSS.
+  - *Hạn chế:* Nhạy cảm với lỗi thụt lề khoảng trắng/tab nếu không có bước kiểm tra cú pháp tự động.
+- **Lý do lựa chọn:** Hỗ trợ SSR nhanh, thân thiện với SEO trang sản phẩm giày và tích hợp tự nhiên với Express.js.
+- **Áp dụng thực tế trong VAMOS STORE:** Hệ thống sử dụng **43 tệp `.pug`** trong `src/views/` (gồm layouts, partials và các trang Guest, Customer, Admin), được kiểm tra cú pháp 100% bằng `tests/validate_pug.js`.
 
 ## 6. CSS FRAMEWORK TAILWIND CSS
 
-### 6.1. Triết lý Utility-first CSS
+- **Khái niệm:** Tailwind CSS là CSS Framework theo hướng Utility-First, cung cấp các lớp CSS nguyên tử để thiết kế giao diện trực tiếp trên HTML/Pug.
+- **Nguyên lý hoạt động:** Công cụ Tailwind CLI quét toàn bộ tệp `.pug` và `.js` để biên dịch ra tệp CSS tối giản chỉ chứa các lớp thực sự được sử dụng.
+- **Ưu điểm và hạn chế:**
+  - *Ưu điểm:* Xây dựng giao diện responsive nhanh với các breakpoint (`sm`, `md`, `lg`), đồng bộ bảng màu và khoảng cách.
+  - *Hạn chế:* Chuỗi class trên thẻ HTML có thể dài nếu không gom nhóm component hợp lý.
+- **Lý do lựa chọn:** Giúp nhóm thiết kế nhanh các giao diện cửa hàng, giỏ hàng, bảng quản trị Admin và màn hình VAMOS CLUB trên cả Desktop và Mobile.
+- **Áp dụng thực tế trong VAMOS STORE:** Biên dịch từ `src/public/css/input.css` sang `src/public/css/style.css`, phục vụ toàn bộ layout storefront và trang quản trị.
 
-Khác với các CSS framework truyền thống cung cấp sẵn các component cố định (như Bootstrap hay Semantic UI với các class `.btn`, `.card` bị đóng khung phong cách), Tailwind CSS là một framework theo định hướng **Utility-first**:
+## 7. CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER
 
-- Cung cấp hàng ngàn class tiện ích cấp thấp (low-level utility classes) phản ánh trực tiếp các thuộc tính CSS như khoảng cách (`p-4`, `m-2`), căn chỉnh bố cục Flexbox/Grid (`flex`, `grid-cols-4`), màu sắc (`bg-coral-500`, `text-charcoal-900`), và trạng thái hover/focus (`hover:bg-coral-600`).
-- **Khả năng Responsive linh hoạt:** Tích hợp sẵn các tiền tố breakpoint (`sm:`, `md:`, `lg:`, `xl:`) giúp điều chỉnh bố cục website thích ứng trên các kích thước màn hình phổ biến mà không cần viết nhiều media query thủ công.
-- **Tối ưu hóa dung lượng (PurgeCSS / JIT Mode):** Bộ biên dịch Just-In-Time (JIT) của Tailwind chỉ xuất ra các class CSS thực sự được sử dụng trong mã nguồn Pug, giúp file stylesheet production cực nhẹ (thường dưới 20KB), tăng tốc độ tải trang đáng kể.
+- **Khái niệm:** Microsoft SQL Server là hệ quản trị cơ sở dữ liệu quan hệ (RDBMS) hỗ trợ chuẩn T-SQL, giao dịch ACID, khóa mức dòng và chỉ mục nâng cao.
+- **Nguyên lý hoạt động:** Dữ liệu được tổ chức thành các bảng có khóa chính (PK), khóa ngoại (FK), ràng buộc kiểm tra (CHECK) và chỉ mục (Index). Các truy vấn được thực thi thông qua Connection Pool và Transaction để đảm bảo tính nhất quán.
+- **Ưu điểm và hạn chế:**
+  - *Ưu điểm:* Cơ chế khóa bi quan (`UPDLOCK, ROWLOCK`) và `Filtered Unique Index` rất mạnh cho bài toán giữ tồn kho và dữ liệu duy nhất có điều kiện.
+  - *Hạn chế:* Tiêu tốn tài nguyên bộ nhớ nhiều hơn các hệ CSDL nhẹ khi chạy container cục bộ.
+- **Lý do lựa chọn:** Phù hợp với bài toán quản lý tồn kho giày theo biến thể SKU, lưu vết thẻ kho và xử lý giao dịch đặt hàng COD an toàn.
+- **Áp dụng thực tế trong VAMOS STORE:** Schema chính thức gồm **28 bảng vật lý** (233 cột, 36 FK, 58 CHECK, 62 Indexes), triển khai trên SQL Server 2022 trong `docker-compose.yml` và kiểm thử trên SQL Server 2025 RTM cục bộ.
 
----
+## 8. CƠ CHẾ XÁC THỰC SESSION VÀ BẢO MẬT BCRYPT
 
-## 7. HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER
+- **Khái niệm:** Session-based Authentication lưu trạng thái phiên đăng nhập ở phía máy chủ và cấp cho trình duyệt một `Session ID` qua cookie bảo mật (`HttpOnly`, `SameSite`). Bcrypt là hàm băm mật khẩu một chiều có tích hợp muối ngẫu nhiên (salt).
+- **Nguyên lý hoạt động:** Khi đăng ký, mật khẩu gốc được băm bằng `bcryptjs` (`salt rounds = 10`) trước khi lưu vào `users.password_hash`. Khi đăng nhập thành công, hệ thống tạo mới/tái sinh session (`req.session.regenerate`) để chống tấn công Session Fixation.
+- **Ưu điểm và hạn chế:**
+  - *Ưu điểm:* Máy chủ chủ động thu hồi phiên ngay khi khóa tài khoản (`status = 'locked'`) hoặc đăng xuất; mật khẩu không thể giải mã ngược.
+  - *Hạn chế:* Cần lưu trữ session tập trung (hoặc store phù hợp) nếu mở rộng chạy nhiều máy chủ song song.
+- **Lý do lựa chọn:** Đơn giản, an toàn cho ứng dụng SSR đa trang và hỗ trợ kiểm soát quyền tức thì theo vai trò `CUSTOMER` / `ADMIN`.
+- **Áp dụng thực tế trong VAMOS STORE:** Cấu hình trong `src/middlewares/auth.middleware.js`, `src/middlewares/csrf.middleware.js` và `src/controllers/auth.controller.js`.
 
-### 7.1. Tổng quan về Microsoft SQL Server (Docker 2022 / Local Test 2025)
+## 9. CÔNG NGHỆ DOCKER VÀ DOCKER COMPOSE
 
-Microsoft SQL Server là hệ quản trị cơ sở dữ liệu quan hệ (RDBMS) phổ biến do Microsoft phát triển. Trong dự án VAMOS STORE, cấu hình `docker-compose.yml` sử dụng image `mcr.microsoft.com/mssql/server:2022-latest` (**SQL Server 2022**), còn môi trường kiểm chứng cơ sở dữ liệu cục bộ (`vamos_store_test_db` và `vamos_store_db`) chạy trên **Microsoft SQL Server 2025 RTM (`17.0.1000.7`)**:
-
-- **Chuẩn hóa giao dịch ACID:** Hỗ trợ các đặc tính giao dịch **ACID** (Atomicity, Consistency, Isolation, Durability) qua giao dịch T-SQL.
-- **Khóa bi quan cấp dòng với gợi ý bảng (Table Hints):** Hỗ trợ cú pháp `SELECT ... WITH (UPDLOCK, ROWLOCK)`, cho phép giữ khóa cập nhật trên dòng dữ liệu biến thể trong suốt quá trình giao dịch để hạn chế tình trạng Race Condition (bán vượt tồn kho).
-- **Thực thi nghiêm ngặt ràng buộc CHECK & FOREIGN KEY:** SQL Server kiểm tra và thực thi chặt chẽ các biểu thức logic `CHECK` (giá tiền không âm, số lượng đặt hàng lớn hơn 0, ngày kết thúc lớn hơn ngày bắt đầu) và ràng buộc toàn vẹn tham chiếu.
-- **Bảng mã Unicode `NVARCHAR`:** Hỗ trợ lưu trữ đầy đủ văn bản tiếng Việt có dấu và bộ ký tự quốc tế.
-- **Chỉ mục có điều kiện (Filtered Unique Indexes):** Cho phép tạo ràng buộc duy nhất trên tập con dữ liệu, ví dụ bảo đảm mỗi người dùng chỉ có tối đa một địa chỉ giao hàng mặc định (`WHERE is_default = 1`).
-
----
-
-## 8. CƠ CHẾ XÁC THỰC VÀ QUẢN LÝ PHIÊN (AUTHENTICATION & SECURITY)
-
-### 8.1. Quản lý phiên làm việc máy chủ (Session-based Authentication)
-
-Hệ thống VAMOS STORE sử dụng thư viện `express-session` để duy trì trạng thái đăng nhập của người dùng:
-
-- Khi người dùng đăng nhập thành công với email và mật khẩu đúng, server khởi tạo một bản ghi session trong bộ nhớ máy chủ (MemoryStore) và cấp một mã định danh phiên ngẫu nhiên (Session ID mang tên cookie `vamos_sid`).
-- Session ID được mã hóa và gửi về trình duyệt qua cookie mang cờ `HttpOnly: true` (ngăn chặn mã độc JavaScript phía client đánh cắp cookie qua tấn công XSS) và `SameSite: 'lax'` (cân bằng giữa trải nghiệm điều hướng và bảo vệ chống tấn công giả mạo yêu cầu CSRF).
-- Mọi request tiếp theo từ trình duyệt tự động gửi kèm cookie này; middleware phía server (`sessionContextMiddleware`) sẽ đối soát phiên để trích xuất quyền hạn (`req.session.user.role`).
-
-### 8.2. Kỹ thuật băm mật khẩu một chiều với Bcryptjs
-
-- **Nguyên tắc an toàn:** Tuyệt đối không lưu mật khẩu của người dùng dưới dạng văn bản thuần (plaintext) trong cơ sở dữ liệu.
-- **Thuật toán Bcrypt:** Là hàm băm mật khẩu thích ứng (adaptive hash function), tích hợp cơ chế tự động sinh chuỗi muối ngẫu nhiên (Salt) và cấu hình chi phí tính toán (Work factor / Salt rounds >= 10), giúp làm chậm đáng kể quá trình dò tìm và giảm thiểu rủi ro trước các kỹ thuật tấn công tra cứu bảng cầu vồng (Rainbow Table) hoặc vét cạn (Brute-force).
-
----
-
-## 9. CÔNG NGHỆ CONTAINER HÓA DOCKER VÀ DOCKER COMPOSE
-
-### 9.1. Khái niệm Container và Docker
-
-Docker là nền tảng ảo hóa mức hệ điều hành (Containerization) cho phép đóng gói toàn bộ mã nguồn ứng dụng, môi trường thực thi Node.js, các gói phụ thuộc (npm dependencies) và cấu hình hệ thống vào một đơn vị độc lập gọi là **Container**.
-
-- Khác với máy ảo truyền thống (Virtual Machine) đòi hỏi cả một hệ điều hành khách (Guest OS) nặng nề, Docker Container chia sẻ chung nhân hệ điều hành máy chủ (Host OS Kernel), giúp khởi động tức thì chỉ trong vài giây và tiêu tốn rất ít tài nguyên phần cứng.
-
-### 9.2. Docker Compose trong VAMOS STORE
-
-Docker Compose là công cụ giúp định nghĩa và vận hành ứng dụng đa container (Multi-container applications) thông qua file cấu hình `docker-compose.yml`:
-
-- **Web Service (`vamos_store_app`):** Container chạy ứng dụng Node.js/Express, kết nối cổng 3000 ra môi trường ngoài.
-- **Database Service (`vamos_store_mssql`):** Container chạy hệ quản trị CSDL Microsoft SQL Server 2022 (`mcr.microsoft.com/mssql/server:2022-latest`), cấu hình ổ cứng gắn ngoài (Docker Volume `mssql_data`) để lưu trữ dữ liệu bền vững ngay cả khi container bị khởi động lại.
-- **Lợi ích ứng dụng:** Đảm bảo tính nhất quán cao của môi trường chạy ứng dụng giữa máy tính của các thành viên trong nhóm phát triển và máy chủ triển khai ("Build once, run anywhere").
+- **Khái niệm:** Docker là nền tảng đóng gói ứng dụng và môi trường phụ thuộc thành các Container độc lập; Docker Compose cho phép định nghĩa và khởi chạy đồng thời nhiều container qua tệp YAML.
+- **Nguyên lý hoạt động:** `Dockerfile` đóng gói mã nguồn Node.js theo mô hình multi-stage (`builder` và `runner` chạy bằng user `node` không đặc quyền). `docker-compose.yml` điều phối các dịch vụ `app`, `loyalty-worker` và `mssql` kết nối qua mạng nội bộ.
+- **Ưu điểm và hạn chế:**
+  - *Ưu điểm:* Đồng nhất môi trường giữa máy phát triển và máy chủ triển khai, tách biệt dịch vụ web, worker nền và CSDL.
+  - *Hạn chế:* Cần cài đặt Docker Engine và cấu hình biến môi trường đầy đủ trước khi khởi chạy.
+- **Lý do lựa chọn:** Giúp chuẩn hóa quá trình đóng gói ứng dụng Node.js + SQL Server 2022 + Worker chạy nền VAMOS CLUB.
+- **Áp dụng thực tế trong VAMOS STORE:** Đã cấu hình sẵn `Dockerfile` và `docker-compose.yml` trong thư mục gốc dự án (tuy nhiên quá trình chạy Docker thực tế trên máy hiện tại chưa được kiểm chứng do chưa cài Docker CLI).

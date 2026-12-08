@@ -1,430 +1,153 @@
-# CHƯƠNG III: TRIỂN KHAI MÃ NGUỒN (SYSTEM IMPLEMENTATION)
+<!-- PAGEBREAK -->
 
----
+# CHƯƠNG III: TRIỂN KHAI MÃ NGUỒN
 
-## 1. CẤU TRÚC MÃ NGUỒN DỰ ÁN
+## 1. CẤU TRÚC MÃ NGUỒN
 
-Hệ thống VAMOS STORE được tổ chức mã nguồn chuẩn mực trên nền tảng Node.js và framework Express.js, kết hợp giữa mô hình phân lớp doanh nghiệp (Service / Repository) cho các giao dịch phức tạp và mô hình trực tiếp (Two-Tier Direct Controller - Database) cho các phân hệ quản trị CRUD:
+Mã nguồn dự án VAMOS STORE được tổ chức theo mô hình **Hybrid MVC** với giao diện kết xuất phía máy chủ (Pug + Tailwind CSS) và tầng xử lý Node.js/Express tách bạch theo các thư mục chức năng:
 
-```
-vamos-store/
-├── server.js                      # Điểm khởi chạy tiến trình HTTP và kiểm tra kết nối DB
-├── package.json                   # Khai báo phụ thuộc (Node >=22, Express, mssql, pug, bcryptjs)
-├── docker-compose.yml             # Cấu hình đa container (Node.js App + MSSQL Server 2022)
-├── Dockerfile                     # Multi-stage Dockerfile tối ưu kích thước image
-├── src/
-│   ├── app.js                     # Cấu hình ứng dụng Express, Middleware bảo mật, Session, CSRF, i18n
-│   ├── config/
-│   │   ├── app.config.js          # Quản lý biến môi trường, cổng, session và MSSQL connection pool
-│   │   ├── database.js            # MSSQL Connection Pool, query() & withTransaction()
-│   │   └── db-guard.js            # Bảo vệ cô lập môi trường DB test/dev (allowlist)
-│   ├── routes/
-│   │   ├── index.js               # Điểm gắn kết định tuyến trung tâm (/admin, /products, /auth,...)
-│   │   ├── admin.routes.js        # Tuyến đường phân hệ quản trị Admin (30 endpoints bảo vệ bằng requireAdmin)
-│   │   ├── auth.routes.js         # Tuyến đường xác thực (đăng nhập, đăng ký, đăng xuất)
-│   │   ├── product.routes.js      # Tuyến đường duyệt và tìm kiếm sản phẩm cửa hàng
-│   │   ├── cart.routes.js         # Tuyến đường quản lý giỏ hàng trực tuyến
-│   │   ├── checkout.routes.js     # Tuyến đường đặt hàng thanh toán COD
-│   │   ├── account.routes.js      # Tuyến đường hồ sơ cá nhân, sổ địa chỉ và lịch sử đơn hàng
-│   │   ├── home.routes.js         # Tuyến đường trang chủ, danh mục nổi bật, banner
-│   │   ├── info.routes.js         # Tuyến đường thông tin giới thiệu, chính sách, khuyến mãi
-│   │   ├── loyalty.routes.js      # Tuyến đường VAMOS CLUB Rewards & Review-to-Earn
-│   │   └── wishlist.routes.js     # Tuyến đường API danh sách sản phẩm yêu thích
-│   ├── controllers/
-│   │   ├── admin.controller.js    # Quản trị viên: Dashboard KPI, SP, Kho, Đơn, Voucher, Khách, Banner
-│   │   ├── auth.controller.js     # Xử lý đăng ký (bcryptjs + cấp Cart), đăng nhập, session
-│   │   ├── product.controller.js  # Duyệt danh mục, bộ lọc đa tiêu chí, chi tiết SP, live search
-│   │   ├── cart.controller.js     # Quản lý giỏ hàng trực tuyến (Two-Tier Direct DB)
-│   │   ├── checkout.controller.js # Điều phối giao diện đặt hàng COD
-│   │   ├── account.controller.js  # Hồ sơ, đổi mật khẩu, sổ địa chỉ, lịch sử đơn, hủy đơn
-│   │   ├── home.controller.js     # Trang chủ, slider banner, sản phẩm mới, top bán chạy
-│   │   ├── loyalty.controller.js  # Đổi voucher từ điểm và gửi đánh giá đơn hàng nhận điểm
-│   │   └── wishlist.controller.js # Thao tác danh sách yêu thích
-│   ├── services/
-│   │   ├── order.service.js       # Transaction đặt hàng COD, khóa bi quan, trừ kho, voucher, hoàn hủy
-│   │   ├── product.service.js     # Nghiệp vụ lọc sản phẩm, định dạng hiển thị
-│   │   ├── wishlist.service.js    # Nghiệp vụ quản lý danh sách yêu thích
-│   │   ├── loyalty.service.js     # Nghiệp vụ ví điểm, sổ cái idempotent, lô điểm FEFO & đổi thưởng
-│   │   ├── review.service.js      # Nghiệp vụ đánh giá sản phẩm nhận điểm & upload media
-│   │   └── loyaltyScheduler.service.js # Điều phối xử lý chu kỳ xếp hạng & hết hạn điểm
-│   ├── models/
-│   │   └── repositories/
-│   │       ├── product.repository.js  # Thao tác CSDL danh mục và sản phẩm
-│   │       └── wishlist.repository.js # Thao tác CSDL bảng wishlist_items
-│   ├── middlewares/
-│   │   ├── auth.middleware.js     # requireAuth, requireAdmin (RBAC), sessionContextMiddleware
-│   │   ├── csrf.middleware.js     # Bảo vệ chống tấn công CSRF
-│   │   ├── error.middleware.js    # Bắt và xử lý lỗi tập trung, giao diện 404/500
-│   │   ├── i18n.middleware.js     # Hỗ trợ đa ngôn ngữ Server-Side Rendering
-│   │   ├── rateLimit.middleware.js# Giới hạn tần suất gửi request nhạy cảm
-│   │   └── upload.middleware.js   # Kiểm soát upload ảnh sản phẩm / review media (multer)
-│   ├── jobs/                      # Tác vụ xử lý chu kỳ loyalty & backfill
-│   ├── workers/                   # Worker chạy nền loyaltyWorker.js
-│   ├── utils/
-│   │   ├── validator.js           # Bộ tiền kiểm tra dữ liệu đầu vào
-│   │   ├── dateTime.js            # Chuẩn hóa thời gian UTC / múi giờ Việt Nam
-│   │   └── loyaltyCycle.js        # Logic tính chu kỳ xếp hạng 12 tháng VAMOS CLUB
-│   ├── views/                     # Template Engine Pug
-│   │   ├── layouts/               # Layout dùng chung (main.pug, admin.pug, customer.pug)
-│   │   ├── pages/                 # Giao diện các trang nghiệp vụ
-│   │   └── partials/              # Header, footer, admin-nav
-│   └── public/                    # Static assets
-│       ├── css/style.css          # Stylesheet biên dịch từ Tailwind CSS
-│       └── js/main.js             # JavaScript tương tác client (live search, modal, filter)
-└── database/
-    ├── mssql_schema.sql           # Kịch bản DDL Microsoft SQL Server đầy đủ 28 bảng
-    └── migrations/                # Chuỗi 9 migration tuần tự (001 - 009)
+- **Frontend (Views & Static Assets):**
+```text
+src/
+├── public/
+│   ├── css/ (input.css, style.css)
+│   ├── images/ (logos, banners, placeholders)
+│   └── js/ (main.js - xử lý tương tác UI, live-search, variant selector)
+└── views/
+    ├── layouts/ (main.pug, admin.pug)
+    ├── partials/ (header.pug, footer.pug, product-card.pug)
+    └── pages/ (home.pug, auth/, products/, cart/, checkout/, account/, admin/, info/, errors/)
 ```
 
----
+- **Backend (Routes, Middlewares, Controllers, Services, Repositories, Database):**
+```text
+src/
+├── app.js (Khởi tạo Express, Helmet, Session, CSRF, gắn 11 route modules)
+├── config/ (app.config.js, database.js, db-guard.js)
+├── middlewares/ (auth.middleware.js, csrf.middleware.js, error.middleware.js, upload.middleware.js)
+├── routes/ (home, auth, product, cart, checkout, account, wishlist, loyalty, admin, info, index)
+├── controllers/ (auth, home, product, cart, checkout, account, wishlist, loyalty, admin)
+├── services/ (product.service.js, order.service.js, wishlist.service.js, loyalty.service.js, review.service.js, loyaltyScheduler.service.js)
+├── repositories/ (product.repository.js, wishlist.repository.js)
+├── jobs/ & workers/ (loyalty.worker.js - xử lý tác vụ nền VAMOS CLUB)
+└── utils/ (validator.js, dateTime.js)
+database/
+├── mssql_schema.sql (Schema nền tảng)
+└── migrations/ (001_initial_schema.sql ... 009_standardize_utc_timestamp_defaults.sql)
+```
 
-## 2. KẾT NỐI VÀ QUẢN TRỊ CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER
+## 2. KẾT NỐI CƠ SỞ DỮ LIỆU
 
-### 2.1. Cấu hình MSSQL Connection Pool & Tham số hóa truy vấn
-
-Hệ thống sử dụng trình điều khiển chính thức `mssql` (Tedious) để kết nối với Microsoft SQL Server (`2022-latest` theo `docker-compose.yml`; `2025 RTM` trên môi trường kiểm chứng cục bộ). Connection Pool duy trì sẵn tối đa 10 kết nối trong phạm vi một tiến trình Node.js, hỗ trợ tái sử dụng và kiểm soát thời gian chờ (timeout):
+- **Cấu hình SQL Server & Connection Pool:** Hệ thống sử dụng thư viện `mssql` (driver Tedious) kết hợp `db-guard.js` để kiểm tra môi trường CSDL trước khi khởi tạo Pool kết nối, ngăn chặn tuyệt đối việc kịch bản test ghi nhầm vào CSDL phát triển.
+- **Biến môi trường:** Thông tin kết nối (`DB_SERVER`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) được nạp từ `.env` thông qua `src/config/app.config.js`.
+- **Truy vấn tham số hóa & Quản lý Transaction:** Mọi truy vấn sử dụng `.input('param', sql.Type, value)` để chống SQL Injection; các nghiệp vụ ghi đồng thời (đặt hàng, hủy đơn, đổi điểm) bọc trong `new sql.Transaction(pool)` kèm `begin()`, `commit()`, `rollback()` và cơ chế kiểm tra lỗi kết nối.
 
 ```javascript
-// Trích đoạn: src/config/database.js:1-117
-const sql = require('mssql');
-const config = require('./app.config');
-
-let pool = null;
-
+// src/config/database.js — Khởi tạo MSSQL Connection Pool kèm Database Guard
 async function getPool() {
+  if (isClosing) {
+    throw new Error('[MSSQL Pool]: Cannot acquire connection, pool is closing.');
+  }
   if (!pool) {
-    try {
-      pool = await sql.connect(config.db);
-      console.log('✓ [MSSQL]: Kết nối cơ sở dữ liệu Microsoft SQL Server thành công.');
-    } catch (err) {
-      console.error('✗ [MSSQL Pool Error]:', err.message);
-      throw err;
+    validateDatabaseConnection(config.db, process.env.NODE_ENV);
+    pool = await sql.connect(config.db);
+
+    const dbCheck = await pool.request().query('SELECT DB_NAME() AS current_db');
+    const actualDb = dbCheck.recordset[0]?.current_db?.toLowerCase();
+    const expectedDb = config.db.database?.toLowerCase();
+    if (actualDb && expectedDb && actualDb !== expectedDb) {
+      await pool.close();
+      pool = null;
+      throw new Error(`[DATABASE GUARD BLOCKED]: Runtime database mismatch.`);
     }
   }
   return pool;
 }
-
-// Hàm query tham số hóa T-SQL tách biệt giá trị đầu vào khỏi cấu trúc lệnh SQL
-async function query(queryStr, params = {}) {
-  const currentPool = await getPool();
-  const request = currentPool.request();
-  for (const [key, val] of Object.entries(params)) {
-    request.input(key, val);
-  }
-  return request.query(queryStr);
-}
-
-module.exports = { sql, getPool, query };
 ```
 
----
+## 3. TRIỂN KHAI CÁC CHỨC NĂNG CHÍNH
 
-## 3. TRIỂN KHAI CÁC MODULE NGHIỆP VỤ CỐT LÕI
+### 3.1. Đăng ký và Đăng nhập
 
-### 3.1. Phân hệ Xác thực & Khởi tạo Giỏ hàng (UC01 - Register)
-
-Khi khách hàng đăng ký tài khoản thành viên mới, mã nguồn băm mật khẩu an toàn với thư viện `bcryptjs` (salt rounds = 10) và tự động khởi tạo ngay một giỏ hàng cá nhân (`carts`) trong CSDL, bảo đảm quan hệ 1:1 bất biến:
+- **Mô tả nghiệp vụ:** Kiểm tra tính hợp lệ của họ tên, email, mật khẩu; băm mật khẩu bằng `bcryptjs` (`salt = 10`) khi đăng ký và tự động tạo giỏ hàng (`carts`) + ví điểm (`user_points_wallets`); tái sinh Session khi đăng nhập thành công; khóa tạm thời nếu đăng nhập sai liên tiếp nhiều lần.
+- **Đường dẫn file thực tế:** `src/routes/auth.routes.js`, `src/controllers/auth.controller.js`, `src/middlewares/auth.middleware.js`, `src/utils/validator.js`.
 
 ```javascript
-// Trích đoạn: src/controllers/auth.controller.js:63-145
-async postRegister(req, res, next) {
-  try {
-    const { fullName, email, password, phone } = req.body;
-    
-    // 1. Kiểm tra email đã tồn tại trong CSDL
-    const existing = await query('SELECT id FROM users WHERE email = @email', { email });
-    if (existing.recordset.length > 0) {
-      return res.render('pages/auth/register', { error: 'Email này đã được sử dụng.' });
-    }
-
-    // 2. Băm mật khẩu bằng bcryptjs
-    const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(password, salt);
-
-    // 3. Thêm tài khoản mới vào bảng users
-    const userRes = await query(`
-      INSERT INTO users (full_name, email, password_hash, phone, role, status)
-      OUTPUT INSERTED.id
-      VALUES (@fullName, @email, @passwordHash, @phone, 'CUSTOMER', 'active')
-    `, { fullName, email, passwordHash, phone: phone || null });
-
-    const newUserId = userRes.recordset[0].id;
-
-    // 4. Tự động khởi tạo giỏ hàng cá nhân (1 User = 1 Cart)
-    await query('INSERT INTO carts (user_id) VALUES (@userId)', { userId: newUserId });
-
-    res.redirect('/auth/login?registered=true');
-  } catch (error) {
-    next(error);
-  }
+// src/controllers/auth.controller.js — Xác thực và tái sinh Session chống Session Fixation
+const isMatch = await bcrypt.compare(password, user.password_hash);
+if (!isMatch) {
+  await recordFailedLoginAttempt(user.id);
+  return res.status(401).render('pages/auth/login', { error: 'Email hoặc mật khẩu không chính xác.' });
 }
+await resetFailedLoginAttempts(user.id);
+req.session.regenerate((err) => {
+  if (err) return next(err);
+  req.session.user = { id: user.id, full_name: user.full_name, email: user.email, role: user.role };
+  return res.redirect(user.role === 'ADMIN' ? '/admin' : '/');
+});
 ```
 
----
+- **Giải thích & Kết quả:** Hàm kiểm tra mật khẩu băm bằng `bcrypt.compare`, đặt lại bộ đếm sai mật khẩu nếu hợp lệ, gọi `req.session.regenerate` để đổi `Session ID` mới và điều hướng đúng phân khu Admin hoặc Storefront.
 
-### 3.2. Phân hệ Đặt hàng COD nguyên tử (UC07 - Checkout Transaction)
+### 3.2. Tìm kiếm, Lọc sản phẩm và Quản lý biến thể SKU
 
-Đây là quy trình nghiệp vụ quan trọng nhất của hệ thống, đòi hỏi tính toàn vẹn giao dịch tuyệt đối (ACID Integrity). Toàn bộ luồng được thực thi bên trong một `sql.Transaction`, áp dụng Table Hint khóa dòng bi quan `WITH (UPDLOCK, ROWLOCK)` của Microsoft SQL Server để loại bỏ hoàn toàn nguy cơ bán vượt tồn kho (Overselling):
+- **Mô tả nghiệp vụ:** Hỗ trợ lọc đa tiêu chí (`cat`, `gender`, `size`, `color`, `minPrice`, `maxPrice`, `q`, `sort`) kèm phân trang và gợi ý tìm kiếm trực tiếp (`live-search`). Ở trang chi tiết sản phẩm, mỗi biến thể tương ứng một mã SKU duy nhất `(product_id, size_id, color_id)` kèm số lượng tồn thực tế.
+- **Đường dẫn file thực tế:** `src/routes/product.routes.js`, `src/controllers/product.controller.js`, `src/services/product.service.js`, `src/repositories/product.repository.js`.
 
 ```javascript
-// Trích đoạn: src/services/order.service.js:15-285
-async createCodOrder({ userId, recipientName, recipientPhone, deliveryAddress, customerNote, voucherCode }) {
-  const pool = await getPool();
-  const transaction = new sql.Transaction(pool);
-  await transaction.begin(); // BẮT ĐẦU GIAO DỊCH NGUYÊN TỬ T-SQL
-
-  try {
-    // 1. Đọc và khóa các mặt hàng trong giỏ của khách hàng
-    const cartReq = new sql.Request(transaction);
-    cartReq.input('userId', userId);
-    const cartItems = await cartReq.query(`
-      SELECT ci.id AS cart_item_id, ci.quantity, ci.variant_id,
-             p.name AS product_name, pv.sku, s.size_name, c.color_name,
-             p.base_price, p.sale_price
-      FROM cart_items ci
-      JOIN carts ct ON ci.cart_id = ct.id
-      JOIN product_variants pv ON ci.variant_id = pv.id
-      JOIN products p ON pv.product_id = p.id
-      JOIN sizes s ON pv.size_id = s.id
-      JOIN colors c ON pv.color_id = c.id
-      WHERE ct.user_id = @userId
-    `);
-
-    if (cartItems.recordset.length === 0) {
-      throw new Error('Giỏ hàng của bạn đang trống.');
-    }
-
-    // 2. Tính toán tổng tiền tạm tính (Subtotal)
-    let subtotal = 0;
-    for (const item of cartItems.recordset) {
-      const price = item.sale_price !== null ? item.sale_price : item.base_price;
-      subtotal += price * item.quantity;
-    }
-
-    // 3. Khóa và thẩm định mã giảm giá Voucher (nếu có)
-    let voucherId = null, discountAmount = 0, voucherCodeSnapshot = null;
-    if (voucherCode) {
-      const vouchReq = new sql.Request(transaction);
-      vouchReq.input('code', voucherCode.trim().toUpperCase());
-      const vouchRes = await vouchReq.query(`
-        SELECT * FROM vouchers WITH (UPDLOCK, ROWLOCK)
-        WHERE code = @code AND is_active = 1 AND start_date <= GETDATE() AND end_date >= GETDATE()
-      `);
-      
-      const voucher = vouchRes.recordset[0];
-      if (voucher && subtotal >= voucher.min_order_value && (voucher.usage_limit === 0 || voucher.used_count < voucher.usage_limit)) {
-        // Thực thi Quy tắc Q8: Mỗi khách hàng chỉ được dùng 1 lần duy nhất
-        const usageReq = new sql.Request(transaction);
-        usageReq.input('vId', voucher.id);
-        usageReq.input('uId', userId);
-        const usedCheck = await usageReq.query(`
-          SELECT 1 FROM voucher_usages WITH (UPDLOCK, ROWLOCK) WHERE voucher_id = @vId AND user_id = @uId
-        `);
-        if (usedCheck.recordset.length === 0) {
-          voucherId = voucher.id;
-          voucherCodeSnapshot = voucher.code;
-          discountAmount = voucher.discount_type === 'percentage'
-            ? Math.min((subtotal * voucher.discount_value) / 100, voucher.max_discount_amount || Infinity)
-            : Math.min(voucher.discount_value, subtotal);
-          
-          // Cập nhật số lượt đã dùng của voucher
-          const updateVouch = new sql.Request(transaction);
-          updateVouch.input('vId', voucher.id);
-          await updateVouch.query('UPDATE vouchers SET used_count = used_count + 1 WHERE id = @vId');
-        }
-      }
-    }
-
-    // 4. Khóa dòng kiểm tra tồn kho và trừ kho từng biến thể
-    for (const item of cartItems.recordset) {
-      const stockReq = new sql.Request(transaction);
-      stockReq.input('vId', item.variant_id);
-      const stockRes = await stockReq.query(`
-        SELECT stock_quantity FROM product_variants WITH (UPDLOCK, ROWLOCK) WHERE id = @vId
-      `);
-      const currentStock = stockRes.recordset[0]?.stock_quantity || 0;
-      if (currentStock < item.quantity) {
-        throw new Error(`Sản phẩm "${item.product_name}" (SKU: ${item.sku}) không đủ tồn kho.`);
-      }
-
-      // Trừ kho và ghi nhật ký thẻ kho
-      const deductReq = new sql.Request(transaction);
-      deductReq.input('vId', item.variant_id);
-      deductReq.input('qty', item.quantity);
-      await deductReq.query('UPDATE product_variants SET stock_quantity = stock_quantity - @qty WHERE id = @vId');
-    }
-
-    // 5. Tạo đơn hàng tổng quát và lưu snapshot
-    const totalAmount = Math.max(0, subtotal - discountAmount);
-    const orderCode = `ORD-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const orderReq = new sql.Request(transaction);
-    orderReq.input('orderCode', orderCode);
-    orderReq.input('userId', userId);
-    orderReq.input('name', recipientName);
-    orderReq.input('phone', recipientPhone);
-    orderReq.input('addr', deliveryAddress);
-    orderReq.input('subtotal', subtotal);
-    orderReq.input('discount', discountAmount);
-    orderReq.input('total', totalAmount);
-    orderReq.input('vouchId', voucherId);
-    orderReq.input('vouchCode', voucherCodeSnapshot);
-    orderReq.input('note', customerNote);
-
-    const orderRes = await orderReq.query(`
-      INSERT INTO orders (order_code, user_id, recipient_name_snapshot, recipient_phone_snapshot,
-                          delivery_address_snapshot, subtotal, discount_amount, total_amount,
-                          voucher_id, voucher_code_snapshot, payment_method, payment_status, order_status, customer_note)
-      OUTPUT INSERTED.id
-      VALUES (@orderCode, @userId, @name, @phone, @addr, @subtotal, @discount, @total, @vouchId, @vouchCode, 'COD', 'UNPAID', 'PENDING', @note)
-    `);
-    const newOrderId = orderRes.recordset[0].id;
-
-    // 6. Lưu snapshot chi tiết sản phẩm vào order_items & xóa giỏ hàng
-    for (const item of cartItems.recordset) {
-      const itemPrice = item.sale_price !== null ? item.sale_price : item.base_price;
-      const itemReq = new sql.Request(transaction);
-      itemReq.input('oId', newOrderId);
-      itemReq.input('pvId', item.variant_id);
-      itemReq.input('name', item.product_name);
-      itemReq.input('sku', item.sku);
-      itemReq.input('size', item.size_name);
-      itemReq.input('color', item.color_name);
-      itemReq.input('price', itemPrice);
-      itemReq.input('qty', item.quantity);
-      itemReq.input('lineTotal', itemPrice * item.quantity);
-      await itemReq.query(`
-        INSERT INTO order_items (order_id, product_variant_id, product_name_snapshot, sku_snapshot, size_snapshot, color_snapshot, unit_price, quantity, line_total)
-        VALUES (@oId, @pvId, @name, @sku, @size, @color, @price, @qty, @lineTotal)
-      `);
-    }
-
-    if (voucherId) {
-      const recUsageReq = new sql.Request(transaction);
-      recUsageReq.input('vId', voucherId);
-      recUsageReq.input('uId', userId);
-      recUsageReq.input('oId', newOrderId);
-      await recUsageReq.query('INSERT INTO voucher_usages (voucher_id, user_id, order_id) VALUES (@vId, @uId, @oId)');
-    }
-
-    // Làm trống giỏ hàng
-    const cleanCart = new sql.Request(transaction);
-    cleanCart.input('userId', userId);
-    await cleanCart.query('DELETE ci FROM cart_items ci JOIN carts c ON ci.cart_id = c.id WHERE c.user_id = @userId');
-
-    await transaction.commit(); // COMMIT THÀNH CÔNG GIAO DỊCH NGUYÊN TỬ
-    return { orderId: newOrderId, orderCode };
-  } catch (err) {
-    await transaction.rollback(); // ROLLBACK TOÀN BỘ NẾU CÓ LỖI
-    throw err;
-  }
+// src/controllers/product.controller.js — Chuẩn hóa tham số lọc giá an toàn trước khi gọi Service
+let cleanMinPrice = minPrice !== undefined && minPrice !== '' ? Number.parseFloat(minPrice) : null;
+let cleanMaxPrice = maxPrice !== undefined && maxPrice !== '' ? Number.parseFloat(maxPrice) : null;
+if (cleanMinPrice !== null && (Number.isNaN(cleanMinPrice) || cleanMinPrice < 0)) cleanMinPrice = 0;
+if (cleanMinPrice !== null && cleanMaxPrice !== null && cleanMinPrice > cleanMaxPrice) {
+  [cleanMinPrice, cleanMaxPrice] = [cleanMaxPrice, cleanMinPrice];
 }
+const [catalogData, categories] = await Promise.all([
+  productService.getCatalog({ cat, gender: normalizedGender, size, sale, minPrice: cleanMinPrice, maxPrice: cleanMaxPrice, q, sort, page }),
+  productService.getActiveCategories(),
+]);
 ```
 
----
+- **Giải thích & Kết quả:** Controller chuẩn hóa tham số lọc đầu vào, gọi song song `ProductService` và `ProductRepository` để truy xuất danh sách sản phẩm và danh mục hoạt động, đảm bảo phản hồi nhanh trên `/products`.
 
-### 3.3. Quy trình Hủy đơn & Tự động Hoàn kho (UC09 / UC10 Cancellation)
+### 3.3. Giỏ hàng
 
-Hệ thống cung cấp logic dùng chung tại `OrderService._executeCancellation` đảm bảo khi đơn hàng bị hủy (khách hàng tự hủy khi `PENDING` hoặc Admin hủy đơn), toàn bộ số lượng tồn kho của các biến thể được hoàn lại nguyên vẹn và quyền sử dụng voucher được phục hồi:
+- **Mô tả nghiệp vụ:** Lưu giỏ hàng bền vững theo từng tài khoản `CUSTOMER` trong `carts` và `cart_items`, kiểm tra tồn kho thực tế của biến thể trước khi thêm hoặc cập nhật số lượng (tối đa 10 đôi/mặt hàng bán lẻ).
+- **Đường dẫn file thực tế:** `src/routes/cart.routes.js`, `src/controllers/cart.controller.js`.
+- **Kết quả:** Khách hàng thêm/sửa/xóa sản phẩm trong giỏ chính xác, badge số lượng trên Header cập nhật đồng bộ với `cart_items`.
+
+### 3.4. Đặt hàng COD và Tính toán Voucher
+
+- **Mô tả nghiệp vụ:** Toàn bộ luồng đặt hàng COD được thực thi trong một SQL Server Transaction nguyên tử: khóa dòng tồn kho bằng `WITH (UPDLOCK, ROWLOCK)` chống bán vượt tồn kho, tính toán giá và voucher bằng số nguyên VND (`calculateOrderPricing`), tạo `orders` + `order_items` (lưu snapshot), trừ kho, ghi `inventory_transactions` và làm rỗng giỏ hàng.
+- **Đường dẫn file thực tế:** `src/routes/checkout.routes.js`, `src/controllers/checkout.controller.js`, `src/services/order.service.js`.
 
 ```javascript
-// Trích đoạn: src/services/order.service.js:340-408
-async _executeCancellation(transaction, orderId, orderCode, actorId, previousStatus, cancelReason, note) {
-  // 1. Đọc danh sách sản phẩm trong đơn để hoàn tồn kho
-  const itemsReq = new sql.Request(transaction);
-  itemsReq.input('orderId', orderId);
-  const itemsRes = await itemsReq.query('SELECT product_variant_id, quantity FROM order_items WHERE order_id = @orderId');
-
-  // 2. Hoàn lại số lượng tồn kho và ghi nhật ký thẻ kho
-  for (const item of itemsRes.recordset) {
-    const restoreReq = new sql.Request(transaction);
-    restoreReq.input('varId', item.product_variant_id);
-    restoreReq.input('qty', item.quantity);
-    await restoreReq.query('UPDATE product_variants SET stock_quantity = stock_quantity + @qty WHERE id = @varId');
-
-    const invReq = new sql.Request(transaction);
-    invReq.input('varId', item.product_variant_id);
-    invReq.input('userId', actorId);
-    invReq.input('qty', item.quantity);
-    invReq.input('reason', cancelReason || `Hoàn tồn kho do hủy đơn hàng #${orderCode}`);
-    await invReq.query(`
-      INSERT INTO inventory_transactions (variant_id, user_id, old_quantity, new_quantity, change_quantity, reason)
-      VALUES (@varId, @userId, 0, @qty, @qty, @reason)
-    `);
-  }
-
-  // 3. Cập nhật trạng thái đơn thành CANCELLED
-  const updateReq = new sql.Request(transaction);
-  updateReq.input('orderId', orderId);
-  await updateReq.query("UPDATE orders SET order_status = 'CANCELLED', updated_at = GETDATE() WHERE id = @orderId");
-
-  // 4. Giải phóng lượt dùng voucher và xóa bản ghi voucher_usages (khách có thể dùng lại)
-  const vouchReq = new sql.Request(transaction);
-  vouchReq.input('orderId', orderId);
-  const vouchRes = await vouchReq.query('SELECT voucher_id FROM orders WHERE id = @orderId');
-  const appliedVoucherId = vouchRes.recordset[0]?.voucher_id;
-  if (appliedVoucherId) {
-    const delVu = new sql.Request(transaction);
-    delVu.input('orderId', orderId);
-    await delVu.query('DELETE FROM voucher_usages WHERE order_id = @orderId');
-
-    const decVouch = new sql.Request(transaction);
-    decVouch.input('vId', appliedVoucherId);
-    await decVouch.query('UPDATE vouchers SET used_count = CASE WHEN used_count > 0 THEN used_count - 1 ELSE 0 END WHERE id = @vId');
-  }
-
-  // 5. Ghi nhận nhật ký trạng thái kiểm toán
-  const histReq = new sql.Request(transaction);
-  histReq.input('orderId', orderId);
-  histReq.input('userId', actorId);
-  histReq.input('prevStatus', previousStatus);
-  histReq.input('note', note || `Hủy đơn hàng #${orderCode}. Đã hoàn tồn kho tự động.`);
-  await histReq.query(`
-    INSERT INTO order_status_histories (order_id, changed_by, previous_status, new_status, note)
-    VALUES (@orderId, @userId, @prevStatus, 'CANCELLED', @note)
-  `);
+// src/services/order.service.js — Tính tiền và chiết khấu Voucher (VND nguyên)
+if (voucher.discount_type === 'free_shipping') {
+  const capSource = voucher.max_discount_amount ?? voucher.discount_value ?? 0;
+  shippingDiscountAmount = Math.min(cleanShippingFee, Math.max(0, Math.round(Number(capSource))));
+} else if (voucher.discount_type === 'fixed_amount') {
+  discountAmount = Math.min(Math.max(0, Math.round(Number(voucher.discount_value || 0))), cleanSubtotal);
+} else if (voucher.discount_type === 'percentage') {
+  const calc = Math.round((cleanSubtotal * Number(voucher.discount_value || 0)) / 100);
+  const capped = voucher.max_discount_amount ? Math.min(calc, Math.round(Number(voucher.max_discount_amount))) : calc;
+  discountAmount = Math.min(Math.max(0, capped), cleanSubtotal);
 }
 ```
 
----
+- **Giải thích & Kết quả:** Đảm bảo không phát sinh sai số dấu phẩy động và hỗ trợ đủ 3 loại voucher (`percentage`, `fixed_amount`, `free_shipping`).
 
-### 3.4. Mô hình Hai tầng Phân hệ Quản trị (Admin Two-Tier Architecture)
+### 3.5. Hủy đơn và Hoàn kho tự động
 
-Trong phân hệ quản trị Admin, `AdminController` trực tiếp thực thi các câu lệnh T-SQL thông qua Database Helper `query()`, loại bỏ tầng trung gian không cần thiết:
+- **Mô tả nghiệp vụ:** Chỉ cho phép chuyển sang trạng thái `CANCELLED` khi đơn ở trạng thái hợp lệ (`PENDING` đối với Customer; `PENDING` hoặc `CONFIRMED` đối với Admin theo `VALID_TRANSITIONS`). Khi hủy, Transaction tự động cộng trả `stock_quantity`, ghi `inventory_transactions` (`ORDER_CANCELLED_RESTOCK`), ghi `order_status_histories` và hoàn lượt voucher nếu có.
+- **Đường dẫn file thực tế:** `src/services/order.service.js`, `src/controllers/account.controller.js`, `src/controllers/admin.controller.js`.
 
-```javascript
-// Trích đoạn: src/controllers/admin.controller.js:8-48 (Doanh thu Dashboard & Top 4 bán chạy)
-async getDashboard(req, res, next) {
-  try {
-    const [revRes, topSoldRes, statusCountsRes] = await Promise.all([
-      // Doanh thu thực tế: Đòi hỏi đồng thời 2 điều kiện COMPLETED và PAID
-      query(`
-        SELECT COALESCE(SUM(total_amount), 0) AS total_revenue 
-        FROM orders 
-        WHERE order_status = 'COMPLETED' AND payment_status = 'PAID'
-      `),
-      // Top 4 sản phẩm bán chạy nhất: Xếp hạng theo tổng số lượng bán (total_sold DESC)
-      query(`
-        SELECT TOP 4 oi.product_name_snapshot,
-               SUM(oi.quantity) AS total_sold,
-               SUM(oi.line_total) AS total_revenue,
-               (SELECT TOP 1 pi.image_url FROM product_variants pv JOIN product_images pi ON pi.product_id = pv.product_id
-                WHERE pv.id = MIN(oi.product_variant_id) AND pi.is_primary = 1) AS primary_image
-        FROM order_items oi
-        JOIN orders o ON oi.order_id = o.id
-        WHERE o.order_status = 'COMPLETED'
-        GROUP BY oi.product_name_snapshot
-        ORDER BY total_sold DESC
-      `),
-      query('SELECT order_status, COUNT(*) AS count FROM orders GROUP BY order_status')
-    ]);
+### 3.6. Admin quản lý Đơn hàng, Sản phẩm và Tồn kho
 
-    res.render('pages/admin/dashboard', {
-      totalRevenue: revRes.recordset[0].total_revenue,
-      topProducts: topSoldRes.recordset,
-      statusCounts: statusCountsRes.recordset
-    });
-  } catch (error) {
-    next(error);
-  }
-}
-```
+- **Mô tả nghiệp vụ:** Bộ 30 endpoints quản trị trong `src/routes/admin.routes.js` cho phép Admin theo dõi Dashboard, CRUD sản phẩm/biến thể/danh mục/voucher/banner, điều chỉnh tồn kho kèm lý do kiểm toán và chuyển trạng thái đơn hàng theo `VALID_TRANSITIONS`.
+- **Đường dẫn file thực tế:** `src/routes/admin.routes.js`, `src/controllers/admin.controller.js`, `src/services/order.service.js`.
+
+### 3.7. Voucher và Hệ thống VAMOS CLUB (Loyalty & Review-to-Earn)
+
+- **Mô tả nghiệp vụ:** Khách hàng có đơn hàng `COMPLETED` được viết đánh giá (tối đa 5 ảnh qua `reviewUploadMiddleware`) để nhận 100–300 điểm vào `user_points_wallets` và tạo lô điểm `loyalty_point_batches` có hạn 365 ngày. Khi đổi điểm lấy voucher (`POST /account/rewards/redeem`), `LoyaltyService` khóa ví và trừ điểm theo thứ tự lô hết hạn sớm nhất (FEFO), đồng thời ghi sổ cái `point_transactions` chống trùng lặp (`uq_point_tx_idempotency`).
+- **Đường dẫn file thực tế:** `src/routes/loyalty.routes.js`, `src/controllers/loyalty.controller.js`, `src/services/loyalty.service.js`, `src/services/review.service.js`, `src/workers/loyalty.worker.js`.
