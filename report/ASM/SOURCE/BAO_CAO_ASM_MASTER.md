@@ -18,10 +18,10 @@ Thay mặt nhóm thực hiện đề tài đồ án tốt nghiệp, tôi - **Tr�
 
 1. Báo cáo dự án với đề tài **"Xây dựng Website bán giày dép VAMOS STORE"** là công trình nghiên cứu, phân tích, thiết kế và phát triển độc lập của các thành viên trong nhóm, dưới sự hướng dẫn trực tiếp của Giảng viên **ThS. Hoàng Hà**.
 2. Toàn bộ các số liệu, sơ đồ thiết kế (Use Case, ERD, Activity Diagram, Wireframe), mã nguồn và kết quả kiểm thử được trình bày trong báo cáo này là trung thực, phản ánh đúng quá trình thực hiện dự án thực tế của nhóm, không sao chép trái phép từ bất kỳ công trình nào khác.
-3. Các đoạn mã nguồn tham khảo từ các thư viện mã nguồn mở, tài liệu kỹ thuật của cộng đồng (Node.js, Express.js, Microsoft SQL Server 2022, Pug, Tailwind CSS) đều được trích dẫn nguồn gốc rõ ràng theo đúng quy định học thuật.
+3. Các đoạn mã nguồn tham khảo từ các thư viện mã nguồn mở, tài liệu kỹ thuật của cộng đồng (Node.js, Express.js, Microsoft SQL Server, Pug, Tailwind CSS) đều được trích dẫn nguồn gốc rõ ràng theo đúng quy định học thuật.
 4. Nhóm xin chịu hoàn toàn trách nhiệm trước Nhà trường, Bộ môn Công nghệ Thông tin và Pháp luật nếu xảy ra bất kỳ sự vi phạm nào liên quan đến quyền sở hữu trí tuệ và tính liêm chính học thuật.
 
-*Đà Nẵng, ngày 10 tháng 12 năm 2026*  
+*Đà Nẵng, ngày 08 tháng 12 năm 2026*  
 **Thay mặt nhóm sinh viên thực hiện**  
 *Trưởng nhóm*  
 
@@ -33,112 +33,112 @@ Thay mặt nhóm thực hiện đề tài đồ án tốt nghiệp, tôi - **Tr�
 # MỤC LỤC
 
 * **LỜI CẢM ƠN** ................................................................................................................................. 2
-* **LỜI CAM KẾT** ................................................................................................................................ 3
-* **MỤC LỤC** ...................................................................................................................................... 4
-* **DANH MỤC HÌNH ẢNH** ................................................................................................................ 7
-* **DANH MỤC BẢNG BIỂU** .............................................................................................................. 9
-* **DANH MỤC THUẬT NGỮ VÀ TỪ VIẾT TẮT** ................................................................................. 11
-* **PHẦN MỞ ĐẦU** .......................................................................................................................... 12
-  * 1. Phân tích hiện trạng .................................................................................................................. 12
-  * 2. Mục đích ................................................................................................................................... 12
-  * 3. Mục tiêu hệ thống ...................................................................................................................... 13
-  * 4. Tính năng cơ bản của hệ thống .................................................................................................. 13
-  * 5. Đối tượng sử dụng .................................................................................................................... 14
-  * 6. Công nghệ dùng để phát triển dự án ........................................................................................ 15
-  * 7. Lập kế hoạch dự án .................................................................................................................. 15
-* **CHƯƠNG I: CƠ SỞ LÝ THUYẾT** .............................................................................................. 19
-  * 1. Mô hình công nghệ Client - Server ........................................................................................... 19
+* **LỜI CAM KẾT** ................................................................................................................................ 2
+* **MỤC LỤC** ...................................................................................................................................... 3
+* **DANH MỤC HÌNH ẢNH** ................................................................................................................ 5
+* **DANH MỤC BẢNG BIỂU** .............................................................................................................. 6
+* **DANH MỤC THUẬT NGỮ VÀ TỪ VIẾT TẮT** ................................................................................. 7
+* **PHẦN MỞ ĐẦU** .......................................................................................................................... 8
+  * 1. Phân tích hiện trạng .................................................................................................................. 8
+  * 2. Mục đích ................................................................................................................................... 9
+  * 3. Mục tiêu hệ thống ...................................................................................................................... 9
+  * 4. Tính năng cơ bản của hệ thống .................................................................................................. 10
+  * 5. Đối tượng sử dụng .................................................................................................................... 11
+  * 6. Công nghệ dùng để phát triển dự án ........................................................................................ 11
+  * 7. Lập kế hoạch dự án .................................................................................................................. 12
+* **CHƯƠNG I: CƠ SỞ LÝ THUYẾT** .............................................................................................. 14
+  * 1. Mô hình công nghệ Client - Server ........................................................................................... 15
   * 2. Ngôn ngữ JavaScript & Nền tảng Node.js ................................................................................ 20
-  * 3. Framework Express.js ............................................................................................................... 21
+  * 3. Framework Express.js ............................................................................................................... 20
   * 4. Mô hình MVC và Kiến trúc phân lớp ........................................................................................ 21
-  * 5. Template Engine Pug ............................................................................................................... 23
-  * 6. CSS Framework Tailwind CSS .................................................................................................. 23
-  * 7. Cơ sở dữ liệu: Microsoft SQL Server 2022 ................................................................................ 24
+  * 5. Template Engine Pug ............................................................................................................... 12
+  * 6. CSS Framework Tailwind CSS .................................................................................................. 12
+  * 7. Cơ sở dữ liệu: Microsoft SQL Server (2022 Docker / 2025 kiểm thử) ...................................... 73
   * 8. Cơ chế xác thực Session và Bảo mật Bcrypt ............................................................................. 24
   * 9. Công nghệ Container Docker & Docker Compose ................................................................... 25
-* **CHƯƠNG II: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG** ............................................................... 26
-  * 1. Phân tích nghiệp vụ ................................................................................................................. 26
-    * 1.1. Nghiệp vụ của Khách vãng lai (Guest) ................................................................................. 26
-    * 1.2. Nghiệp vụ của Khách hàng thành viên (Customer) .............................................................. 26
-    * 1.3. Nghiệp vụ của Quản trị viên (Admin) ................................................................................. 27
-    * 1.4. Ma trận phân quyền các tác nhân (Actor Permissions Matrix) ........................................... 28
-  * 2. Thiết kế hệ thống ..................................................................................................................... 29
-    * 2.1. Sơ đồ Use Case (Use Case Diagrams) ................................................................................... 29
-    * 2.2. Sơ đồ điều hướng màn hình (Sitemap) ................................................................................. 34
-    * 2.3. Mô hình thực thể quan hệ - ERD .......................................................................................... 34
-    * 2.4. Từ điển dữ liệu chi tiết (Data Dictionary) ............................................................................ 35
-    * 2.5. Sơ đồ hoạt động (Activity Diagram) .................................................................................... 53
-  * 3. Thiết kế giao diện và đặc tả (Wireframe) ................................................................................. 55
-* **CHƯƠNG III: TRIỂN KHAI MÃ NGUỒN** ................................................................................... 70
-  * 1. Cấu trúc mã nguồn dự án .......................................................................................................... 70
-  * 2. Kết nối và quản trị cơ sở dữ liệu .............................................................................................. 72
+* **CHƯƠNG II: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG** ............................................................... 22
+  * 1. Phân tích nghiệp vụ ................................................................................................................. 22
+    * 1.1. Nghiệp vụ của Khách vãng lai (Guest) ................................................................................. 23
+    * 1.2. Nghiệp vụ của Khách hàng thành viên (Customer) .............................................................. 23
+    * 1.3. Nghiệp vụ của Quản trị viên (Admin) ................................................................................. 24
+    * 1.4. Ma trận phân quyền các tác nhân (Actor Permissions Matrix) ........................................... 24
+  * 2. Thiết kế hệ thống ..................................................................................................................... 13
+    * 2.1. Sơ đồ Use Case (Use Case Diagrams) ................................................................................... 12
+    * 2.2. Sơ đồ điều hướng màn hình (Sitemap) ................................................................................. 13
+    * 2.3. Mô hình thực thể quan hệ - ERD .......................................................................................... 31
+    * 2.4. Từ điển dữ liệu chi tiết (Data Dictionary) ............................................................................ 32
+    * 2.5. Sơ đồ hoạt động (Activity Diagram) .................................................................................... 13
+  * 3. Thiết kế giao diện và đặc tả (Wireframe) ................................................................................. 48
+* **CHƯƠNG III: TRIỂN KHAI MÃ NGUỒN** ................................................................................... 65
+  * 1. Cấu trúc mã nguồn dự án .......................................................................................................... 65
+  * 2. Kết nối và quản trị cơ sở dữ liệu .............................................................................................. 66
   * 3. Triển khai các tính năng chính ................................................................................................. 72
-* **CHƯƠNG IV: KIỂM THỬ HỆ THỐNG** ....................................................................................... 79
+* **CHƯƠNG IV: KIỂM THỬ HỆ THỐNG** ....................................................................................... 72
   * 1. Kế hoạch kiểm thử .................................................................................................................... 79
   * 2. Ma trận các ca kiểm thử chi tiết ................................................................................................ 80
   * 3. Báo cáo kết quả và đánh giá chất lượng ................................................................................. 84
-* **CHƯƠNG V: KẾ HOẠCH TRIỂN KHAI VÀ HƯỚNG DẪN CÀI ĐẶT** .......................................... 87
-* **CHƯƠNG VI: HẠN CHẾ VÀ HƯỚNG PHÁT TRIỂN** ................................................................. 93
-* **TÀI LIỆU THAM KHẢO** ............................................................................................................ 96
+* **CHƯƠNG V: KẾ HOẠCH TRIỂN KHAI VÀ HƯỚNG DẪN CÀI ĐẶT** .......................................... 79
+* **CHƯƠNG VI: HẠN CHẾ VÀ HƯỚNG PHÁT TRIỂN** ................................................................. 84
+* **TÀI LIỆU THAM KHẢO** ............................................................................................................ 86
 
 ---
 
 # DANH MỤC HÌNH ẢNH
 
-* Hình 1: Mô hình Client - Server trong ứng dụng web ................................................................... 19
-* Hình 2: Mô hình kiến trúc MVC phân lớp .................................................................................... 22
-* Hình 3: Luồng xử lý một Request trong kiến trúc phân lớp ......................................................... 22
-* Hình 4: Chi tiết cấu trúc tầng trong kiến trúc phân lớp VAMOS STORE ....................................... 23
-* Hình 5: Sơ đồ Use Case tổng quát VAMOS STORE ...................................................................... 29
-* Hình 6: Sơ đồ Use Case chi tiết Đặt hàng COD ........................................................................... 30
-* Hình 7: Sơ đồ Use Case chi tiết Vận hành đơn hàng và Kho hàng Admin .................................... 30
-* Hình 8: Sơ đồ điều hướng màn hình (Sitemap) VAMOS STORE .................................................. 34
-* Hình 9: Mô hình thực thể quan hệ (ERD 20 bảng nghiệp vụ) - VAMOS STORE ........................... 34
-* Hình 10: Sơ đồ hoạt động - Quy trình Đăng ký & Đăng nhập ........................................................ 53
-* Hình 11: Sơ đồ hoạt động - Quy trình Mua hàng & Đặt hàng COD ............................................... 54
-* Hình 12: Sơ đồ hoạt động - Máy trạng thái xử lý đơn hàng Admin ................................................. 54
-* Hình 13: Sơ đồ hoạt động - Hủy đơn hàng và Hoàn kho tự động ................................................... 55
-* Hình 14: Sơ đồ hoạt động - Admin kiểm kê và điều chỉnh tồn kho ................................................. 55
-* Hình 15: Giao diện Trang chủ (Home Page) VAMOS STORE ......................................................... 58
-* Hình 16: Giao diện Cửa hàng & Bộ lọc đa tiêu chí (Shop & Filter) ............................................. 59
-* Hình 17: Giao diện Chi tiết sản phẩm & Chọn Size/Màu ................................................................ 61
-* Hình 18: Giao diện Giỏ hàng trực tuyến (Shopping Cart) ............................................................ 61
-* Hình 19: Giao diện Đặt hàng COD (Checkout) ............................................................................ 62
-* Hình 20: Giao diện Đăng ký / Đăng nhập tài khoản ...................................................................... 63
-* Hình 21: Giao diện Lịch sử đơn hàng của khách hàng ................................................................. 64
-* Hình 22: Giao diện Admin Dashboard tổng quan ......................................................................... 66
-* Hình 23: Giao diện Admin Quản lý sản phẩm & Biến thể ............................................................ 67
-* Hình 24: Giao diện Admin Vận hành và xử lý đơn hàng .............................................................. 69
+* Hình 1: Mô hình Client - Server trong ứng dụng web ................................................................... 16
+* Hình 2: Mô hình kiến trúc MVC phân lớp .................................................................................... 18
+* Hình 3: Luồng xử lý một Request trong kiến trúc phân lớp ......................................................... 19
+* Hình 4: Chi tiết cấu trúc tầng trong kiến trúc phân lớp VAMOS STORE ....................................... 20
+* Hình 5: Sơ đồ Use Case tổng quát VAMOS STORE ...................................................................... 27
+* Hình 6: Sơ đồ Use Case chi tiết Đặt hàng COD ........................................................................... 28
+* Hình 7: Sơ đồ Use Case chi tiết Vận hành đơn hàng và Kho hàng Admin .................................... 28
+* Hình 8: Sơ đồ điều hướng màn hình (Sitemap) VAMOS STORE .................................................. 31
+* Hình 9: Mô hình thực thể quan hệ (ERD 20 bảng TMĐT lõi; tổng thể 28 bảng gồm VAMOS CLUB) - VAMOS STORE ... 32
+* Hình 10: Sơ đồ hoạt động - Quy trình Đăng ký & Đăng nhập ........................................................ 46
+* Hình 11: Sơ đồ hoạt động - Quy trình Mua hàng & Đặt hàng COD ............................................... 47
+* Hình 12: Sơ đồ hoạt động - Máy trạng thái xử lý đơn hàng Admin ................................................. 47
+* Hình 13: Sơ đồ hoạt động - Hủy đơn hàng và Hoàn kho tự động ................................................... 47
+* Hình 14: Sơ đồ hoạt động - Admin kiểm kê và điều chỉnh tồn kho ................................................. 48
+* Hình 15: Giao diện Trang chủ (Home Page) VAMOS STORE ......................................................... 50
+* Hình 16: Giao diện Cửa hàng & Bộ lọc đa tiêu chí (Shop & Filter) ............................................. 51
+* Hình 17: Giao diện Chi tiết sản phẩm & Chọn Size/Màu ................................................................ 54
+* Hình 18: Giao diện Giỏ hàng trực tuyến (Shopping Cart) ............................................................ 54
+* Hình 19: Giao diện Đặt hàng COD (Checkout) ............................................................................ 56
+* Hình 20: Giao diện Đăng ký / Đăng nhập tài khoản ...................................................................... 57
+* Hình 21: Giao diện Lịch sử đơn hàng của khách hàng ................................................................. 59
+* Hình 22: Giao diện Admin Dashboard tổng quan ......................................................................... 61
+* Hình 23: Giao diện Admin Quản lý sản phẩm & Biến thể ............................................................ 62
+* Hình 24: Giao diện Admin Vận hành và xử lý đơn hàng .............................................................. 65
 
 ---
 
 # DANH MỤC BẢNG BIỂU
 
-* Bảng 1: Lập kế hoạch dự án VAMOS STORE .............................................................................. 18
-* Bảng 2: Ma trận phân quyền các Actor trong VAMOS STORE ...................................................... 28
-* Bảng 3: Danh sách 14 Use Case nghiệp vụ hệ thống VAMOS STORE ........................................... 33
-* Bảng 4: Thực thể users (Tài khoản người dùng) .......................................................................... 35
-* Bảng 5: Thực thể categories (Danh mục sản phẩm) .................................................................... 35
-* Bảng 6: Thực thể brands (Thương hiệu sản phẩm) ...................................................................... 36
-* Bảng 7: Thực thể sizes (Kích cỡ giày sneaker) ............................................................................. 36
-* Bảng 8: Thực thể colors (Màu sắc giày sneaker) .......................................................................... 37
-* Bảng 9: Thực thể vouchers (Mã giảm giá khuyến mãi) ................................................................. 37
-* Bảng 10: Thực thể banners (Banner quảng bá trang chủ) ............................................................. 38
-* Bảng 11: Thực thể addresses (Sổ địa chỉ nhận hàng) ................................................................... 39
-* Bảng 12: Thực thể password_reset_tokens (Token khôi phục mật khẩu) ..................................... 41
-* Bảng 13: Thực thể carts (Giỏ hàng trực tuyến) ............................................................................ 41
-* Bảng 14: Thực thể products (Sản phẩm giày gốc) ........................................................................ 42
-* Bảng 15: Thực thể product_images (Bộ sưu tập ảnh sản phẩm) ................................................... 44
-* Bảng 16: Thực thể product_variants (Biến thể SKU và Tồn kho) ................................................. 44
-* Bảng 17: Thực thể cart_items (Chi tiết mặt hàng trong giỏ) ........................................................ 45
-* Bảng 18: Thực thể orders (Thông tin tổng quát đơn hàng) ........................................................... 46
-* Bảng 19: Thực thể order_items (Snapshot chi tiết từng món hàng đặt) ....................................... 48
-* Bảng 20: Thực thể order_status_histories (Nhật ký chuyển đổi trạng thái đơn) ........................... 49
-* Bảng 21: Thực thể inventory_transactions (Lịch sử biến động thẻ kho) ...................................... 50
-* Bảng 22: Thực thể voucher_usages (Nhật ký sử dụng mã giảm giá) ............................................ 52
-* Bảng 23: Thực thể wishlist_items (Danh sách sản phẩm yêu thích) ............................................. 52
-* Bảng 24: Ma trận 25 ca kiểm thử chức năng thiết kế (Functional Test Cases) .............................. 84
-* Bảng 25: Kết quả thực thi kiểm thử tự động hệ thống (Automated Test Suites) ........................... 85
+* Bảng 1: Lập kế hoạch dự án VAMOS STORE .............................................................................. 14
+* Bảng 2: Ma trận phân quyền các Actor trong VAMOS STORE ...................................................... 25
+* Bảng 3: Danh sách 14 Use Case nghiệp vụ hệ thống VAMOS STORE ........................................... 30
+* Bảng 4: Thực thể users (Tài khoản người dùng) .......................................................................... 32
+* Bảng 5: Thực thể categories (Danh mục sản phẩm) .................................................................... 33
+* Bảng 6: Thực thể brands (Thương hiệu sản phẩm) ...................................................................... 33
+* Bảng 7: Thực thể sizes (Kích cỡ giày sneaker) ............................................................................. 34
+* Bảng 8: Thực thể colors (Màu sắc giày sneaker) .......................................................................... 34
+* Bảng 9: Thực thể vouchers (Mã giảm giá khuyến mãi) ................................................................. 34
+* Bảng 10: Thực thể banners (Banner quảng bá trang chủ) ............................................................. 35
+* Bảng 11: Thực thể addresses (Sổ địa chỉ nhận hàng) ................................................................... 36
+* Bảng 12: Thực thể password_reset_tokens (Token khôi phục mật khẩu) ..................................... 37
+* Bảng 13: Thực thể carts (Giỏ hàng trực tuyến) ............................................................................ 37
+* Bảng 14: Thực thể products (Sản phẩm giày gốc) ........................................................................ 38
+* Bảng 15: Thực thể product_images (Bộ sưu tập ảnh sản phẩm) ................................................... 39
+* Bảng 16: Thực thể product_variants (Biến thể SKU và Tồn kho) ................................................. 39
+* Bảng 17: Thực thể cart_items (Chi tiết mặt hàng trong giỏ) ........................................................ 40
+* Bảng 18: Thực thể orders (Thông tin tổng quát đơn hàng) ........................................................... 41
+* Bảng 19: Thực thể order_items (Snapshot chi tiết từng món hàng đặt) ....................................... 42
+* Bảng 20: Thực thể order_status_histories (Nhật ký chuyển đổi trạng thái đơn) ........................... 43
+* Bảng 21: Thực thể inventory_transactions (Lịch sử biến động thẻ kho) ...................................... 44
+* Bảng 22: Thực thể voucher_usages (Nhật ký sử dụng mã giảm giá) ............................................ 44
+* Bảng 23: Thực thể wishlist_items (Danh sách sản phẩm yêu thích) ............................................. 45
+* Bảng 24: Ma trận 25 ca kiểm thử chức năng thiết kế (Functional Test Cases) .............................. 77
+* Bảng 25: Kết quả thực thi kiểm thử tự động hệ thống (Automated Test Suites) ........................... 78
 
 ---
 
@@ -209,7 +209,7 @@ Từ những thách thức thực tiễn trên, việc nghiên cứu và xây d�
 
 - **Bảo mật và an toàn dữ liệu:** Băm mật khẩu người dùng bằng thuật toán `bcrypt` an toàn (salt rounds >= 10); xác thực và phân quyền máy chủ chặt chẽ thông qua Session; sử dụng truy vấn tham số hóa (Parameterized Queries) để ngăn chặn tấn công SQL Injection.
 - **Tính toàn vẹn giao dịch (ACID Integrity):** Ứng dụng MSSQL Database Transaction (T-SQL) kết hợp khóa bi quan (`SELECT ... WITH (UPDLOCK, ROWLOCK)`) để bảo vệ dữ liệu tồn kho trong điều kiện xử lý tranh chấp đồng thời.
-- **Hiệu năng và trải nghiệm người dùng (UX):** Tối ưu hóa tốc độ tải trang bằng kỹ thuật Server-Side Rendering (SSR) với Pug Template Engine; giao diện responsive tương thích hoàn hảo trên Desktop, Máy tính bảng và Điện thoại di động nhờ Tailwind CSS.
+- **Hiệu năng và trải nghiệm người dùng (UX):** Tối ưu hóa tốc độ tải trang bằng kỹ thuật Server-Side Rendering (SSR) với Pug Template Engine; giao diện responsive tương thích ổn định trên Desktop, Máy tính bảng và Điện thoại di động nhờ Tailwind CSS.
 
 ---
 
@@ -232,6 +232,7 @@ Từ những thách thức thực tiễn trên, việc nghiên cứu và xây d�
 - Đặt hàng COD: Lựa chọn địa chỉ nhận hàng, nhập mã voucher giảm giá, xác nhận tạo đơn hàng.
 - Xem lịch sử đơn hàng cá nhân, theo dõi chi tiết từng bước chuyển trạng thái của đơn hàng.
 - Tự hủy đơn hàng khi đơn đang ở trạng thái chờ duyệt (`PENDING`).
+- **Phân hệ mở rộng VAMOS CLUB (Loyalty & Review-to-Earn):** Tích điểm khi đánh giá đơn hàng đã giao thành công, theo dõi ví điểm, lịch sử giao dịch điểm, hạng thành viên theo chu kỳ 12 tháng, lô điểm hết hạn FEFO 365 ngày và đổi điểm lấy voucher ưu đãi.
 
 ### 4.3. Nhóm chức năng Quản trị viên (Admin)
 
@@ -265,10 +266,10 @@ Hệ thống VAMOS STORE trong phiên bản 1.0 chuẩn hóa chính xác **3 tá
 | **Ngôn ngữ lập trình**  | JavaScript (ES6+)  |    Node.js Runtime    | Ngôn ngữ phát triển toàn bộ Backend và xử lý logic nghiệp vụ.                                                    |
 | **Nền tảng thực thi**   | Node.js            |   LTS v20.x / v24.x   | Môi trường chạy mã nguồn JavaScript phía máy chủ hiệu năng cao.                                                  |
 | **Web Framework**       | Express.js         |          4.x          | Xây dựng hệ thống định tuyến (Routing), Middleware và Controller.                                                |
-| **Kiến trúc ứng dụng**  | Layered MVC        |    Chuẩn kiến trúc    | Mô hình kết hợp: 3 tầng (Order/Product/Wishlist) và 2 tầng trực tiếp (Admin/Cart).                               |
+| **Kiến trúc ứng dụng**  | Hybrid MVC         |    Chuẩn kiến trúc    | Kết hợp 3 tầng (`Home`, `Product`, `Wishlist`), Service (`Loyalty`/`Review`), hỗn hợp Service+DB (`Checkout`/`Account`/`Admin`) và 2 tầng trực tiếp (`Auth`/`Cart`). |
 | **Template Engine**     | Pug (Jade)         |          3.x          | Kết xuất giao diện HTML phía máy chủ (Server-Side Rendering).                                                    |
 | **CSS Framework**       | Tailwind CSS       |          3.x          | Xây dựng giao diện responsive hiện đại, tối ưu hóa kích thước stylesheet.                                        |
-| **Hệ quản trị CSDL**    | Microsoft SQL Server|      2022 (Dev)       | Cơ sở dữ liệu quan hệ lưu trữ 20 bảng nghiệp vụ, xử lý Transaction và Khóa bi quan.                               |
+| **Hệ quản trị CSDL**    | Microsoft SQL Server| 2022 (Docker) / 2025 (Local Test) | Cơ sở dữ liệu quan hệ với 20 bảng TMĐT lõi trong phạm vi ASM (tổng thể hiện hành 28 bảng vật lý gồm VAMOS CLUB & `schema_migrations`). |
 | **Trình điều khiển DB** | `mssql` (Tedious)  |         12.x          | Quản lý kết nối Connection Pool và hỗ trợ Parameterized Queries / Transactions.                                 |
 | **Quản lý phiên**       | `express-session`  |          1.x          | Quản lý phiên làm việc máy chủ an toàn, lưu thông tin User đăng nhập.                                            |
 | **Mã hóa bảo mật**      | `bcryptjs`         |          2.x          | Băm mật khẩu một chiều chống tấn công tra cứu bảng cầu vồng.                                                     |
@@ -279,7 +280,7 @@ Hệ thống VAMOS STORE trong phiên bản 1.0 chuẩn hóa chính xác **3 tá
 
 ## 7. LẬP KẾ HOẠCH DỰ ÁN (PROJECT TIMELINE)
 
-Dưới đây là kế hoạch phân bổ các giai đoạn thực hiện dự án môn học **Dự án Java (JAV102)** - VAMOS STORE được phân công chi tiết và đồng đều cho 3 thành viên trong nhóm (Bắt đầu từ **03/11/2026** đến **15/12/2026**, thời gian bảo vệ dự án dự kiến: **15/12/2026 - 17/12/2026**):
+Dưới đây là kế hoạch phân bổ các giai đoạn thực hiện dự án môn học **Dự án Java (JAV102)** - VAMOS STORE được phân công chi tiết cho 3 thành viên trong nhóm (từ **03/11/2026** đến **15/12/2026**; tính đến ngày **08/12/2026**, các giai đoạn I–IV đã thực hiện theo tiến độ, còn giai đoạn V và bảo vệ **15/12/2026 - 17/12/2026** là **kế hoạch dự kiến**):
 
 |   STT   | Hạng mục công việc                                  |        Người thực hiện         | Ngày bắt đầu | Ngày kết thúc |                Kết quả đạt được                 |
 | :-----: | :-------------------------------------------------- | :----------------------------: | :----------: | :-----------: | :---------------------------------------------: |
@@ -304,10 +305,10 @@ Dưới đây là kế hoạch phân bổ các giai đoạn thực hiện dự �
 |   15    | Thực thi kiểm thử Auth, Giỏ hàng, Đặt hàng COD      |         Trần Trung Dũng        |  05/12/2026  |  08/12/2026   |        Báo cáo kết quả kiểm thử phân hệ Khách hàng |
 |   16    | Thực thi kiểm thử Sản phẩm, Biến thể, Bộ lọc, Banner|         Trần Vĩnh Nhật         |  05/12/2026  |  08/12/2026   |       Báo cáo kết quả kiểm thử phân hệ Catalog  |
 |   17    | Thực thi kiểm thử Quản lý đơn, Quản lý kho, Voucher |       Trần Duy Hoàng Sa        |  05/12/2026  |  08/12/2026   |      Báo cáo kết quả kiểm thử phân hệ Quản trị  |
-|  **V**  | **GIAI ĐOẠN 5: TRIỂN KHAI & ĐÓNG GÓI BÁO CÁO**      |                                |              |               |                                                 |
-|   18    | Đóng gói triển khai môi trường Docker Compose       |       Trần Duy Hoàng Sa        |  09/12/2026  |  11/12/2026   |     Kịch bản container hóa Local Server & Nginx |
-|   19    | Biên soạn và hoàn thiện Báo cáo Dự án               |            Cả nhóm             |  11/12/2026  |  14/12/2026   | Bản thảo báo cáo hoàn chỉnh từ Chương I đến VI  |
-|   20    | Rà soát định dạng Word, in ấn và chuẩn bị bảo vệ    |            Cả nhóm             |  14/12/2026  |  15/12/2026   |     Tập báo cáo sẵn sàng bảo vệ (15-17/12/2026) |
+|  **V**  | **GIAI ĐOẠN 5: TRIỂN KHAI & ĐÓNG GÓI BÁO CÁO (KẾ HOẠCH DỰ KIẾN)** |                          |              |               |                                                 |
+|   18    | Đóng gói triển khai môi trường Docker Compose (Dự kiến) |       Trần Duy Hoàng Sa        |  09/12/2026  |  11/12/2026   | Kịch bản container hóa Local Server (Dự kiến)   |
+|   19    | Hoàn thiện và đối soát Báo cáo Dự án (Dự kiến)      |            Cả nhóm             |  11/12/2026  |  14/12/2026   | Bản thảo báo cáo hoàn chỉnh Chương I–VI (Dự kiến) |
+|   20    | Rà soát định dạng Word, in ấn và chuẩn bị bảo vệ (Dự kiến) |            Cả nhóm             |  14/12/2026  |  15/12/2026   | Tập báo cáo sẵn sàng bảo vệ 15–17/12/2026 (Dự kiến) |
 
 _Bảng 1: Lập kế hoạch dự án VAMOS STORE_
 
@@ -338,7 +339,7 @@ Trong hệ thống VAMOS STORE, mô hình Client - Server được ứng dụng 
 
 - Khi khách hàng truy cập xem danh sách giày dép hoặc bấm đặt hàng, trình duyệt gửi request về Node.js Server.
 - Server tiếp nhận request, gọi xuống Microsoft SQL Server 2022 để lấy dữ liệu sản phẩm, biến thể kho, sau đó sử dụng Template Engine Pug để biên dịch trực tiếp thành mã HTML hoàn chỉnh và trả về cho trình duyệt.
-- **Ưu điểm áp dụng:** Giúp trang web tải nhanh, tối ưu hóa công cụ tìm kiếm (SEO) vượt trội cho các sản phẩm giày, đồng thời bảo mật tuyệt đối mã nguồn xử lý giá và logic kho phía máy chủ.
+- **Ưu điểm áp dụng:** Giúp trang web tải nhanh, cải thiện khả năng lập chỉ mục tìm kiếm (SEO) cho các sản phẩm giày, đồng thời giữ mã nguồn xử lý giá và logic kho phía máy chủ tránh lộ ra trình duyệt.
 
 ---
 
@@ -358,7 +359,7 @@ Node.js là một môi trường thực thi mã JavaScript đa nền tảng, mã
 
 - **Kiến trúc hướng sự kiện (Event-driven):** Node.js vận hành dựa trên cơ chế phát và lắng nghe sự kiện, giúp hệ thống phản hồi cực nhanh với các hành động của người dùng.
 - **Cơ chế I/O bất đồng bộ, không phong tỏa (Non-blocking I/O) và Vòng lặp sự kiện (Event Loop):** Thay vì tạo ra một luồng (thread) mới cho mỗi request như kiến trúc truyền thống đa luồng (multi-threaded) của Java hay PHP, Node.js sử dụng một luồng đơn (Single Thread) để xử lý hàng ngàn kết nối đồng thời mà không bị nghẽn I/O trong lúc chờ truy vấn cơ sở dữ liệu.
-- **Lý do lựa chọn cho VAMOS STORE:** Nền tảng Node.js cho phép đội ngũ phát triển sử dụng duy nhất một ngôn ngữ JavaScript xuyên suốt từ Backend đến Frontend, tốc độ thực thi I/O vượt trội, rất phù hợp với bài toán thương mại điện tử cần xử lý nhiều truy vấn duyệt sản phẩm và đặt hàng đồng thời.
+- **Lý do lựa chọn cho VAMOS STORE:** Nền tảng Node.js cho phép đội ngũ phát triển sử dụng duy nhất một ngôn ngữ JavaScript xuyên suốt từ Backend đến Frontend, xử lý I/O bất đồng bộ hiệu quả cho bài toán thương mại điện tử cần nhiều truy vấn duyệt sản phẩm và đặt hàng đồng thời.
 
 ---
 
@@ -401,15 +402,14 @@ Mô hình MVC là một mẫu kiến trúc phần mềm kinh điển trong công
   <p><em>Hình 3: Luồng xử lý một Request trong kiến trúc phân lớp</em></p>
 </div>
 
-### 4.2. Hiện thực Kiến trúc thực tế trong VAMOS STORE
+### 4.2. Hiện thực Kiến trúc thực tế trong VAMOS STORE (Hybrid MVC)
 
-Để vừa đảm bảo tính module hóa cao vừa tối ưu hóa hiệu năng, hệ thống VAMOS STORE áp dụng mô hình kiến trúc thực thi kết hợp linh hoạt, phù hợp với từng phân hệ nghiệp vụ:
+Để phù hợp với độ phức tạp của từng phân hệ, hệ thống VAMOS STORE hiện vận hành theo mô hình **Hybrid MVC** (không đồng nhất 5 tầng ở toàn bộ ứng dụng):
 
-- **Mô hình Ba tầng (Three-Tier Service / Repository Pattern):** Được áp dụng cho các phân hệ nghiệp vụ phức tạp đòi hỏi xử lý giao dịch nguyên tử (ACID Transaction) và quản lý dữ liệu lớn:
-  - *Phân hệ Đặt hàng & Hủy đơn:* `OrderService` (`src/services/order.service.js`) quản lý Transaction nguyên tử, khóa bi quan trừ kho, kiểm tra Rule Q8 voucher, tính toán snapshot và kích hoạt hoàn kho.
-  - *Phân hệ Danh mục & Sản phẩm:* `ProductService` và `ProductRepository` phụ trách truy vấn dữ liệu sản phẩm, phân trang, lọc đa tiêu chí.
-  - *Phân hệ Danh sách yêu thích:* `WishlistService` và `WishlistRepository` quản lý lưu trữ bền vững phía máy chủ.
-- **Mô hình Hai tầng trực tiếp (Two-Tier Direct Controller - Database Pattern):** Được áp dụng cho phân hệ Quản trị (`AdminController`) và Giỏ hàng (`CartController`). Bộ điều khiển trực tiếp thực thi các câu lệnh T-SQL tham số hóa thông qua Database Helper (`src/config/database.js`). Mô hình này giúp loại bỏ các lớp bọc (wrapper) trung gian không cần thiết, tăng tốc độ truy vấn và đơn giản hóa việc bảo trì mã nguồn cho các thao tác CRUD quản trị viên.
+- **Mô hình Ba tầng (`Controller -> Service -> Repository -> Database`):** Áp dụng cho phân hệ Trang chủ (`HomeController`), Danh mục & Sản phẩm (`ProductController` -> `ProductService` -> `ProductRepository`) và Danh sách yêu thích (`WishlistController` -> `WishlistService` -> `WishlistRepository`).
+- **Mô hình qua Service (`Controller -> Service -> Database`):** Áp dụng cho phân hệ VAMOS CLUB (`LoyaltyController` -> `LoyaltyService`, `ReviewService`).
+- **Mô hình Hỗn hợp (`Controller -> Service` kết hợp gọi `database.js`):** Áp dụng cho `CheckoutController` (`OrderService` + `query`), `AccountController` (`OrderService`, `WishlistService` + `query`) và `AdminController` (`OrderService` + `getPool`/`query`).
+- **Mô hình Hai tầng trực tiếp (`Controller -> Database`):** Áp dụng cho `AuthController` và `CartController` (gọi trực tiếp `database.js`); ngoài ra `info.routes.js` gọi trực tiếp `ProductService`.
 
 <div align="center">
   <img src="images/hinh_04_mvc_layers.png" alt="Hình 4: Chi tiết cấu trúc tầng trong kiến trúc phân lớp VAMOS STORE" style="max-width: 85%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin: 15px 0;" />
@@ -449,21 +449,21 @@ block content
 Khác với các CSS framework truyền thống cung cấp sẵn các component cố định (như Bootstrap hay Semantic UI với các class `.btn`, `.card` bị đóng khung phong cách), Tailwind CSS là một framework theo định hướng **Utility-first**:
 
 - Cung cấp hàng ngàn class tiện ích cấp thấp (low-level utility classes) phản ánh trực tiếp các thuộc tính CSS như khoảng cách (`p-4`, `m-2`), căn chỉnh bố cục Flexbox/Grid (`flex`, `grid-cols-4`), màu sắc (`bg-coral-500`, `text-charcoal-900`), và trạng thái hover/focus (`hover:bg-coral-600`).
-- **Khả năng Responsive vượt trội:** Tích hợp sẵn các tiền tố breakpoint (`sm:`, `md:`, `lg:`, `xl:`) giúp điều chỉnh bố cục website mượt mà trên mọi kích thước màn hình mà không cần viết media query thủ công.
+- **Khả năng Responsive linh hoạt:** Tích hợp sẵn các tiền tố breakpoint (`sm:`, `md:`, `lg:`, `xl:`) giúp điều chỉnh bố cục website thích ứng trên các kích thước màn hình phổ biến mà không cần viết nhiều media query thủ công.
 - **Tối ưu hóa dung lượng (PurgeCSS / JIT Mode):** Bộ biên dịch Just-In-Time (JIT) của Tailwind chỉ xuất ra các class CSS thực sự được sử dụng trong mã nguồn Pug, giúp file stylesheet production cực nhẹ (thường dưới 20KB), tăng tốc độ tải trang đáng kể.
 
 ---
 
-## 7. HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER 2022
+## 7. HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER
 
-### 7.1. Tổng quan về Microsoft SQL Server 2022
+### 7.1. Tổng quan về Microsoft SQL Server (Docker 2022 / Local Test 2025)
 
-Microsoft SQL Server 2022 là hệ quản trị cơ sở dữ liệu quan hệ doanh nghiệp (Enterprise RDBMS) hàng đầu thế giới được phát triển bởi tập đoàn Microsoft, được triển khai chính thức trong dự án qua Docker image `mcr.microsoft.com/mssql/server:2022-latest`:
+Microsoft SQL Server là hệ quản trị cơ sở dữ liệu quan hệ (RDBMS) phổ biến do Microsoft phát triển. Trong dự án VAMOS STORE, cấu hình `docker-compose.yml` sử dụng image `mcr.microsoft.com/mssql/server:2022-latest` (**SQL Server 2022**), còn môi trường kiểm chứng cơ sở dữ liệu cục bộ (`vamos_store_test_db` và `vamos_store_db`) chạy trên **Microsoft SQL Server 2025 RTM (`17.0.1000.7`)**:
 
-- **Chuẩn hóa giao dịch ACID toàn diện:** Hỗ trợ đầy đủ các đặc tính toàn vẹn giao dịch **ACID** (Atomicity, Consistency, Isolation, Durability) qua các giao dịch T-SQL an toàn.
-- **Khóa bi quan cấp dòng với gợi ý bảng (Table Hints):** Hỗ trợ cú pháp `SELECT ... WITH (UPDLOCK, ROWLOCK)`, cho phép khóa một dòng dữ liệu biến thể trong suốt quá trình giao dịch, ngăn chặn tình trạng hai phiên làm việc đọc cùng một số lượng tồn và dẫn đến Race Condition (bán vượt tồn kho).
+- **Chuẩn hóa giao dịch ACID:** Hỗ trợ các đặc tính giao dịch **ACID** (Atomicity, Consistency, Isolation, Durability) qua giao dịch T-SQL.
+- **Khóa bi quan cấp dòng với gợi ý bảng (Table Hints):** Hỗ trợ cú pháp `SELECT ... WITH (UPDLOCK, ROWLOCK)`, cho phép giữ khóa cập nhật trên dòng dữ liệu biến thể trong suốt quá trình giao dịch để hạn chế tình trạng Race Condition (bán vượt tồn kho).
 - **Thực thi nghiêm ngặt ràng buộc CHECK & FOREIGN KEY:** SQL Server kiểm tra và thực thi chặt chẽ các biểu thức logic `CHECK` (giá tiền không âm, số lượng đặt hàng lớn hơn 0, ngày kết thúc lớn hơn ngày bắt đầu) và ràng buộc toàn vẹn tham chiếu.
-- **Bảng mã Unicode `NVARCHAR`:** Hỗ trợ lưu trữ hoàn hảo văn bản tiếng Việt có dấu và bộ ký tự quốc tế.
+- **Bảng mã Unicode `NVARCHAR`:** Hỗ trợ lưu trữ đầy đủ văn bản tiếng Việt có dấu và bộ ký tự quốc tế.
 - **Chỉ mục có điều kiện (Filtered Unique Indexes):** Cho phép tạo ràng buộc duy nhất trên tập con dữ liệu, ví dụ bảo đảm mỗi người dùng chỉ có tối đa một địa chỉ giao hàng mặc định (`WHERE is_default = 1`).
 
 ---
@@ -481,7 +481,7 @@ Hệ thống VAMOS STORE sử dụng thư viện `express-session` để duy tr�
 ### 8.2. Kỹ thuật băm mật khẩu một chiều với Bcryptjs
 
 - **Nguyên tắc an toàn:** Tuyệt đối không lưu mật khẩu của người dùng dưới dạng văn bản thuần (plaintext) trong cơ sở dữ liệu.
-- **Thuật toán Bcrypt:** Là hàm băm mật khẩu thích ứng (adaptive hash function), tích hợp cơ chế tự động sinh chuỗi muối ngẫu nhiên (Salt) và cấu hình chi phí tính toán (Work factor / Salt rounds >= 10). Thuật toán này có khả năng làm chậm tốc độ tính toán của máy tính kẻ tấn công, vô hiệu hóa hoàn toàn các kỹ thuật tấn công tra cứu bảng cầu vồng (Rainbow Table) hoặc tấn công vét cạn (Brute-force).
+- **Thuật toán Bcrypt:** Là hàm băm mật khẩu thích ứng (adaptive hash function), tích hợp cơ chế tự động sinh chuỗi muối ngẫu nhiên (Salt) và cấu hình chi phí tính toán (Work factor / Salt rounds >= 10), giúp làm chậm đáng kể quá trình dò tìm và giảm thiểu rủi ro trước các kỹ thuật tấn công tra cứu bảng cầu vồng (Rainbow Table) hoặc vét cạn (Brute-force).
 
 ---
 
@@ -499,7 +499,7 @@ Docker Compose là công cụ giúp định nghĩa và vận hành ứng dụng 
 
 - **Web Service (`vamos_store_app`):** Container chạy ứng dụng Node.js/Express, kết nối cổng 3000 ra môi trường ngoài.
 - **Database Service (`vamos_store_mssql`):** Container chạy hệ quản trị CSDL Microsoft SQL Server 2022 (`mcr.microsoft.com/mssql/server:2022-latest`), cấu hình ổ cứng gắn ngoài (Docker Volume `mssql_data`) để lưu trữ dữ liệu bền vững ngay cả khi container bị khởi động lại.
-- **Lợi ích ứng dụng:** Đảm bảo tính nhất quán tuyệt đối của môi trường chạy ứng dụng giữa các máy tính của các thành viên trong nhóm phát triển và máy chủ triển khai ("Build once, run anywhere").
+- **Lợi ích ứng dụng:** Đảm bảo tính nhất quán cao của môi trường chạy ứng dụng giữa máy tính của các thành viên trong nhóm phát triển và máy chủ triển khai ("Build once, run anywhere").
 
 
 ---
@@ -539,7 +539,7 @@ Quản trị viên là người dùng có vai trò `ADMIN`, có toàn quyền đ
 * **Quản lý Tồn kho và Thẻ kho (Inventory Management):** Tra cứu tồn kho chi tiết theo từng mã SKU; thực hiện điều chỉnh tăng/giảm kho thủ công khi kiểm kê thực tế; bắt buộc ghi nhận lý do điều chỉnh để lưu vết kiểm toán vào bảng `inventory_transactions`.
 * **Vận hành và Xử lý Đơn hàng (Order Fulfillment):** Xem danh sách đơn hàng có phân trang và bộ lọc trạng thái; xem chi tiết snapshot đơn hàng; thực hiện chuyển đổi trạng thái đơn hàng theo đúng máy trạng thái chuẩn (`PENDING` $\rightarrow$ `CONFIRMED` $\rightarrow$ `PROCESSING` $\rightarrow$ `SHIPPING` $\rightarrow$ `COMPLETED`); hủy đơn hàng nội bộ kèm lý do và kích hoạt hoàn kho tự động. Khi chuyển trạng thái sang `COMPLETED` trong luồng COD, hệ thống tự động cập nhật `payment_status = 'PAID'`.
 * **Quản lý Mã giảm giá (Vouchers):** Tạo mới mã ưu đãi; cấu hình hình thức giảm (phần trăm hoặc tiền cố định), giá trị giảm, mức giảm trần, giá trị đơn tối thiểu, khung thời gian hiệu lực và giới hạn số lượt dùng; bật/tắt trạng thái voucher.
-* **Quản lý Tài khoản Khách hàng (Customer Accounts):** Tra cứu danh sách khách hàng, xem tổng số đơn và tổng chi tiêu tích lũy; xem chi tiết hồ sơ cá nhân, sổ địa chỉ và lịch sử đơn hàng; khóa hoặc mở khóa tài khoản khách hàng (`status = 'active' | 'locked'`) với cơ chế bảo vệ nghiêm ngặt: tuyệt đối không cho phép khóa tài khoản ADMIN.
+* **Quản lý Tài khoản Khách hàng (Customer Accounts):** Tra cứu danh sách khách hàng, xem tổng số đơn và tổng chi tiêu tích lũy; xem chi tiết hồ sơ cá nhân, sổ địa chỉ và lịch sử đơn hàng; khóa hoặc mở khóa tài khoản khách hàng (`status = 'active' | 'locked'`) với quy tắc bảo vệ nghiêm ngặt: không cho phép khóa tài khoản ADMIN.
 * **Quản lý Banner quảng bá trang chủ:** Xem danh sách banner theo thứ tự hiển thị `display_order`; thêm banner mới kèm link điều hướng; bật/tắt trạng thái hiển thị; xóa vật lý banner khỏi CSDL.
 
 ### 1.4. Ma trận phân quyền các tác nhân (Actor Permissions Matrix)
@@ -676,7 +676,13 @@ Website VAMOS STORE được phân định cấu trúc trang chặt chẽ thành
 
 ### 2.3. Mô hình thực thể quan hệ - ERD (Entity-Relationship Diagram)
 
-Hệ thống cơ sở dữ liệu VAMOS STORE được thiết kế chuẩn hóa ở dạng chuẩn 3NF (Third Normal Form) gồm **chính xác 20 thực thể nghiệp vụ** chạy trên hệ quản trị CSDL Microsoft SQL Server 2022 (bảng `schema_migrations` là bảng quản lý phiên bản migration kỹ thuật, không thuộc miền thực thể nghiệp vụ):
+Trong phạm vi phân tích lõi của đồ án TMĐT VAMOS STORE (`UC01`–`UC14`), mô hình thực thể quan hệ chuẩn hóa ở dạng 3NF gồm **20 thực thể nghiệp vụ cốt lõi** (trình bày chi tiết tại Bảng 4–23 dưới đây). Tuy nhiên, khi đối chiếu với cơ sở dữ liệu thực tế hiện hành trong `database/mssql_schema.sql` và chuỗi **Migrations `001`–`009`** (chạy trên **SQL Server 2025 RTM** ở môi trường kiểm thử cục bộ; **SQL Server 2022** trong `docker-compose.yml`), hệ thống hiện có tổng cộng **28 bảng vật lý (27 bảng nghiệp vụ + 1 bảng `schema_migrations`, 233 cột, 36 khóa ngoại)** do đã mở rộng thêm phân hệ **VAMOS CLUB Loyalty & Review-to-Earn**:
+
+- **20 bảng TMĐT lõi (Phạm vi phân tích chi tiết bên dưới):** `users`, `categories`, `brands`, `sizes`, `colors`, `vouchers`, `banners`, `addresses`, `password_reset_tokens`, `carts`, `products`, `product_images`, `product_variants`, `cart_items`, `orders`, `order_items`, `order_status_histories`, `inventory_transactions`, `voucher_usages`, `wishlist_items`.
+- **8 bảng mở rộng & kỹ thuật trong CSDL hiện hành:**
+  - *Phân hệ VAMOS CLUB (`7` bảng — Migrations `005`–`006`):* `reviews`, `review_media`, `user_points_wallets` (`PK = FK = user_id`), `point_transactions` (Filtered UQ `idempotency_key`), `loyalty_point_batches` (lô điểm FEFO 365 ngày), `point_reward_rules`, `voucher_redemptions`.
+  - *Quản trị schema (`1` bảng):* `schema_migrations` (`001`–`009` kèm SHA-256 `checksum`).
+  - *(Xem toàn bộ 28 bảng, 233 cột, 36 khóa ngoại và sơ đồ Physical ERD đầy đủ tại `docs/BAO_CAO_CSDL/DATA_DICTIONARY.md` và `docs/BAO_CAO_CSDL/images/H17_ERD_FULL_ALL_TABLES.png`.)*
 
 <div align="center">
   <img src="images/hinh_09_erd.png" alt="Hình 9: Mô hình thực thể quan hệ (ERD 20 bảng) - VAMOS STORE" style="max-width: 95%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin: 15px 0;" />
@@ -1062,7 +1068,7 @@ Mô hình hóa quy trình kiểm kê kho: Quản trị viên tra cứu SKU biế
 
 ### 2.6. Thiết kế giao diện và đặc tả màn hình (Wireframe & UI Specifications)
 
-Phần giao diện người dùng được triển khai thực tế bằng Template Engine Pug và framework Tailwind CSS, tối ưu hóa hiển thị responsive hoàn hảo trên đa thiết bị:
+Phần giao diện người dùng được triển khai thực tế bằng Template Engine Pug và framework Tailwind CSS, tối ưu hóa hiển thị responsive ổn định trên đa thiết bị:
 
 #### 1. Giao diện Trang chủ (Home Page) - Hình 15
 * **Route:** `GET /`
@@ -1203,10 +1209,11 @@ vamos-store/
 │   ├── app.js                     # Cấu hình ứng dụng Express, Middleware bảo mật, Session, CSRF, i18n
 │   ├── config/
 │   │   ├── app.config.js          # Quản lý biến môi trường, cổng, session và MSSQL connection pool
-│   │   └── database.js            # MSSQL Connection Pool & Query API an toàn
+│   │   ├── database.js            # MSSQL Connection Pool, query() & withTransaction()
+│   │   └── db-guard.js            # Bảo vệ cô lập môi trường DB test/dev (allowlist)
 │   ├── routes/
 │   │   ├── index.js               # Điểm gắn kết định tuyến trung tâm (/admin, /products, /auth,...)
-│   │   ├── admin.routes.js        # Tuyến đường phân hệ quản trị Admin (28 endpoints bảo vệ bằng requireAdmin)
+│   │   ├── admin.routes.js        # Tuyến đường phân hệ quản trị Admin (30 endpoints bảo vệ bằng requireAdmin)
 │   │   ├── auth.routes.js         # Tuyến đường xác thực (đăng nhập, đăng ký, đăng xuất)
 │   │   ├── product.routes.js      # Tuyến đường duyệt và tìm kiếm sản phẩm cửa hàng
 │   │   ├── cart.routes.js         # Tuyến đường quản lý giỏ hàng trực tuyến
@@ -1214,31 +1221,42 @@ vamos-store/
 │   │   ├── account.routes.js      # Tuyến đường hồ sơ cá nhân, sổ địa chỉ và lịch sử đơn hàng
 │   │   ├── home.routes.js         # Tuyến đường trang chủ, danh mục nổi bật, banner
 │   │   ├── info.routes.js         # Tuyến đường thông tin giới thiệu, chính sách, khuyến mãi
+│   │   ├── loyalty.routes.js      # Tuyến đường VAMOS CLUB Rewards & Review-to-Earn
 │   │   └── wishlist.routes.js     # Tuyến đường API danh sách sản phẩm yêu thích
 │   ├── controllers/
-│   │   ├── admin.controller.js    # Quản trị viên: Dashboard KPI, SP, Kho, Đơn, Voucher, Khách, Banner (Two-Tier)
+│   │   ├── admin.controller.js    # Quản trị viên: Dashboard KPI, SP, Kho, Đơn, Voucher, Khách, Banner
 │   │   ├── auth.controller.js     # Xử lý đăng ký (bcryptjs + cấp Cart), đăng nhập, session
-│   │   ├── product.controller.js  # Duyệt danh mục, bộ lọc đa tiêu chí, chi tiết sản phẩm, live search
+│   │   ├── product.controller.js  # Duyệt danh mục, bộ lọc đa tiêu chí, chi tiết SP, live search
 │   │   ├── cart.controller.js     # Quản lý giỏ hàng trực tuyến (Two-Tier Direct DB)
 │   │   ├── checkout.controller.js # Điều phối giao diện đặt hàng COD
 │   │   ├── account.controller.js  # Hồ sơ, đổi mật khẩu, sổ địa chỉ, lịch sử đơn, hủy đơn
 │   │   ├── home.controller.js     # Trang chủ, slider banner, sản phẩm mới, top bán chạy
+│   │   ├── loyalty.controller.js  # Đổi voucher từ điểm và gửi đánh giá đơn hàng nhận điểm
 │   │   └── wishlist.controller.js # Thao tác danh sách yêu thích
 │   ├── services/
 │   │   ├── order.service.js       # Transaction đặt hàng COD, khóa bi quan, trừ kho, voucher, hoàn hủy
 │   │   ├── product.service.js     # Nghiệp vụ lọc sản phẩm, định dạng hiển thị
-│   │   └── wishlist.service.js    # Nghiệp vụ quản lý danh sách yêu thích
+│   │   ├── wishlist.service.js    # Nghiệp vụ quản lý danh sách yêu thích
+│   │   ├── loyalty.service.js     # Nghiệp vụ ví điểm, sổ cái idempotent, lô điểm FEFO & đổi thưởng
+│   │   ├── review.service.js      # Nghiệp vụ đánh giá sản phẩm nhận điểm & upload media
+│   │   └── loyaltyScheduler.service.js # Điều phối xử lý chu kỳ xếp hạng & hết hạn điểm
 │   ├── models/
 │   │   └── repositories/
 │   │       ├── product.repository.js  # Thao tác CSDL danh mục và sản phẩm
 │   │       └── wishlist.repository.js # Thao tác CSDL bảng wishlist_items
 │   ├── middlewares/
 │   │   ├── auth.middleware.js     # requireAuth, requireAdmin (RBAC), sessionContextMiddleware
-│   │   ├── csrf.middleware.js     # Bảo vệ chống tấn công CSRF (Double Submit Cookie / Header)
+│   │   ├── csrf.middleware.js     # Bảo vệ chống tấn công CSRF
 │   │   ├── error.middleware.js    # Bắt và xử lý lỗi tập trung, giao diện 404/500
-│   │   └── i18n.middleware.js     # Hỗ trợ đa ngôn ngữ Server-Side Rendering
+│   │   ├── i18n.middleware.js     # Hỗ trợ đa ngôn ngữ Server-Side Rendering
+│   │   ├── rateLimit.middleware.js# Giới hạn tần suất gửi request nhạy cảm
+│   │   └── upload.middleware.js   # Kiểm soát upload ảnh sản phẩm / review media (multer)
+│   ├── jobs/                      # Tác vụ xử lý chu kỳ loyalty & backfill
+│   ├── workers/                   # Worker chạy nền loyaltyWorker.js
 │   ├── utils/
-│   │   └── validator.js           # Bộ tiền kiểm tra dữ liệu đầu vào (email, phone, password, quantity)
+│   │   ├── validator.js           # Bộ tiền kiểm tra dữ liệu đầu vào
+│   │   ├── dateTime.js            # Chuẩn hóa thời gian UTC / múi giờ Việt Nam
+│   │   └── loyaltyCycle.js        # Logic tính chu kỳ xếp hạng 12 tháng VAMOS CLUB
 │   ├── views/                     # Template Engine Pug
 │   │   ├── layouts/               # Layout dùng chung (main.pug, admin.pug, customer.pug)
 │   │   ├── pages/                 # Giao diện các trang nghiệp vụ
@@ -1247,17 +1265,17 @@ vamos-store/
 │       ├── css/style.css          # Stylesheet biên dịch từ Tailwind CSS
 │       └── js/main.js             # JavaScript tương tác client (live search, modal, filter)
 └── database/
-    ├── mssql_schema.sql           # Kịch bản DDL Microsoft SQL Server 2022
-    └── migrations/                # Các migration tăng cường tính toàn vẹn (001 - 004)
+    ├── mssql_schema.sql           # Kịch bản DDL Microsoft SQL Server đầy đủ 28 bảng
+    └── migrations/                # Chuỗi 9 migration tuần tự (001 - 009)
 ```
 
 ---
 
-## 2. KẾT NỐI VÀ QUẢN TRỊ CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER 2022
+## 2. KẾT NỐI VÀ QUẢN TRỊ CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER
 
 ### 2.1. Cấu hình MSSQL Connection Pool & Tham số hóa truy vấn
 
-Hệ thống sử dụng trình điều khiển chính thức `mssql` (Tedious) để kết nối với Microsoft SQL Server 2022. Connection Pool duy trì sẵn tối đa 10 kết nối thường trực, hỗ trợ tự động tái sử dụng và kiểm soát thời gian chờ (timeout):
+Hệ thống sử dụng trình điều khiển chính thức `mssql` (Tedious) để kết nối với Microsoft SQL Server (`2022-latest` theo `docker-compose.yml`; `2025 RTM` trên môi trường kiểm chứng cục bộ). Connection Pool duy trì sẵn tối đa 10 kết nối trong phạm vi một tiến trình Node.js, hỗ trợ tái sử dụng và kiểm soát thời gian chờ (timeout):
 
 ```javascript
 // Trích đoạn: src/config/database.js:1-117
@@ -1279,7 +1297,7 @@ async function getPool() {
   return pool;
 }
 
-// Hàm query tham số hóa T-SQL bảo vệ chống SQL Injection tuyệt đối
+// Hàm query tham số hóa T-SQL tách biệt giá trị đầu vào khỏi cấu trúc lệnh SQL
 async function query(queryStr, params = {}) {
   const currentPool = await getPool();
   const request = currentPool.request();
@@ -1652,10 +1670,10 @@ Dưới đây là 25 ca kiểm thử chức năng được nhóm thiết kế l�
 
 | STT | Tình huống kiểm thử | Dữ liệu nhập | Kết quả mong đợi | Người kiểm thử | Trạng thái xác minh |
 | :---: | :--- | :--- | :--- | :---: | :---: |
-| 1 | Đăng ký thành công với thông tin đầy đủ, hợp lệ | Họ tên: "Nguyễn Văn A"<br>Email: `customer01@gmail.com`<br>Mật khẩu: `Vamos@2026`<br>Xác nhận: `Vamos@2026`<br>SĐT: `0901234567` | Hệ thống tạo tài khoản mới với role `CUSTOMER`, băm mật khẩu bcrypt, tạo giỏ hàng trống và chuyển hướng về trang Đăng nhập kèm thông báo thành công. | Trần Trung Dũng | **Đã rà soát logic** |
+| 1 | Đăng ký thành công với thông tin đầy đủ, hợp lệ | Họ tên: "Nguyễn Văn A"<br>Email: `customer01@gmail.com`<br>Mật khẩu: `<TEST_USER_PASSWORD>`<br>Xác nhận: `<TEST_USER_PASSWORD>`<br>SĐT: `0901234567` | Hệ thống tạo tài khoản mới với role `CUSTOMER`, băm mật khẩu bcrypt, tạo giỏ hàng trống và chuyển hướng về trang Đăng nhập kèm thông báo thành công. | Trần Trung Dũng | **Đã rà soát logic** |
 | 2 | Đăng ký với địa chỉ Email đã tồn tại | Email: `customer01@gmail.com`<br>(Email đã có trong CSDL) | Báo lỗi: *"Địa chỉ email này đã được sử dụng. Vui lòng chọn email khác!"*, không tạo bản ghi mới. | Trần Trung Dũng | **Đã rà soát logic** |
 | 3 | Để trống các trường thông tin bắt buộc | Họ tên: (trống)<br>Email: (trống)<br>Mật khẩu: (trống) | Hệ thống kích hoạt validation, hiển thị thông báo lỗi yêu cầu nhập đầy đủ thông tin bên dưới từng trường. | Trần Trung Dũng | **Đã rà soát logic** |
-| 4 | Mật khẩu xác nhận không trùng khớp | Mật khẩu: `Vamos@2026`<br>Xác nhận: `Vamos@9999` | Báo lỗi: *"Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại!"*. | Trần Trung Dũng | **Đã rà soát logic** |
+| 4 | Mật khẩu xác nhận không trùng khớp | Mật khẩu: `<TEST_USER_PASSWORD>`<br>Xác nhận: `<MISMATCH_PASSWORD>` | Báo lỗi: *"Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại!"*. | Trần Trung Dũng | **Đã rà soát logic** |
 | 5 | Nhập sai định dạng địa chỉ Email | Email: `nguyenvana.com` (thiếu ký tự `@`) | Báo lỗi: *"Vui lòng nhập định dạng email hợp lệ."*. | Trần Trung Dũng | **Đã rà soát logic** |
 | 6 | Mật khẩu không đủ độ dài tối thiểu | Mật khẩu: `12345` (dưới 6 ký tự) | Báo lỗi: *"Mật khẩu phải có độ dài tối thiểu từ 6 ký tự trở lên."*. | Trần Trung Dũng | **Đã rà soát logic** |
 
@@ -1663,11 +1681,11 @@ Dưới đây là 25 ca kiểm thử chức năng được nhóm thiết kế l�
 
 | STT | Tình huống kiểm thử | Dữ liệu nhập | Kết quả mong đợi | Người kiểm thử | Trạng thái xác minh |
 | :---: | :--- | :--- | :--- | :---: | :---: |
-| 7 | Khách hàng đăng nhập đúng thông tin | Email: `customer01@gmail.com`<br>Mật khẩu: `Vamos@2026` | Đăng nhập thành công, cấp session, hiển thị tên khách hàng trên Header và chuyển về Trang chủ. | Trần Trung Dũng | **Đã rà soát logic** |
-| 8 | Quản trị viên đăng nhập tài khoản Admin | Email: `admin@vamos.com`<br>Mật khẩu: `Admin@Vamos2026` | Đăng nhập thành công, cấp session quyền `ADMIN`, tự động điều hướng vào trang Bảng điều khiển `/admin/dashboard`. | Trần Trung Dũng | **Đã rà soát logic** |
-| 9 | Đăng nhập với mật khẩu không chính xác | Email: `customer01@gmail.com`<br>Mật khẩu: `SaiMatKhau123` | Báo lỗi: *"Email hoặc mật khẩu không chính xác."*. | Trần Trung Dũng | **Đã rà soát logic** |
+| 7 | Khách hàng đăng nhập đúng thông tin | Email: `customer01@gmail.com`<br>Mật khẩu: `<TEST_USER_PASSWORD>` | Đăng nhập thành công, cấp session, hiển thị tên khách hàng trên Header và chuyển về Trang chủ. | Trần Trung Dũng | **Đã rà soát logic** |
+| 8 | Quản trị viên đăng nhập tài khoản Admin | Email: `admin@vamos.vn`<br>Mật khẩu: `<ADMIN_PASSWORD_FROM_ENV>` | Đăng nhập thành công, cấp session quyền `ADMIN`, tự động điều hướng vào trang Bảng điều khiển `/admin/dashboard`. | Trần Trung Dũng | **Đã rà soát logic** |
+| 9 | Đăng nhập với mật khẩu không chính xác | Email: `customer01@gmail.com`<br>Mật khẩu: `<INVALID_PASSWORD>` | Báo lỗi: *"Email hoặc mật khẩu không chính xác."*. | Trần Trung Dũng | **Đã rà soát logic** |
 | 10 | Đăng nhập với email không tồn tại | Email: `khongtontai@gmail.com` | Báo lỗi: *"Email hoặc mật khẩu không chính xác."*. | Trần Trung Dũng | **Đã rà soát logic** |
-| 11 | Đăng nhập với tài khoản đang bị khóa (`status = 'locked'`) | Email: `locked_user@gmail.com`<br>Mật khẩu: `ValidPass123` | Hệ thống từ chối đăng nhập, hiển thị thông báo: *"Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ bộ phận hỗ trợ!"*. | Trần Trung Dũng | **Đã rà soát logic** |
+| 11 | Đăng nhập với tài khoản đang bị khóa (`status = 'locked'`) | Email: `locked_user@gmail.com`<br>Mật khẩu: `<LOCKED_USER_PASSWORD>` | Hệ thống từ chối đăng nhập, hiển thị thông báo: *"Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ bộ phận hỗ trợ!"*. | Trần Trung Dũng | **Đã rà soát logic** |
 | 12 | Khách hàng cố tình truy cập URL Admin `/admin/dashboard` | Đang đăng nhập tài khoản có role `CUSTOMER` | Middleware chặn truy cập, trả về mã lỗi `403 Forbidden` và không hiển thị dữ liệu quản trị. | Trần Trung Dũng | **Đã rà soát logic** |
 
 ### 2.3. Kiểm thử Chức năng Tìm kiếm và Lọc sản phẩm (UC05)
@@ -1709,26 +1727,33 @@ _Bảng 24: Ma trận 25 ca kiểm thử chức năng thiết kế (Functional T
 
 ### 3.1. Kết quả kiểm thử tự động (Automated Test Execution Evidence)
 
-Nhóm đã xây dựng và thực thi thành công 5 bộ kịch bản kiểm thử tự động trong thư mục `tests/`. Để đảm bảo tính chuẩn xác học thuật, số liệu được phân loại rạch ròi theo bản chất kỹ thuật (số template biên dịch, số unit assertion và số kịch bản integration test):
+Hệ thống hiện có **38 tệp kiểm thử** trong thư mục `tests/` và **34** lệnh `test*` trong `package.json` (trong đó `npm run test:all` liên kết **32** script). Tại thời điểm rà soát ngày **08/12/2026**, nhóm đã thực thi trực tiếp **12 script kiểm thử tĩnh và unit test** (`NODE_ENV=test`), ghi nhận **`205 / 205` lượt kiểm tra đạt (0 thất bại)**:
 
 | STT | Bộ kiểm thử tự động | Lệnh thực thi CLI | Bản chất kỹ thuật | Số lượng kiểm tra | Kết quả thực tế |
 | :---: | :--- | :--- | :--- | :---: | :---: |
-| 1 | **Kiểm tra cú pháp Pug Template** | `node tests/validate_pug.js` | Biên dịch tĩnh 39 template Pug trong `src/views/`, phát hiện lỗi cú pháp, thụt lề, include/extend. | 39 templates | **39 / 39 Pass (100%)** |
-| 2 | **Kiểm thử bộ tiền kiểm dữ liệu (Input Validator)** | `node tests/test_validator.js` | Unit test assertions kiểm tra email, phone, name, password và giới hạn số lượng đặt mua 1-10. | 29 assertions | **29 / 29 Pass (100%)** |
-| 3 | **Kiểm thử hồi quy nghiệp vụ (Audit Fixes)** | `node tests/test_audit_fixes.js` | Unit test assertions kiểm tra tự sửa bộ lọc giá, target giới tính, bảo toàn query phân trang catalog. | 15 assertions | **15 / 15 Pass (100%)** |
-| 4 | **Kiểm thử cơ chế Theme (Dark/Light)** | `node tests/test_phase3_theme.js` | Unit test assertions kiểm tra lưu trạng thái theme, script chống nhấp nháy FOUC và toggle class `.dark`. | 8 assertions | **8 / 8 Pass (100%)** |
-| 5 | **Kiểm thử đa ngôn ngữ & bảo mật (i18n)** | `node tests/test_phase4_i18n.js` | Integration test scenarios kiểm tra cookie locale, chuyển đổi ngôn ngữ SSR và chặn Open Redirect. | 8 test scenarios | **8 / 8 Pass (100%)** |
-| | **TỔNG CỘNG LƯỢT KIỂM TRA** | | **39 templates + 52 assertions + 8 scenarios** | **99 lượt kiểm tra** | **99 / 99 Pass (100%)** |
+| 1 | **Biên dịch Pug Template** | `node tests/validate_pug.js` | Biên dịch tĩnh toàn bộ template Pug trong `src/views/` | 43 templates | **43 / 43 Pass** |
+| 2 | **Kiểm thử bộ tiền kiểm dữ liệu** | `node tests/test_validator.js` | Unit test email, phone, name, password, quantity | 29 assertions | **29 / 29 Pass** |
+| 3 | **Kiểm thử Database Guard** | `node tests/test_db_guard.js` | Unit test cô lập môi trường DB test/dev allowlist | 13 tests | **13 / 13 Pass** |
+| 4 | **Kiểm thử Migration Runner** | `node tests/test_migration_runner.js` | Unit test checksum SHA-256 & runner | 12 tests | **12 / 12 Pass** |
+| 5 | **Kiểm thử múi giờ UTC / VN** | `node tests/test_timezone_unit.js` | Unit test chuyển đổi và hiển thị thời gian | 5 tests | **5 / 5 Pass** |
+| 6 | **Kiểm thử Scheduler chu kỳ điểm** | `node tests/test_loyalty_scheduler_unit.js` | Unit test hàng đợi & lịch xử lý loyalty | 7 tests | **7 / 7 Pass** |
+| 7 | **Kiểm thử chu kỳ xếp hạng 12T** | `node tests/test_loyalty_cycle_unit.js` | Unit test tính chu kỳ và tích lũy điểm VAMOS CLUB | 44 tests | **44 / 44 Pass** |
+| 8 | **Kiểm thử khóa tài khoản & fail-closed** | `node tests/test_auth_account_lock_unit.js` | Unit test xử lý lỗi trạng thái khóa & SQL error | 15 tests | **15 / 15 Pass** |
+| 9 | **Kiểm thử bảo vệ CSRF multipart** | `node tests/test_csrf_http_unit.js` | Unit test kiểm tra CSRF & ranh giới quyền upload | 9 tests | **9 / 9 Pass** |
+| 10 | **Kiểm thử hiển thị đánh giá SP** | `node tests/test_product_review_display.js` | Unit test render DOM an toàn & thẻ đánh giá | 9 tests | **9 / 9 Pass** |
+| 11 | **Kiểm thử miễn phí vận chuyển** | `node tests/test_free_shipping_unit.js` | Unit test tính giảm phí ship & render giao diện | 11 tests | **11 / 11 Pass** |
+| 12 | **Kiểm thử tồn kho Voucher đổi thưởng** | `node tests/test_voucher_stock_unit.js` | Unit test giới hạn tồn kho quy đổi voucher | 8 tests | **8 / 8 Pass** |
+| | **TỔNG CỘNG (12 SCRIPT ĐÃ CHẠY)** | | **43 templates + 162 unit tests/assertions** | **205 lượt kiểm tra** | **205 / 205 Pass** |
 
-_Bảng 25: Kết quả thực thi kiểm thử tự động hệ thống (Automated Test Suites)_
+_Bảng 25: Kết quả thực thi kiểm thử tĩnh và unit test hệ thống ngày 08/12/2026 (Các bài integration/E2E khác xem tại `docs/qa/VAMOS_FINAL_VALIDATION_AUDIT.md`)_
 
 ### 3.2. Đánh giá chất lượng và Giới hạn kiểm thử
 
-* **Phân biệt bản chất kiểm tra tự động:** 99 lượt kiểm tra tự động nêu trên gồm 39 template giao diện được biên dịch thành công, 52 unit test assertions xác minh logic xử lý dữ liệu và 8 kịch bản tích hợp giao thức web. Kết quả này chứng minh mã nguồn đạt độ hoàn thiện cao về mặt cú pháp giao diện và xử lý an toàn dữ liệu đầu vào.
+* **Phân biệt bản chất kiểm tra tự động:** 205 lượt kiểm tra nêu trên gồm 43 template giao diện được biên dịch thành công và 162 ca unit test xác minh logic xử lý dữ liệu/bảo mật độc lập. Các bài kiểm thử tích hợp DB và E2E trình duyệt bổ sung được theo dõi riêng trong `docs/qa/VAMOS_FINAL_VALIDATION_AUDIT.md`.
 * **Đánh giá bộ 25 kịch bản chức năng thiết kế:**
-  * **24 / 25 kịch bản (96%):** Đã được rà soát logic chi tiết qua mã nguồn Controller, Service và cấu trúc giao diện; các quy tắc nghiệp vụ như giới hạn giỏ hàng, phân quyền session, trừ kho khi đặt và hoàn kho khi hủy đơn đều khớp với hiện thực code.
-  * **1 kịch bản (Ca số 23 - Tranh chấp đồng thời cao khi còn 1 sản phẩm):** Giữ nguyên trạng thái **Chưa xác minh (Chờ Staging)**. Mặc dù mã nguồn đã hiện thực cơ chế khóa bi quan cấp dòng `WITH (UPDLOCK, ROWLOCK)` trong transaction T-SQL để chống bán vượt tồn kho, nhưng ca này đòi hỏi môi trường Staging có công cụ tạo tải đồng thời (như k6 hoặc Apache JMeter) để đo đạc và nghiệm thu thực tế.
-* **Lưu ý nguyên tắc học thuật:** Nhóm tuyệt đối không dùng kết quả biên dịch thành công 39 template Pug để kết luận rằng toàn bộ hệ thống đã chạy đúng 100% trong mọi điều kiện vận hành. Các kết quả trên phản ánh trung thực trạng thái kiểm thử tại thời điểm báo cáo đồ án.
+  * **24 / 25 kịch bản:** Đã được rà soát logic qua mã nguồn Controller, Service và giao diện.
+  * **1 kịch bản (Ca số 23 - Tranh chấp đồng thời cao khi còn 1 sản phẩm):** Giữ nguyên trạng thái **`NOT VERIFIED` (Chưa xác minh thực tế — chờ Staging)**. Dù mã nguồn có `sql.Transaction` và `WITH (UPDLOCK, ROWLOCK)`, nhưng chưa chạy công cụ bắn tải đa luồng (JMeter/k6) để kiểm chứng dưới tải cao.
+* **Lưu ý nguyên tắc học thuật:** Kết quả biên dịch thành công 43 template Pug và 162 unit tests không thay thế cho kiểm thử tải hay kiểm thử end-to-end toàn bộ môi trường production.
 
 
 ---
@@ -1741,7 +1766,7 @@ _Bảng 25: Kết quả thực thi kiểm thử tự động hệ thống (Autom
 
 Để đảm bảo khả năng vận hành ổn định từ môi trường phát triển (Development) đến khi đưa sản phẩm vào khai thác thực tế (Production), hệ thống **VAMOS STORE** được hoạch định theo hai kịch bản rõ ràng:
 
-1. **Kịch bản A: Cài đặt và vận hành Local / Docker (Cấu hình đã kiểm tra, chưa xác minh triển khai thực tế).** Toàn bộ file Dockerfile và docker-compose.yml đã được rà soát cú pháp chuẩn mực kết nối Node.js và SQL Server 2022; trên môi trường máy chủ thực tế cần kích hoạt Docker daemon để khởi chạy.
+1. **Kịch bản A: Cài đặt và vận hành Local / Docker (`NOT VERIFIED` tại máy trạm Windows).** Toàn bộ file `Dockerfile` và `docker-compose.yml` đã được rà soát cấu trúc kết nối Node.js (`app`, `loyalty-worker`) và SQL Server 2022 (`mssql:2022-latest`); tuy nhiên Docker CLI/Daemon chưa có trên máy trạm kiểm thử hiện tại nên chưa chạy thực nghiệm container.
 2. **Kịch bản B (Kế hoạch đề xuất vận hành thực tế): Triển khai Production trên Cloud VPS & Tên miền.** Kế hoạch chi tiết phục vụ giai đoạn thương mại hóa: thuê máy chủ ảo riêng (Ubuntu Linux LTS), thiết lập quản lý tiến trình PM2, cấu hình máy chủ web Nginx làm Reverse Proxy và cài đặt chứng chỉ bảo mật SSL Let's Encrypt.
 
 ---
@@ -1761,81 +1786,68 @@ _Bảng 25: Kết quả thực thi kiểm thử tự động hệ thống (Autom
 File `Dockerfile` tại thư mục gốc của dự án chịu trách nhiệm đóng gói ứng dụng Node.js:
 
 ```dockerfile
-# Sử dụng base image Node.js LTS chính thức
-FROM node:20-alpine
-
-# Thiết lập thư mục làm việc trong container
+# Multi-stage Dockerfile for VAMOS STORE
+FROM node:20-alpine AS builder
 WORKDIR /app
-
-# Sao chép package.json và cài đặt dependencies
 COPY package*.json ./
-RUN npm install --production
-
-# Sao chép toàn bộ mã nguồn vào container
+RUN npm ci --ignore-scripts
 COPY . .
-
-# Biên dịch stylesheet Tailwind CSS cho production
 RUN npm run build:css
 
-# Mở cổng 3000 cho ứng dụng
+# Production runner
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3000
+COPY package*.json ./
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+COPY --from=builder /app/src ./src
+COPY --from=builder /app/server.js ./server.js
+USER node
 EXPOSE 3000
-
-# Lệnh khởi chạy ứng dụng chính thức
 CMD ["node", "server.js"]
 ```
 
 ### 2.3. Cấu hình điều phối với Docker Compose
 
-File `docker-compose.yml` liên kết hai dịch vụ chính: `app` (Node.js App) và `mssql` (SQL Server 2022):
+File `docker-compose.yml` thực tế điều phối 3 dịch vụ: `app` (Node.js Web App), `loyalty-worker` (profile `loyalty-worker`) và `mssql` (`mcr.microsoft.com/mssql/server:2022-latest`), bắt buộc truyền `SESSION_SECRET` và `DB_PASSWORD` qua `.env` (không đặt mật khẩu mặc định trong cấu hình):
 
 ```yaml
-version: "3.8"
-
 services:
-  # 1. Dịch vụ Cơ sở dữ liệu Microsoft SQL Server 2022
-  mssql:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: vamos_store_mssql
-    restart: always
-    environment:
-      ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "${DB_PASSWORD:-YourStrongPassword123!}"
-      MSSQL_PID: "Developer"
-    ports:
-      - "1433:1433"
-    volumes:
-      - mssql_data:/var/opt/mssql
-    networks:
-      - vamos_network
-
-  # 2. Dịch vụ Ứng dụng Web Node.js
   app:
     build: .
     container_name: vamos_store_app
-    restart: always
-    depends_on:
-      - mssql
-    environment:
-      NODE_ENV: production
-      PORT: 3000
-      DB_SERVER: mssql
-      DB_PORT: 1433
-      DB_USER: sa
-      DB_PASSWORD: "${DB_PASSWORD:-YourStrongPassword123!}"
-      DB_NAME: vamos_store_db
-      DB_TRUST_SERVER_CERTIFICATE: "true"
-      SESSION_SECRET: "${SESSION_SECRET:-YourSecureRandomSessionSecretKey32CharsMin}"
     ports:
-      - "3000:3000"
-    networks:
-      - vamos_network
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - DB_SERVER=mssql
+      - DB_PASSWORD=${DB_PASSWORD:?DB_PASSWORD is required}
+      - SESSION_SECRET=${SESSION_SECRET:?SESSION_SECRET is required}
+    depends_on:
+      mssql:
+        condition: service_healthy
 
-volumes:
-  mssql_data:
+  loyalty-worker:
+    build: .
+    container_name: vamos_store_loyalty_worker
+    profiles: ["loyalty-worker"]
+    command: ["npm", "run", "loyalty:worker"]
+    depends_on:
+      mssql:
+        condition: service_healthy
 
-networks:
-  vamos_network:
-    driver: bridge
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: vamos_store_mssql
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD:?DB_PASSWORD is required}
+      - MSSQL_PID=Developer
+    ports:
+      - "${DB_PORT:-1433}:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
 ```
 
 ### 2.4. Quy trình khởi chạy và nạp dữ liệu Local
@@ -2028,9 +2040,9 @@ Sau một thời gian nỗ lực nghiên cứu, phân tích nghiệp vụ, thi�
 
 ### Những kết quả chính đã đạt được:
 
-- **Về mặt phân tích & thiết kế:** Xây dựng thành công bộ tài liệu kỹ thuật chuẩn mực bao gồm hồ sơ 3 Actor (`Guest`, `Customer`, `Admin`), 14 Use Case chi tiết, sơ đồ điều hướng Sitemap, mô hình CSDL quan hệ ERD 20 thực thể nghiệp vụ, Từ điển dữ liệu chi tiết cho toàn bộ 20 bảng, 5 sơ đồ hoạt động (Activity Diagrams) và bộ khung Wireframe đặc tả 10 màn hình cốt lõi.
-- **Về mặt kỹ thuật kiến trúc:** Ứng dụng thành công mô hình MVC phân lớp trên nền tảng Node.js và Express.js (kết hợp Three-Tier cho Order/Product và Two-Tier cho Admin/Cart); kết hợp Template Engine Pug và Tailwind CSS mang lại giao diện responsive hiện đại, tốc độ tải trang nhanh và thân thiện với SEO.
-- **Về mặt cơ sở dữ liệu:** Thiết kế schema Microsoft SQL Server 2022 chuẩn hóa, giải quyết triệt để bài toán quản lý biến thể giày phức tạp (`Size x Color x SKU`), bảo vệ tính toàn vẹn kho hàng bằng Transaction và Khóa bi quan (`SELECT ... WITH (UPDLOCK, ROWLOCK)`), đồng thời áp dụng mẫu Snapshot bất biến bảo vệ dữ liệu lịch sử đơn hàng.
+- **Về mặt phân tích & thiết kế:** Xây dựng bộ tài liệu kỹ thuật bao gồm hồ sơ 3 Actor (`Guest`, `Customer`, `Admin`), 14 Use Case chi tiết, sơ đồ điều hướng Sitemap, mô hình CSDL quan hệ ERD 20 bảng TMĐT lõi (đồng bộ đối chiếu với tổng thể 28 bảng vật lý gồm phân hệ VAMOS CLUB và `schema_migrations` tại `docs/BAO_CAO_CSDL/`), 5 sơ đồ hoạt động (Activity Diagrams) và bộ đặc tả 10 màn hình cốt lõi.
+- **Về mặt kỹ thuật kiến trúc:** Ứng dụng mô hình **Hybrid MVC** trên nền tảng Node.js và Express.js (kết hợp 3 tầng Repository cho Home/Product/Wishlist, Service cho Loyalty/Review, hỗn hợp cho Checkout/Account/Admin và 2 tầng trực tiếp cho Auth/Cart); kết hợp Template Engine Pug và Tailwind CSS cho giao diện responsive thân thiện với SEO.
+- **Về mặt cơ sở dữ liệu:** Thiết kế schema Microsoft SQL Server (2022 trong Docker / 2025 RTM trên môi trường kiểm thử cục bộ) chuẩn hóa, giải quyết bài toán quản lý biến thể giày phức tạp (`Size x Color x SKU`), hạn chế tranh chấp kho hàng bằng Transaction và Khóa bi quan (`SELECT ... WITH (UPDLOCK, ROWLOCK)`), đồng thời áp dụng mẫu Snapshot bảo vệ dữ liệu lịch sử đơn hàng.
 - **Về mặt kỹ năng thực tiễn:** Quá trình thực hiện đồ án đã giúp các thành viên trong nhóm củng cố sâu sắc tư duy kiến trúc phần mềm, kỹ năng làm việc nhóm, kỹ năng phân tích bài toán thực tế, quản lý phiên bản với Git và đóng gói môi trường với Docker.
 
 Dự án môn học Dự án Java (JAV102) VAMOS STORE không chỉ là kết tinh tri thức của toàn bộ chương trình đào tạo chuyên ngành Phát triển phần mềm tại Trường Cao đẳng Thực hành FPT Polytechnic Đà Nẵng, mà còn là một nền tảng thực tế vững chắc, có khả năng phát triển và ứng dụng thương mại hóa trong tương lai.

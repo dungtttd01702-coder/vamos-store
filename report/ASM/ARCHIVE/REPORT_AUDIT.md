@@ -62,7 +62,7 @@ Thực hiện rà soát, đối chiếu toàn diện bản báo cáo dự án t�
 |:---:|:---|:---|:---|:---:|
 | **ERR-15** | Danh mục hình ảnh (tr. 5) | Đánh số nhảy cóc từ `Hình 14` sang thẳng `Hình 17` (thiếu Hình 15 và Hình 16). | Đánh lại số thứ tự hình ảnh liên tục, chính xác từ Hình 1 đến Hình 24. | **Trung bình** |
 | **ERR-16** | Chương IV (tr. 80–83) | Tuyên bố "25 / 25 kịch bản (Pass 100%)", không có bằng chứng test suite tự động. | Phân định rõ Test Cases thiết kế (25 ca chức năng) và Test Scripts tự động (Unit validator 29 ca pass, Pug 39 templates pass). | **Nghiêm trọng** |
-| **ERR-17** | Chương V (tr. 84–86) | Để lộ mật khẩu `MSSQL_SA_PASSWORD: "VamosPassSecure2025!"` và khẳng định domain `vamos.store` đã chạy online. | Thay thế bằng biến môi trường bảo mật, ghi rõ hệ thống hiện vận hành trên môi trường Local & Docker Compose. | **Nghiêm trọng** (Rủi ro an toàn thông tin). |
+| **ERR-17** | Chương V (tr. 84–86) | Để lộ mật khẩu `<REDACTED_OLD_SA_PASSWORD>` và khẳng định domain `vamos.store` đã chạy online. | Thay thế bằng biến môi trường bảo mật, ghi rõ hệ thống hiện vận hành trên môi trường Local & Docker Compose. | **Nghiêm trọng** (Rủi ro an toàn thông tin). |
 | **ERR-18** | Lời cam kết (tr. 2) | Ghi trạng thái "(Đã ký)" khi thực tế báo cáo chưa ký tên. | Đổi thành vị trí ký tên trang trọng của Trưởng nhóm, không ghi "(Đã ký)". | **Thấp** |
 
 ---

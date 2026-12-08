@@ -16,7 +16,7 @@ Trong quá trình kiểm toán kỹ thuật độc lập, nhóm kiểm toán ghi
 * **Hiện trạng kỹ thuật:** 
   * Cấu hình tệp `Dockerfile` và `docker-compose.yml` trong mã nguồn dự án đã được kiểm tra cú pháp và cấu trúc tham chiếu. Cấu hình hoàn toàn hợp lệ, phân tách rõ 2 dịch vụ: Web App Node.js (cổng 3000) và CSDL Microsoft SQL Server 2022 (cổng 1433) kèm các biến môi trường cấu hình mật khẩu sa và volume lưu trữ dữ liệu bền vững.
   * Tuy nhiên, trên máy tính trạm kiểm thử thực tế của nhóm (Windows OS), dịch vụ nền Docker Desktop daemon chưa được cài đặt / khởi động (`docker info` trả về lỗi command not found). Do đó, việc khởi chạy live container trên máy trạm chưa được kích hoạt thực tế.
-* **Tác động đến dự án:** Hoàn toàn không ảnh hưởng đến khả năng chạy của ứng dụng, vì hệ thống VAMOS STORE đang vận hành trực tiếp cực kỳ ổn định thông qua môi trường Node.js local kết nối trực tiếp đến máy chủ Microsoft SQL Server 2022.
+* **Tác động đến dự án:** Không ảnh hưởng đến khả năng chạy cục bộ của ứng dụng, vì hệ thống VAMOS STORE đang vận hành ổn định thông qua môi trường Node.js local kết nối trực tiếp đến máy chủ Microsoft SQL Server (2025 RTM ở local test; `docker-compose.yml` cấu hình `2022-latest`).
 * **Cách thể hiện trong báo cáo:** Báo cáo tại Chương V đã chuẩn hóa trạng thái minh bạch: *"Cấu hình đã kiểm tra, chưa xác minh triển khai thực tế"*.
 * **Chiến lược trả lời Hội đồng Giám khảo:**
   > *"Kính thưa Thầy/Cô, nhóm chúng em đã đóng gói toàn bộ ứng dụng và CSDL vào `Dockerfile` theo mô hình Multi-stage và điều phối qua `docker-compose.yml` để đảm bảo tính khả chuyển khi đưa lên máy chủ Linux Production. Tại môi trường máy tính cá nhân dùng để phát triển, nhóm ưu tiên chạy trực tiếp qua Node.js runtime và SQL Server 2022 Express cục bộ để tối ưu hóa tài nguyên phần cứng và tốc độ gỡ lỗi (debug). Khi chuyển giao sang môi trường Cloud VPS Ubuntu, toàn bộ cấu hình Docker Compose này sẽ được kích hoạt nguyên vẹn mà không cần thay đổi bất kỳ dòng mã nguồn nào."*
@@ -32,7 +32,7 @@ Trong quá trình kiểm toán kỹ thuật độc lập, nhóm kiểm toán ghi
   * Nếu hai phiên checkout cùng tranh chấp 1 biến thể SKU duy nhất, Transaction nào vào trước sẽ khóa bản ghi để cập nhật; Transaction vào sau gặp điều kiện `stock_quantity < requested_quantity` sẽ bị kích hoạt ngoại lệ `ROLLBACK TRANSACTION`, bảo đảm tồn kho không bao giờ bị âm.
 * **Cách thể hiện trong báo cáo:** Ca kiểm thử 23 trong Bảng 24 được ghi nhận trạng thái trung thực: **"Chưa xác minh (Chờ Staging)"**, kèm phân tích lý thuyết khóa CSDL.
 * **Chiến lược trả lời Hội đồng Giám khảo:**
-  > *"Kính thưa Thầy/Cô, để giải quyết triệt để bài toán tranh chấp tài nguyên (Race Condition) khi nhiều khách hàng cùng thanh toán món hàng cuối cùng, nhóm đã triển khai cơ chế khóa bi quan (Pessimistic Locking / Atomic Transaction) trực tiếp từ tầng CSDL Microsoft SQL Server. Mọi thao tác trừ kho đều nằm trong một Database Transaction nguyên tử. Do giới hạn phần cứng máy trạm phát triển, nhóm chưa thể chạy kịch bản mô phỏng 1,000 người dùng đồng thời bằng JMeter, nhưng về mặt thuật toán và thiết kế CSDL, hệ thống cam kết tính toàn vẹn dữ liệu ACID tuyệt đối, không thể xảy ra hiện tượng tồn kho âm."*
+  > *"Kính thưa Thầy/Cô, để giải quyết bài toán tranh chấp tài nguyên (Race Condition) khi nhiều khách hàng cùng thanh toán món hàng cuối cùng, nhóm đã triển khai cơ chế khóa bi quan (Pessimistic Locking / Atomic Transaction) trực tiếp từ tầng CSDL Microsoft SQL Server. Mọi thao tác trừ kho đều nằm trong một Database Transaction nguyên tử. Do giới hạn công cụ máy trạm phát triển, nhóm chưa chạy kịch bản mô phỏng tải đồng thời bằng JMeter/k6 (trạng thái `NOT VERIFIED`), nhưng về mặt thiết kế giao dịch và ràng buộc `CHECK (stock_quantity >= 0)`, hệ thống bảo vệ tính toàn vẹn dữ liệu ACID, tránh hiện tượng tồn kho âm."*
 
 ---
 
@@ -40,7 +40,7 @@ Trong quá trình kiểm toán kỹ thuật độc lập, nhóm kiểm toán ghi
 * **Hiện trạng kỹ thuật:**
   * Trong cơ sở dữ liệu, bảng `password_reset_tokens` đã được định nghĩa chuẩn xác với cấu trúc: `id`, `user_id` (FK tới `users`), `token_hash` (NVARCHAR(255) UNIQUE), `expires_at` (DATETIME2) và `created_at`.
   * Tuy nhiên, trong mã nguồn backend hiện tại, nhóm chưa tích hợp thư viện gửi mail (như `nodemailer` kết nối Gmail SMTP hoặc AWS SES) để tạo luồng gửi mã xác thực tự động về hòm thư người dùng.
-* **Tác động đến dự án:** Tính năng đăng ký, đăng nhập, đổi mật khẩu khi đã đăng nhập (Profile Password Change) đều hoạt động hoàn hảo 100%. Luồng quên mật khẩu hiện dừng lại ở mức thiết kế cấu trúc CSDL và giao diện form tiếp nhận.
+* **Tác động đến dự án:** Tính năng đăng ký, đăng nhập, đổi mật khẩu khi đã đăng nhập (Profile Password Change) đều hoạt động ổn định. Luồng quên mật khẩu hiện dừng lại ở mức thiết kế cấu trúc CSDL (`password_reset_tokens`) và liên kết giao diện.
 * **Cách thể hiện trong báo cáo:** Báo cáo ghi nhận thống nhất tại tất cả các chương: *"Chức năng khôi phục mật khẩu đã được đưa vào thiết kế và có cấu trúc dữ liệu hỗ trợ, tuy nhiên quy trình xử lý hoàn chỉnh chưa được triển khai trong phiên bản hiện tại."*
 * **Chiến lược trả lời Hội đồng Giám khảo:**
   > *"Kính thưa Thầy/Cô, trong phạm vi đề tài tốt nghiệp, nhóm tập trung ưu tiên tối đa vào luồng nghiệp vụ xương sống của một website thương mại điện tử: tìm kiếm, lọc đa tiêu chí, ma trận biến thể giày SKU, giỏ hàng, khuyến mãi voucher và đặc biệt là quy trình xử lý đơn hàng COD nguyên tử kèm hoàn kho tự động. Đối với chức năng Quên mật khẩu, nhóm đã hoàn thiện khâu phân tích thiết kế CSDL với bảng `password_reset_tokens` lưu mã băm an toàn kèm thời gian hết hạn (`expires_at`). Do tính năng này đòi hỏi hạ tầng SMTP Mail Server có trả phí để tránh rơi vào hộp thư rác (Spam), nhóm đã đưa nội dung này vào Danh mục Hướng phát triển tương lai ở Chương VI để tiếp tục tích hợp trong giai đoạn 2."*
@@ -49,7 +49,7 @@ Trong quá trình kiểm toán kỹ thuật độc lập, nhóm kiểm toán ghi
 
 ## PHẦN 2: BỘ CÂU HỎI PHẢN BIỆN THƯỜNG GẶP VÀ KỊCH BẢN TRẢ LỜI (DEFENDING FAQ)
 
-Dưới đây là tập hợp các câu hỏi hóc búa nhất mà các Thầy/Cô trong Hội đồng chấm đồ án FPT Polytechnic thường đặt ra cho các đề tài website thương mại điện tử, kèm theo định hướng trả lời xuất sắc giúp nhóm đạt điểm tối đa:
+Dưới đây là tập hợp các câu hỏi thường gặp mà các Thầy/Cô trong Hội đồng chấm đồ án FPT Polytechnic thường đặt ra cho các đề tài website thương mại điện tử, kèm theo định hướng trả lời giúp nhóm trình bày rõ ràng, đúng thực tế:
 
 ### Câu hỏi 1: Tại sao nhóm chọn công nghệ Server-Side Rendering (Pug Template) thay vì các framework Single Page Application (SPA) phổ biến như React, Vue hay Next.js?
 * **Định hướng trả lời:**
@@ -118,16 +118,16 @@ Dưới đây là tập hợp các câu hỏi hóc búa nhất mà các Thầy/C
 ## PHẦN 3: DANH SÁCH VIỆC CẦN LÀM TRƯỚC GIỜ NỘP BÁO CÁO (STUDENT ACTION CHECKLIST)
 
 1. [ ] **In ấn tài liệu:** 
-   * Sử dụng tệp [`Bao_cao_ASM_VAMOS_STORE_FINAL.pdf`](file:///c:/Users/Admin/Desktop/dự%20án%20JAV/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf) (96 trang) để in ấn.
-   * Nên in màu trang bìa (Trang 1) và các trang có sơ đồ kiến trúc, sơ đồ ERD (Trang 34) và giao diện trực quan.
+   * Sử dụng tệp `report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf` để in ấn.
+   * Nên in màu trang bìa (Trang 1) và các trang có sơ đồ kiến trúc, sơ đồ ERD và giao diện trực quan.
 2. [ ] **Ký tên trên Lời cam kết:**
-   * Sau khi in bản cứng, Trưởng nhóm **Trần Trung Dũng** ký và ghi rõ họ tên tại Trang 3 (Lời cam kết).
+   * Sau khi in bản cứng, Trưởng nhóm **Trần Trung Dũng** ký và ghi rõ họ tên tại Trang Lời cam kết.
 3. [ ] **Chuẩn bị môi trường Demo thực tế:**
-   * Khởi động máy chủ SQL Server 2022 cục bộ.
+   * Khởi động máy chủ SQL Server cục bộ.
    * Chạy lệnh `npm start` hoặc `node server.js` tại thư mục dự án.
    * Mở trình duyệt truy cập `http://localhost:3000` để demo luồng mua hàng COD.
-   * Đăng nhập tài khoản Quản trị `admin@vamos.com` (mật khẩu: `Admin@Vamos2026`) để demo trang Dashboard và duyệt đơn hàng.
+   * Đăng nhập tài khoản Quản trị `admin@vamos.vn` (mật khẩu lấy từ biến môi trường `<ADMIN_PASSWORD_FROM_ENV>` trong `.env` cục bộ) để demo trang Dashboard và duyệt đơn hàng.
 4. [ ] **Ôn tập thuyết trình:** 3 thành viên phân chia nội dung thuyết trình khớp với bảng phân công kiểm thử ở Bảng 1 và Chương IV:
-   * Thành viên 1 (Dũng): Giới thiệu đề tài, kiến trúc MVC phân lớp và luồng Đăng ký / Xác thực.
-   * Thành viên 2 (Nhật): Phân tích thiết kế ERD 20 bảng, Bộ lọc đa tiêu chí và Quy trình Đặt hàng COD nguyên tử.
+   * Thành viên 1 (Dũng): Giới thiệu đề tài, kiến trúc Hybrid MVC và luồng Đăng ký / Xác thực.
+   * Thành viên 2 (Nhật): Phân tích thiết kế ERD (20 bảng TMĐT lõi / tổng thể 28 bảng gồm VAMOS CLUB), Bộ lọc đa tiêu chí và Quy trình Đặt hàng COD nguyên tử.
    * Thành viên 3 (Hoàng Sa): Quy trình Vận hành đơn hàng Admin, Quản lý kho, Cơ chế hoàn kho tự động và Báo cáo doanh thu Dashboard.

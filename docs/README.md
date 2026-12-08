@@ -23,7 +23,9 @@ Khi có sự khác nhau về số lượng bảng, tên cột, hoặc công ngh�
    - [`docs/BAO_CAO_CSDL/`](BAO_CAO_CSDL/README.md) (`28` bảng, `233` cột, `36` FK, `58` CHECK, `62` Indexes, `9` Migrations `001`–`009`).
    - [`docs/loyalty/`](loyalty/) và [`docs/qa/`](qa/) (các báo cáo triển khai & kiểm thử VAMOS CLUB mới nhất).
 2. **Tài liệu thiết kế & phân tích tổng hợp (`Reference`):**
-   - [`report/HO_SO_BAO_CAO_PHAN_TICH_THIET_KE_VAMOS_STORE/`](../report/HO_SO_BAO_CAO_PHAN_TICH_THIET_KE_VAMOS_STORE/README.md) và [`BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf`](../BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf).
+   - [`report/README.md`](../report/README.md) (`START HERE` cho toàn bộ báo cáo ASM & Phân tích Thiết kế)
+   - [`report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf`](../report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf) (Báo cáo ASM chuẩn duy nhất)
+   - [`report/ANALYSIS_DESIGN/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf`](../report/ANALYSIS_DESIGN/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf) & [`report/HO_SO_BAO_CAO_PHAN_TICH_THIET_KE_VAMOS_STORE/`](../report/HO_SO_BAO_CAO_PHAN_TICH_THIET_KE_VAMOS_STORE/README.md)
 3. **Tài liệu lịch sử giai đoạn đầu (`Historical / Reference`):**
    - `labs/Lab 1..4` (giai đoạn MySQL 8 / `18` bảng) và các tài liệu cũ trong `docs/database/`, `docs/diagrams/erd/PHYSICAL_ERD.puml` (`27` bảng trước Migration `007`). Chi tiết sai lệch được ghi nhận đầy đủ tại [`docs/BAO_CAO_CSDL/DOI_CHIEU_ERD_SCHEMA.md`](BAO_CAO_CSDL/DOI_CHIEU_ERD_SCHEMA.md).
 

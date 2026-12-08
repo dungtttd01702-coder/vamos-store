@@ -33,7 +33,7 @@ Quản trị viên là người dùng có vai trò `ADMIN`, có toàn quyền đ
 * **Quản lý Tồn kho và Thẻ kho (Inventory Management):** Tra cứu tồn kho chi tiết theo từng mã SKU; thực hiện điều chỉnh tăng/giảm kho thủ công khi kiểm kê thực tế; bắt buộc ghi nhận lý do điều chỉnh để lưu vết kiểm toán vào bảng `inventory_transactions`.
 * **Vận hành và Xử lý Đơn hàng (Order Fulfillment):** Xem danh sách đơn hàng có phân trang và bộ lọc trạng thái; xem chi tiết snapshot đơn hàng; thực hiện chuyển đổi trạng thái đơn hàng theo đúng máy trạng thái chuẩn (`PENDING` $\rightarrow$ `CONFIRMED` $\rightarrow$ `PROCESSING` $\rightarrow$ `SHIPPING` $\rightarrow$ `COMPLETED`); hủy đơn hàng nội bộ kèm lý do và kích hoạt hoàn kho tự động. Khi chuyển trạng thái sang `COMPLETED` trong luồng COD, hệ thống tự động cập nhật `payment_status = 'PAID'`.
 * **Quản lý Mã giảm giá (Vouchers):** Tạo mới mã ưu đãi; cấu hình hình thức giảm (phần trăm hoặc tiền cố định), giá trị giảm, mức giảm trần, giá trị đơn tối thiểu, khung thời gian hiệu lực và giới hạn số lượt dùng; bật/tắt trạng thái voucher.
-* **Quản lý Tài khoản Khách hàng (Customer Accounts):** Tra cứu danh sách khách hàng, xem tổng số đơn và tổng chi tiêu tích lũy; xem chi tiết hồ sơ cá nhân, sổ địa chỉ và lịch sử đơn hàng; khóa hoặc mở khóa tài khoản khách hàng (`status = 'active' | 'locked'`) với cơ chế bảo vệ nghiêm ngặt: tuyệt đối không cho phép khóa tài khoản ADMIN.
+* **Quản lý Tài khoản Khách hàng (Customer Accounts):** Tra cứu danh sách khách hàng, xem tổng số đơn và tổng chi tiêu tích lũy; xem chi tiết hồ sơ cá nhân, sổ địa chỉ và lịch sử đơn hàng; khóa hoặc mở khóa tài khoản khách hàng (`status = 'active' | 'locked'`) với quy tắc bảo vệ nghiêm ngặt: không cho phép khóa tài khoản ADMIN.
 * **Quản lý Banner quảng bá trang chủ:** Xem danh sách banner theo thứ tự hiển thị `display_order`; thêm banner mới kèm link điều hướng; bật/tắt trạng thái hiển thị; xóa vật lý banner khỏi CSDL.
 
 ### 1.4. Ma trận phân quyền các tác nhân (Actor Permissions Matrix)
@@ -170,7 +170,13 @@ Website VAMOS STORE được phân định cấu trúc trang chặt chẽ thành
 
 ### 2.3. Mô hình thực thể quan hệ - ERD (Entity-Relationship Diagram)
 
-Hệ thống cơ sở dữ liệu VAMOS STORE được thiết kế chuẩn hóa ở dạng chuẩn 3NF (Third Normal Form) gồm **chính xác 20 thực thể nghiệp vụ** chạy trên hệ quản trị CSDL Microsoft SQL Server 2022 (bảng `schema_migrations` là bảng quản lý phiên bản migration kỹ thuật, không thuộc miền thực thể nghiệp vụ):
+Trong phạm vi phân tích lõi của đồ án TMĐT VAMOS STORE (`UC01`–`UC14`), mô hình thực thể quan hệ chuẩn hóa ở dạng 3NF gồm **20 thực thể nghiệp vụ cốt lõi** (trình bày chi tiết tại Bảng 4–23 dưới đây). Tuy nhiên, khi đối chiếu với cơ sở dữ liệu thực tế hiện hành trong `database/mssql_schema.sql` và chuỗi **Migrations `001`–`009`** (chạy trên **SQL Server 2025 RTM** ở môi trường kiểm thử cục bộ; **SQL Server 2022** trong `docker-compose.yml`), hệ thống hiện có tổng cộng **28 bảng vật lý (27 bảng nghiệp vụ + 1 bảng `schema_migrations`, 233 cột, 36 khóa ngoại)** do đã mở rộng thêm phân hệ **VAMOS CLUB Loyalty & Review-to-Earn**:
+
+- **20 bảng TMĐT lõi (Phạm vi phân tích chi tiết bên dưới):** `users`, `categories`, `brands`, `sizes`, `colors`, `vouchers`, `banners`, `addresses`, `password_reset_tokens`, `carts`, `products`, `product_images`, `product_variants`, `cart_items`, `orders`, `order_items`, `order_status_histories`, `inventory_transactions`, `voucher_usages`, `wishlist_items`.
+- **8 bảng mở rộng & kỹ thuật trong CSDL hiện hành:**
+  - *Phân hệ VAMOS CLUB (`7` bảng — Migrations `005`–`006`):* `reviews`, `review_media`, `user_points_wallets` (`PK = FK = user_id`), `point_transactions` (Filtered UQ `idempotency_key`), `loyalty_point_batches` (lô điểm FEFO 365 ngày), `point_reward_rules`, `voucher_redemptions`.
+  - *Quản trị schema (`1` bảng):* `schema_migrations` (`001`–`009` kèm SHA-256 `checksum`).
+  - *(Xem toàn bộ 28 bảng, 233 cột, 36 khóa ngoại và sơ đồ Physical ERD đầy đủ tại `docs/BAO_CAO_CSDL/DATA_DICTIONARY.md` và `docs/BAO_CAO_CSDL/images/H17_ERD_FULL_ALL_TABLES.png`.)*
 
 <div align="center">
   <img src="images/hinh_09_erd.png" alt="Hình 9: Mô hình thực thể quan hệ (ERD 20 bảng) - VAMOS STORE" style="max-width: 95%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin: 15px 0;" />
@@ -556,7 +562,7 @@ Mô hình hóa quy trình kiểm kê kho: Quản trị viên tra cứu SKU biế
 
 ### 2.6. Thiết kế giao diện và đặc tả màn hình (Wireframe & UI Specifications)
 
-Phần giao diện người dùng được triển khai thực tế bằng Template Engine Pug và framework Tailwind CSS, tối ưu hóa hiển thị responsive hoàn hảo trên đa thiết bị:
+Phần giao diện người dùng được triển khai thực tế bằng Template Engine Pug và framework Tailwind CSS, tối ưu hóa hiển thị responsive ổn định trên đa thiết bị:
 
 #### 1. Giao diện Trang chủ (Home Page) - Hình 15
 * **Route:** `GET /`

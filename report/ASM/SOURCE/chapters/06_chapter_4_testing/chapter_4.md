@@ -43,10 +43,10 @@ Dưới đây là 25 ca kiểm thử chức năng được nhóm thiết kế l�
 
 | STT | Tình huống kiểm thử | Dữ liệu nhập | Kết quả mong đợi | Người kiểm thử | Trạng thái xác minh |
 | :---: | :--- | :--- | :--- | :---: | :---: |
-| 1 | Đăng ký thành công với thông tin đầy đủ, hợp lệ | Họ tên: "Nguyễn Văn A"<br>Email: `customer01@gmail.com`<br>Mật khẩu: `Vamos@2026`<br>Xác nhận: `Vamos@2026`<br>SĐT: `0901234567` | Hệ thống tạo tài khoản mới với role `CUSTOMER`, băm mật khẩu bcrypt, tạo giỏ hàng trống và chuyển hướng về trang Đăng nhập kèm thông báo thành công. | Trần Trung Dũng | **Đã rà soát logic** |
+| 1 | Đăng ký thành công với thông tin đầy đủ, hợp lệ | Họ tên: "Nguyễn Văn A"<br>Email: `customer01@gmail.com`<br>Mật khẩu: `<TEST_USER_PASSWORD>`<br>Xác nhận: `<TEST_USER_PASSWORD>`<br>SĐT: `0901234567` | Hệ thống tạo tài khoản mới với role `CUSTOMER`, băm mật khẩu bcrypt, tạo giỏ hàng trống và chuyển hướng về trang Đăng nhập kèm thông báo thành công. | Trần Trung Dũng | **Đã rà soát logic** |
 | 2 | Đăng ký với địa chỉ Email đã tồn tại | Email: `customer01@gmail.com`<br>(Email đã có trong CSDL) | Báo lỗi: *"Địa chỉ email này đã được sử dụng. Vui lòng chọn email khác!"*, không tạo bản ghi mới. | Trần Trung Dũng | **Đã rà soát logic** |
 | 3 | Để trống các trường thông tin bắt buộc | Họ tên: (trống)<br>Email: (trống)<br>Mật khẩu: (trống) | Hệ thống kích hoạt validation, hiển thị thông báo lỗi yêu cầu nhập đầy đủ thông tin bên dưới từng trường. | Trần Trung Dũng | **Đã rà soát logic** |
-| 4 | Mật khẩu xác nhận không trùng khớp | Mật khẩu: `Vamos@2026`<br>Xác nhận: `Vamos@9999` | Báo lỗi: *"Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại!"*. | Trần Trung Dũng | **Đã rà soát logic** |
+| 4 | Mật khẩu xác nhận không trùng khớp | Mật khẩu: `<TEST_USER_PASSWORD>`<br>Xác nhận: `<MISMATCH_PASSWORD>` | Báo lỗi: *"Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại!"*. | Trần Trung Dũng | **Đã rà soát logic** |
 | 5 | Nhập sai định dạng địa chỉ Email | Email: `nguyenvana.com` (thiếu ký tự `@`) | Báo lỗi: *"Vui lòng nhập định dạng email hợp lệ."*. | Trần Trung Dũng | **Đã rà soát logic** |
 | 6 | Mật khẩu không đủ độ dài tối thiểu | Mật khẩu: `12345` (dưới 6 ký tự) | Báo lỗi: *"Mật khẩu phải có độ dài tối thiểu từ 6 ký tự trở lên."*. | Trần Trung Dũng | **Đã rà soát logic** |
 
@@ -54,11 +54,11 @@ Dưới đây là 25 ca kiểm thử chức năng được nhóm thiết kế l�
 
 | STT | Tình huống kiểm thử | Dữ liệu nhập | Kết quả mong đợi | Người kiểm thử | Trạng thái xác minh |
 | :---: | :--- | :--- | :--- | :---: | :---: |
-| 7 | Khách hàng đăng nhập đúng thông tin | Email: `customer01@gmail.com`<br>Mật khẩu: `Vamos@2026` | Đăng nhập thành công, cấp session, hiển thị tên khách hàng trên Header và chuyển về Trang chủ. | Trần Trung Dũng | **Đã rà soát logic** |
-| 8 | Quản trị viên đăng nhập tài khoản Admin | Email: `admin@vamos.com`<br>Mật khẩu: `Admin@Vamos2026` | Đăng nhập thành công, cấp session quyền `ADMIN`, tự động điều hướng vào trang Bảng điều khiển `/admin/dashboard`. | Trần Trung Dũng | **Đã rà soát logic** |
-| 9 | Đăng nhập với mật khẩu không chính xác | Email: `customer01@gmail.com`<br>Mật khẩu: `SaiMatKhau123` | Báo lỗi: *"Email hoặc mật khẩu không chính xác."*. | Trần Trung Dũng | **Đã rà soát logic** |
+| 7 | Khách hàng đăng nhập đúng thông tin | Email: `customer01@gmail.com`<br>Mật khẩu: `<TEST_USER_PASSWORD>` | Đăng nhập thành công, cấp session, hiển thị tên khách hàng trên Header và chuyển về Trang chủ. | Trần Trung Dũng | **Đã rà soát logic** |
+| 8 | Quản trị viên đăng nhập tài khoản Admin | Email: `admin@vamos.vn`<br>Mật khẩu: `<ADMIN_PASSWORD_FROM_ENV>` | Đăng nhập thành công, cấp session quyền `ADMIN`, tự động điều hướng vào trang Bảng điều khiển `/admin/dashboard`. | Trần Trung Dũng | **Đã rà soát logic** |
+| 9 | Đăng nhập với mật khẩu không chính xác | Email: `customer01@gmail.com`<br>Mật khẩu: `<INVALID_PASSWORD>` | Báo lỗi: *"Email hoặc mật khẩu không chính xác."*. | Trần Trung Dũng | **Đã rà soát logic** |
 | 10 | Đăng nhập với email không tồn tại | Email: `khongtontai@gmail.com` | Báo lỗi: *"Email hoặc mật khẩu không chính xác."*. | Trần Trung Dũng | **Đã rà soát logic** |
-| 11 | Đăng nhập với tài khoản đang bị khóa (`status = 'locked'`) | Email: `locked_user@gmail.com`<br>Mật khẩu: `ValidPass123` | Hệ thống từ chối đăng nhập, hiển thị thông báo: *"Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ bộ phận hỗ trợ!"*. | Trần Trung Dũng | **Đã rà soát logic** |
+| 11 | Đăng nhập với tài khoản đang bị khóa (`status = 'locked'`) | Email: `locked_user@gmail.com`<br>Mật khẩu: `<LOCKED_USER_PASSWORD>` | Hệ thống từ chối đăng nhập, hiển thị thông báo: *"Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ bộ phận hỗ trợ!"*. | Trần Trung Dũng | **Đã rà soát logic** |
 | 12 | Khách hàng cố tình truy cập URL Admin `/admin/dashboard` | Đang đăng nhập tài khoản có role `CUSTOMER` | Middleware chặn truy cập, trả về mã lỗi `403 Forbidden` và không hiển thị dữ liệu quản trị. | Trần Trung Dũng | **Đã rà soát logic** |
 
 ### 2.3. Kiểm thử Chức năng Tìm kiếm và Lọc sản phẩm (UC05)
@@ -100,23 +100,30 @@ _Bảng 24: Ma trận 25 ca kiểm thử chức năng thiết kế (Functional T
 
 ### 3.1. Kết quả kiểm thử tự động (Automated Test Execution Evidence)
 
-Nhóm đã xây dựng và thực thi thành công 5 bộ kịch bản kiểm thử tự động trong thư mục `tests/`. Để đảm bảo tính chuẩn xác học thuật, số liệu được phân loại rạch ròi theo bản chất kỹ thuật (số template biên dịch, số unit assertion và số kịch bản integration test):
+Hệ thống hiện có **38 tệp kiểm thử** trong thư mục `tests/` và **34** lệnh `test*` trong `package.json` (trong đó `npm run test:all` liên kết **32** script). Tại thời điểm rà soát ngày **08/12/2026**, nhóm đã thực thi trực tiếp **12 script kiểm thử tĩnh và unit test** (`NODE_ENV=test`), ghi nhận **`205 / 205` lượt kiểm tra đạt (0 thất bại)**:
 
 | STT | Bộ kiểm thử tự động | Lệnh thực thi CLI | Bản chất kỹ thuật | Số lượng kiểm tra | Kết quả thực tế |
 | :---: | :--- | :--- | :--- | :---: | :---: |
-| 1 | **Kiểm tra cú pháp Pug Template** | `node tests/validate_pug.js` | Biên dịch tĩnh 39 template Pug trong `src/views/`, phát hiện lỗi cú pháp, thụt lề, include/extend. | 39 templates | **39 / 39 Pass (100%)** |
-| 2 | **Kiểm thử bộ tiền kiểm dữ liệu (Input Validator)** | `node tests/test_validator.js` | Unit test assertions kiểm tra email, phone, name, password và giới hạn số lượng đặt mua 1-10. | 29 assertions | **29 / 29 Pass (100%)** |
-| 3 | **Kiểm thử hồi quy nghiệp vụ (Audit Fixes)** | `node tests/test_audit_fixes.js` | Unit test assertions kiểm tra tự sửa bộ lọc giá, target giới tính, bảo toàn query phân trang catalog. | 15 assertions | **15 / 15 Pass (100%)** |
-| 4 | **Kiểm thử cơ chế Theme (Dark/Light)** | `node tests/test_phase3_theme.js` | Unit test assertions kiểm tra lưu trạng thái theme, script chống nhấp nháy FOUC và toggle class `.dark`. | 8 assertions | **8 / 8 Pass (100%)** |
-| 5 | **Kiểm thử đa ngôn ngữ & bảo mật (i18n)** | `node tests/test_phase4_i18n.js` | Integration test scenarios kiểm tra cookie locale, chuyển đổi ngôn ngữ SSR và chặn Open Redirect. | 8 test scenarios | **8 / 8 Pass (100%)** |
-| | **TỔNG CỘNG LƯỢT KIỂM TRA** | | **39 templates + 52 assertions + 8 scenarios** | **99 lượt kiểm tra** | **99 / 99 Pass (100%)** |
+| 1 | **Biên dịch Pug Template** | `node tests/validate_pug.js` | Biên dịch tĩnh toàn bộ template Pug trong `src/views/` | 43 templates | **43 / 43 Pass** |
+| 2 | **Kiểm thử bộ tiền kiểm dữ liệu** | `node tests/test_validator.js` | Unit test email, phone, name, password, quantity | 29 assertions | **29 / 29 Pass** |
+| 3 | **Kiểm thử Database Guard** | `node tests/test_db_guard.js` | Unit test cô lập môi trường DB test/dev allowlist | 13 tests | **13 / 13 Pass** |
+| 4 | **Kiểm thử Migration Runner** | `node tests/test_migration_runner.js` | Unit test checksum SHA-256 & runner | 12 tests | **12 / 12 Pass** |
+| 5 | **Kiểm thử múi giờ UTC / VN** | `node tests/test_timezone_unit.js` | Unit test chuyển đổi và hiển thị thời gian | 5 tests | **5 / 5 Pass** |
+| 6 | **Kiểm thử Scheduler chu kỳ điểm** | `node tests/test_loyalty_scheduler_unit.js` | Unit test hàng đợi & lịch xử lý loyalty | 7 tests | **7 / 7 Pass** |
+| 7 | **Kiểm thử chu kỳ xếp hạng 12T** | `node tests/test_loyalty_cycle_unit.js` | Unit test tính chu kỳ và tích lũy điểm VAMOS CLUB | 44 tests | **44 / 44 Pass** |
+| 8 | **Kiểm thử khóa tài khoản & fail-closed** | `node tests/test_auth_account_lock_unit.js` | Unit test xử lý lỗi trạng thái khóa & SQL error | 15 tests | **15 / 15 Pass** |
+| 9 | **Kiểm thử bảo vệ CSRF multipart** | `node tests/test_csrf_http_unit.js` | Unit test kiểm tra CSRF & ranh giới quyền upload | 9 tests | **9 / 9 Pass** |
+| 10 | **Kiểm thử hiển thị đánh giá SP** | `node tests/test_product_review_display.js` | Unit test render DOM an toàn & thẻ đánh giá | 9 tests | **9 / 9 Pass** |
+| 11 | **Kiểm thử miễn phí vận chuyển** | `node tests/test_free_shipping_unit.js` | Unit test tính giảm phí ship & render giao diện | 11 tests | **11 / 11 Pass** |
+| 12 | **Kiểm thử tồn kho Voucher đổi thưởng** | `node tests/test_voucher_stock_unit.js` | Unit test giới hạn tồn kho quy đổi voucher | 8 tests | **8 / 8 Pass** |
+| | **TỔNG CỘNG (12 SCRIPT ĐÃ CHẠY)** | | **43 templates + 162 unit tests/assertions** | **205 lượt kiểm tra** | **205 / 205 Pass** |
 
-_Bảng 25: Kết quả thực thi kiểm thử tự động hệ thống (Automated Test Suites)_
+_Bảng 25: Kết quả thực thi kiểm thử tĩnh và unit test hệ thống ngày 08/12/2026 (Các bài integration/E2E khác xem tại `docs/qa/VAMOS_FINAL_VALIDATION_AUDIT.md`)_
 
 ### 3.2. Đánh giá chất lượng và Giới hạn kiểm thử
 
-* **Phân biệt bản chất kiểm tra tự động:** 99 lượt kiểm tra tự động nêu trên gồm 39 template giao diện được biên dịch thành công, 52 unit test assertions xác minh logic xử lý dữ liệu và 8 kịch bản tích hợp giao thức web. Kết quả này chứng minh mã nguồn đạt độ hoàn thiện cao về mặt cú pháp giao diện và xử lý an toàn dữ liệu đầu vào.
+* **Phân biệt bản chất kiểm tra tự động:** 205 lượt kiểm tra nêu trên gồm 43 template giao diện được biên dịch thành công và 162 ca unit test xác minh logic xử lý dữ liệu/bảo mật độc lập. Các bài kiểm thử tích hợp DB và E2E trình duyệt bổ sung được theo dõi riêng trong `docs/qa/VAMOS_FINAL_VALIDATION_AUDIT.md`.
 * **Đánh giá bộ 25 kịch bản chức năng thiết kế:**
-  * **24 / 25 kịch bản (96%):** Đã được rà soát logic chi tiết qua mã nguồn Controller, Service và cấu trúc giao diện; các quy tắc nghiệp vụ như giới hạn giỏ hàng, phân quyền session, trừ kho khi đặt và hoàn kho khi hủy đơn đều khớp với hiện thực code.
-  * **1 kịch bản (Ca số 23 - Tranh chấp đồng thời cao khi còn 1 sản phẩm):** Giữ nguyên trạng thái **Chưa xác minh (Chờ Staging)**. Mặc dù mã nguồn đã hiện thực cơ chế khóa bi quan cấp dòng `WITH (UPDLOCK, ROWLOCK)` trong transaction T-SQL để chống bán vượt tồn kho, nhưng ca này đòi hỏi môi trường Staging có công cụ tạo tải đồng thời (như k6 hoặc Apache JMeter) để đo đạc và nghiệm thu thực tế.
-* **Lưu ý nguyên tắc học thuật:** Nhóm tuyệt đối không dùng kết quả biên dịch thành công 39 template Pug để kết luận rằng toàn bộ hệ thống đã chạy đúng 100% trong mọi điều kiện vận hành. Các kết quả trên phản ánh trung thực trạng thái kiểm thử tại thời điểm báo cáo đồ án.
+  * **24 / 25 kịch bản:** Đã được rà soát logic qua mã nguồn Controller, Service và giao diện.
+  * **1 kịch bản (Ca số 23 - Tranh chấp đồng thời cao khi còn 1 sản phẩm):** Giữ nguyên trạng thái **`NOT VERIFIED` (Chưa xác minh thực tế — chờ Staging)**. Dù mã nguồn có `sql.Transaction` và `WITH (UPDLOCK, ROWLOCK)`, nhưng chưa chạy công cụ bắn tải đa luồng (JMeter/k6) để kiểm chứng dưới tải cao.
+* **Lưu ý nguyên tắc học thuật:** Kết quả biên dịch thành công 43 template Pug và 162 unit tests không thay thế cho kiểm thử tải hay kiểm thử end-to-end toàn bộ môi trường production.

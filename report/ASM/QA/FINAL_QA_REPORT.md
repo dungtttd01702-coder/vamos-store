@@ -7,7 +7,7 @@
 2. **Trần Vĩnh Nhật** - MSSV: TD01482 (Thành viên)
 3. **Trần Duy Hoàng Sa** - MSSV: TD01519 (Thành viên)  
 **Giảng viên hướng dẫn:** ThS. Hoàng Hà  
-**Thời điểm thực hiện kiểm toán:** Tháng 12/2026  
+**Thời điểm thực hiện kiểm toán:** 08/12/2026  
 **Kiểm toán viên:** Technical Documentation Auditor & Software Architect
 
 ---
@@ -61,29 +61,20 @@ Sau các vòng rà soát và hiệu chỉnh chuyên sâu, bảng phân loại l�
    * *Xác nhận:* Cột lưu trữ là `delivery_address_snapshot NVARCHAR(255) NOT NULL`. Không sử dụng kiểu dữ liệu `NVARCHAR(500)`.
    * *Kết quả chuẩn hóa:* Toàn bộ Từ điển dữ liệu (Bảng 18) và phân tích nghiệp vụ đã thống nhất kiểu `NVARCHAR(255)`.
 3. **Phiên bản Hệ quản trị Cơ sở dữ liệu:**
-   * *Xác nhận:* Chuẩn hóa thống nhất 100% là **Microsoft SQL Server 2022** trên toàn bộ 9 phần của tài liệu. Loại bỏ hoàn toàn các ký tự nhầm lẫn gõ "2025".
+   * *Xác nhận:* Phân biệt rõ theo môi trường thực tế: `docker-compose.yml` cấu hình image `mcr.microsoft.com/mssql/server:2022-latest` (**SQL Server 2022**), còn môi trường kiểm chứng cục bộ (`vamos_store_test_db`) chạy trên **Microsoft SQL Server 2025 RTM**.
 4. **Từ điển dữ liệu (Data Dictionary):**
-   * *Xác nhận:* Bao phủ đầy đủ **20 bảng nghiệp vụ thực tế** của hệ thống VAMOS STORE (`users`, `categories`, `brands`, `sizes`, `colors`, `vouchers`, `banners`, `addresses`, `password_reset_tokens`, `carts`, `products`, `product_images`, `product_variants`, `cart_items`, `orders`, `order_items`, `order_status_histories`, `inventory_transactions`, `voucher_usages`, `wishlist_items`).
-   * *Đánh số thứ tự:* Được chuẩn hóa từ **Bảng 4 đến Bảng 23**, không trùng lặp số thứ tự với Bảng 1 (Tiến độ dự án), Bảng 2 (Ma trận phân quyền) và Bảng 3 (Danh sách 14 Use Case).
+   * *Xác nhận:* Phạm vi phân tích TMĐT lõi trong ASM gồm **20 bảng nghiệp vụ** (`Bảng 4`–`Bảng 23`), đồng thời Chương II và Chương VI nêu rõ ranh giới đối chiếu với CSDL hiện hành (**28 bảng vật lý, 233 cột, 36 khóa ngoại** gồm 7 bảng VAMOS CLUB & `schema_migrations` tại `docs/BAO_CAO_CSDL/DATA_DICTIONARY.md`).
 5. **Chỉ mục lọc độc nhất (Filtered Unique Indexes):**
    * Đã xác minh sự tồn tại của 2 Filtered Unique Index đặc thù trong MSSQL:
      * `uq_user_default_address` trên bảng `addresses(user_id) WHERE is_default = 1`.
      * `uq_product_primary_image` trên bảng `product_images(product_id) WHERE is_primary = 1`.
 
 ### 4.2. Đối soát Kết quả Kiểm thử (Testing Rigor & Zero Fake Passes)
-1. **Kiểm thử tự động (Automated Test Suites):**
-   * Chạy thực tế qua CLI:
-     * `tests/validate_pug.js`: Biên dịch kiểm tra cú pháp 39 file mẫu giao diện Pug $\rightarrow$ **39/39 Passed (100%)**.
-     * `tests/test_validator.js`: Kiểm thử kiểm tra dữ liệu đầu vào phía máy chủ $\rightarrow$ **29/29 Assertions Passed (100%)**.
-     * `tests/test_audit_fixes.js`: Kiểm thử hồi quy logic $\rightarrow$ **15/15 Assertions Passed (100%)**.
-     * `tests/test_phase3_theme.js`: Kiểm thử hiển thị giao diện Dark/Light $\rightarrow$ **8/8 Scenarios Passed (100%)**.
-     * `tests/test_phase4_i18n.js`: Kiểm thử chuyển đổi ngôn ngữ Việt/Anh $\rightarrow$ **8/8 Scenarios Passed (100%)**.
-   * *Tổng cộng:* **99 bài kiểm tra tự động độc lập**, tỷ lệ đạt **100%**. Kết quả được lưu tại Bảng 25 trong Báo cáo.
+1. **Kiểm thử tự động (Automated Test Suites — thực chạy ngày 08/12/2026):**
+   * Thực thi trực tiếp **12 script kiểm thử tĩnh & unit test** trong `tests/` (`NODE_ENV=test`), đạt **205 / 205 lượt kiểm tra PASS**: `validate_pug.js` (**43/43** templates), `test_validator.js` (**29/29**), `test_db_guard.js` (**13/13**), `test_migration_runner.js` (**12/12**), `test_timezone_unit.js` (**5/5**), `test_loyalty_scheduler_unit.js` (**7/7**), `test_loyalty_cycle_unit.js` (**44/44**), `test_auth_account_lock_unit.js` (**15/15**), `test_csrf_http_unit.js` (**9/9**), `test_product_review_display.js` (**9/9**), `test_free_shipping_unit.js` (**11/11**), `test_voucher_stock_unit.js` (**8/8**).
+   * Tổng `tests/` hiện có `38` file `.js` (`package.json` có `34` script `test*`, `test:all` chạy `32` script); các bài integration/E2E được tổng hợp riêng tại `docs/qa/VAMOS_FINAL_VALIDATION_AUDIT.md`.
 2. **Kiểm thử chấp nhận chức năng thiết kế (25 Functional Acceptance Cases):**
-   * Loại bỏ hoàn toàn việc đánh dấu giả mạo "100% Pass" đối với các bài test cần môi trường staging / máy chủ production.
-   * Phân loại minh bạch:
-     * **24 ca kiểm thử:** Ghi nhận trạng thái **"Đã rà soát logic"** (được đối soát trực tiếp qua source code, controller, middleware và SQL query).
-     * **1 ca kiểm thử (Test Case 23 - Concurrency Load):** Ghi nhận trạng thái **"Chưa xác minh (Chờ Staging)"** (lý do: môi trường kiểm thử máy trạm chưa hỗ trợ công cụ bắn tải đa luồng như Apache JMeter hay k6).
+   * Phân loại minh bạch: **24 ca kiểm thử** ở trạng thái **"Đã rà soát logic"** và **1 ca (Test Case 23 - Concurrency Load)** ở trạng thái **`NOT VERIFIED` (Chờ Staging JMeter/k6)**.
 
 ### 4.3. Xác minh Môi trường Triển khai Docker
 * Đã chạy lệnh kiểm tra môi trường: `docker info`, `docker-compose --version`, `podman --version`.
@@ -129,19 +120,12 @@ Sau các vòng rà soát và hiệu chỉnh chuyên sâu, bảng phân loại l�
 
 ## 6. DANH MỤC CÁC TỆP BÀN GIAO CHÍNH THỨC (DELIVERABLES)
 
-Toàn bộ các tệp tài liệu phục vụ nghiệm thu và nộp đồ án đều nằm sẵn sàng tại thư mục gốc và thư mục `report/`:
+Toàn bộ các tệp tài liệu phục vụ nghiệm thu và nộp đồ án đều được tổ chức tại `report/ASM/`:
 
-1. **Tài liệu nộp bản in / Word:**
-   * [`Bao_cao_ASM_VAMOS_STORE_FINAL.docx`](file:///c:/Users/Admin/Desktop/dự%20án%20JAV/Bao_cao_ASM_VAMOS_STORE_FINAL.docx) (19,265,437 bytes)
-2. **Tài liệu nộp bản in / PDF:**
-   * [`Bao_cao_ASM_VAMOS_STORE_FINAL.pdf`](file:///c:/Users/Admin/Desktop/dự%20án%20JAV/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf) (96 trang A4, 17,422,435 bytes)
-3. **Mã nguồn tài liệu Markdown hoàn chỉnh:**
-   * [`report/BAO_CAO_DATN_VAMOS_STORE.md`](file:///c:/Users/Admin/Desktop/dự%20án%20JAV/report/BAO_CAO_DATN_VAMOS_STORE.md) (168.55 KB)
-4. **Bộ hồ sơ kiểm toán nghiệm thu chuyên sâu:**
-   * [`report/FINAL_QA_REPORT.md`](file:///c:/Users/Admin/Desktop/dự%20án%20JAV/report/FINAL_QA_REPORT.md) (Báo cáo tổng kết nghiệm thu này)
-   * [`report/FINAL_QA_CHECKLIST.md`](file:///c:/Users/Admin/Desktop/dự%20án%20JAV/report/FINAL_QA_CHECKLIST.md) (Bảng kiểm tra chi tiết từng tiêu chí theo mẫu FPT)
-   * [`report/FINAL_QA_ISSUES.md`](file:///c:/Users/Admin/Desktop/dự%20án%20JAV/report/FINAL_QA_ISSUES.md) (Sổ tay xử lý vấn đề mở & Chiến lược bảo vệ đồ án)
-   * [`report/FINAL_QA_CHANGELOG.md`](file:///c:/Users/Admin/Desktop/dự%20án%20JAV/report/FINAL_QA_CHANGELOG.md) (Nhật ký sửa đổi kỹ thuật qua các vòng kiểm toán)
+1. **Tài liệu nộp bản in / Word:** [`report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.docx`](FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.docx)
+2. **Tài liệu nộp bản in / PDF:** [`report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf`](FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf)
+3. **Mã nguồn tài liệu Markdown hoàn chỉnh:** [`report/ASM/SOURCE/BAO_CAO_ASM_MASTER.md`](SOURCE/BAO_CAO_ASM_MASTER.md)
+4. **Bộ hồ sơ kiểm toán nghiệm thu:** `FINAL_QA_REPORT.md`, `FINAL_QA_CHECKLIST.md`, `FINAL_QA_ISSUES.md`, `FINAL_QA_CHANGELOG.md` (cùng `REPORT_EVIDENCE_MAP.md` tại `ASM/EVIDENCE/`).
 
 ---
 
@@ -150,8 +134,8 @@ Toàn bộ các tệp tài liệu phục vụ nghiệm thu và nộp đồ án �
 Dựa trên kết quả kiểm tra nghiêm ngặt đối với toàn bộ các tiêu chí học thuật và kỹ thuật:
 * Không còn bất kỳ lỗi BLOCKER hay MAJOR nào tồn đọng.
 * Toàn bộ sơ đồ, bảng dữ liệu và logic xử lý đều phản ánh trung thực hiện trạng mã nguồn dự án.
-* Các tệp xuất bản DOCX và PDF đạt tiêu chuẩn in ấn đồ án tốt nghiệp xuất sắc.
+* Các tệp xuất bản DOCX và PDF đạt tiêu chuẩn in ấn đồ án môn học (lưu ý sinh viên vẫn cần tự kiểm tra & ký tên bản cứng và giữ nguyên trạng thái `NOT VERIFIED` cho Docker runtime và JMeter stress test).
 
-**ĐÁNH GIÁ NGHIỆM THU CHÍNH THỨC: READY TO SUBMIT (ĐỦ ĐIỀU KIỆN NỘP VÀ BẢO VỆ).**
+**ĐÁNH GIÁ NGHIỆM THU: SẴN SÀNG NỘP BẢN MỀM/IN (với 2 giới hạn môi trường `NOT VERIFIED` đã nêu rõ).**
 
 *Kiểm toán viên khuyến nghị nhóm sinh viên in ấn bản PDF để nộp lưu chiểu và tham khảo kỹ tài liệu [`FINAL_QA_ISSUES.md`](file:///c:/Users/Admin/Desktop/dự%20án%20JAV/report/FINAL_QA_ISSUES.md) để tự tin trả lời phỏng vấn trước Hội đồng Giám khảo.*

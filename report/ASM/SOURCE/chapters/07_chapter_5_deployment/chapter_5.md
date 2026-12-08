@@ -6,7 +6,7 @@
 
 Để đảm bảo khả năng vận hành ổn định từ môi trường phát triển (Development) đến khi đưa sản phẩm vào khai thác thực tế (Production), hệ thống **VAMOS STORE** được hoạch định theo hai kịch bản rõ ràng:
 
-1. **Kịch bản A: Cài đặt và vận hành Local / Docker (Cấu hình đã kiểm tra, chưa xác minh triển khai thực tế).** Toàn bộ file Dockerfile và docker-compose.yml đã được rà soát cú pháp chuẩn mực kết nối Node.js và SQL Server 2022; trên môi trường máy chủ thực tế cần kích hoạt Docker daemon để khởi chạy.
+1. **Kịch bản A: Cài đặt và vận hành Local / Docker (`NOT VERIFIED` tại máy trạm Windows).** Toàn bộ file `Dockerfile` và `docker-compose.yml` đã được rà soát cấu trúc kết nối Node.js (`app`, `loyalty-worker`) và SQL Server 2022 (`mssql:2022-latest`); tuy nhiên Docker CLI/Daemon chưa có trên máy trạm kiểm thử hiện tại nên chưa chạy thực nghiệm container.
 2. **Kịch bản B (Kế hoạch đề xuất vận hành thực tế): Triển khai Production trên Cloud VPS & Tên miền.** Kế hoạch chi tiết phục vụ giai đoạn thương mại hóa: thuê máy chủ ảo riêng (Ubuntu Linux LTS), thiết lập quản lý tiến trình PM2, cấu hình máy chủ web Nginx làm Reverse Proxy và cài đặt chứng chỉ bảo mật SSL Let's Encrypt.
 
 ---
@@ -26,81 +26,68 @@
 File `Dockerfile` tại thư mục gốc của dự án chịu trách nhiệm đóng gói ứng dụng Node.js:
 
 ```dockerfile
-# Sử dụng base image Node.js LTS chính thức
-FROM node:20-alpine
-
-# Thiết lập thư mục làm việc trong container
+# Multi-stage Dockerfile for VAMOS STORE
+FROM node:20-alpine AS builder
 WORKDIR /app
-
-# Sao chép package.json và cài đặt dependencies
 COPY package*.json ./
-RUN npm install --production
-
-# Sao chép toàn bộ mã nguồn vào container
+RUN npm ci --ignore-scripts
 COPY . .
-
-# Biên dịch stylesheet Tailwind CSS cho production
 RUN npm run build:css
 
-# Mở cổng 3000 cho ứng dụng
+# Production runner
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3000
+COPY package*.json ./
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+COPY --from=builder /app/src ./src
+COPY --from=builder /app/server.js ./server.js
+USER node
 EXPOSE 3000
-
-# Lệnh khởi chạy ứng dụng chính thức
 CMD ["node", "server.js"]
 ```
 
 ### 2.3. Cấu hình điều phối với Docker Compose
 
-File `docker-compose.yml` liên kết hai dịch vụ chính: `app` (Node.js App) và `mssql` (SQL Server 2022):
+File `docker-compose.yml` thực tế điều phối 3 dịch vụ: `app` (Node.js Web App), `loyalty-worker` (profile `loyalty-worker`) và `mssql` (`mcr.microsoft.com/mssql/server:2022-latest`), bắt buộc truyền `SESSION_SECRET` và `DB_PASSWORD` qua `.env` (không đặt mật khẩu mặc định trong cấu hình):
 
 ```yaml
-version: "3.8"
-
 services:
-  # 1. Dịch vụ Cơ sở dữ liệu Microsoft SQL Server 2022
-  mssql:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: vamos_store_mssql
-    restart: always
-    environment:
-      ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "${DB_PASSWORD:-YourStrongPassword123!}"
-      MSSQL_PID: "Developer"
-    ports:
-      - "1433:1433"
-    volumes:
-      - mssql_data:/var/opt/mssql
-    networks:
-      - vamos_network
-
-  # 2. Dịch vụ Ứng dụng Web Node.js
   app:
     build: .
     container_name: vamos_store_app
-    restart: always
-    depends_on:
-      - mssql
-    environment:
-      NODE_ENV: production
-      PORT: 3000
-      DB_SERVER: mssql
-      DB_PORT: 1433
-      DB_USER: sa
-      DB_PASSWORD: "${DB_PASSWORD:-YourStrongPassword123!}"
-      DB_NAME: vamos_store_db
-      DB_TRUST_SERVER_CERTIFICATE: "true"
-      SESSION_SECRET: "${SESSION_SECRET:-YourSecureRandomSessionSecretKey32CharsMin}"
     ports:
-      - "3000:3000"
-    networks:
-      - vamos_network
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - DB_SERVER=mssql
+      - DB_PASSWORD=${DB_PASSWORD:?DB_PASSWORD is required}
+      - SESSION_SECRET=${SESSION_SECRET:?SESSION_SECRET is required}
+    depends_on:
+      mssql:
+        condition: service_healthy
 
-volumes:
-  mssql_data:
+  loyalty-worker:
+    build: .
+    container_name: vamos_store_loyalty_worker
+    profiles: ["loyalty-worker"]
+    command: ["npm", "run", "loyalty:worker"]
+    depends_on:
+      mssql:
+        condition: service_healthy
 
-networks:
-  vamos_network:
-    driver: bridge
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: vamos_store_mssql
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD:?DB_PASSWORD is required}
+      - MSSQL_PID=Developer
+    ports:
+      - "${DB_PORT:-1433}:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
 ```
 
 ### 2.4. Quy trình khởi chạy và nạp dữ liệu Local

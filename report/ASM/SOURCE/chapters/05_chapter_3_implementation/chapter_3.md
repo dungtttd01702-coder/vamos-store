@@ -16,10 +16,11 @@ vamos-store/
 │   ├── app.js                     # Cấu hình ứng dụng Express, Middleware bảo mật, Session, CSRF, i18n
 │   ├── config/
 │   │   ├── app.config.js          # Quản lý biến môi trường, cổng, session và MSSQL connection pool
-│   │   └── database.js            # MSSQL Connection Pool & Query API an toàn
+│   │   ├── database.js            # MSSQL Connection Pool, query() & withTransaction()
+│   │   └── db-guard.js            # Bảo vệ cô lập môi trường DB test/dev (allowlist)
 │   ├── routes/
 │   │   ├── index.js               # Điểm gắn kết định tuyến trung tâm (/admin, /products, /auth,...)
-│   │   ├── admin.routes.js        # Tuyến đường phân hệ quản trị Admin (28 endpoints bảo vệ bằng requireAdmin)
+│   │   ├── admin.routes.js        # Tuyến đường phân hệ quản trị Admin (30 endpoints bảo vệ bằng requireAdmin)
 │   │   ├── auth.routes.js         # Tuyến đường xác thực (đăng nhập, đăng ký, đăng xuất)
 │   │   ├── product.routes.js      # Tuyến đường duyệt và tìm kiếm sản phẩm cửa hàng
 │   │   ├── cart.routes.js         # Tuyến đường quản lý giỏ hàng trực tuyến
@@ -27,31 +28,42 @@ vamos-store/
 │   │   ├── account.routes.js      # Tuyến đường hồ sơ cá nhân, sổ địa chỉ và lịch sử đơn hàng
 │   │   ├── home.routes.js         # Tuyến đường trang chủ, danh mục nổi bật, banner
 │   │   ├── info.routes.js         # Tuyến đường thông tin giới thiệu, chính sách, khuyến mãi
+│   │   ├── loyalty.routes.js      # Tuyến đường VAMOS CLUB Rewards & Review-to-Earn
 │   │   └── wishlist.routes.js     # Tuyến đường API danh sách sản phẩm yêu thích
 │   ├── controllers/
-│   │   ├── admin.controller.js    # Quản trị viên: Dashboard KPI, SP, Kho, Đơn, Voucher, Khách, Banner (Two-Tier)
+│   │   ├── admin.controller.js    # Quản trị viên: Dashboard KPI, SP, Kho, Đơn, Voucher, Khách, Banner
 │   │   ├── auth.controller.js     # Xử lý đăng ký (bcryptjs + cấp Cart), đăng nhập, session
-│   │   ├── product.controller.js  # Duyệt danh mục, bộ lọc đa tiêu chí, chi tiết sản phẩm, live search
+│   │   ├── product.controller.js  # Duyệt danh mục, bộ lọc đa tiêu chí, chi tiết SP, live search
 │   │   ├── cart.controller.js     # Quản lý giỏ hàng trực tuyến (Two-Tier Direct DB)
 │   │   ├── checkout.controller.js # Điều phối giao diện đặt hàng COD
 │   │   ├── account.controller.js  # Hồ sơ, đổi mật khẩu, sổ địa chỉ, lịch sử đơn, hủy đơn
 │   │   ├── home.controller.js     # Trang chủ, slider banner, sản phẩm mới, top bán chạy
+│   │   ├── loyalty.controller.js  # Đổi voucher từ điểm và gửi đánh giá đơn hàng nhận điểm
 │   │   └── wishlist.controller.js # Thao tác danh sách yêu thích
 │   ├── services/
 │   │   ├── order.service.js       # Transaction đặt hàng COD, khóa bi quan, trừ kho, voucher, hoàn hủy
 │   │   ├── product.service.js     # Nghiệp vụ lọc sản phẩm, định dạng hiển thị
-│   │   └── wishlist.service.js    # Nghiệp vụ quản lý danh sách yêu thích
+│   │   ├── wishlist.service.js    # Nghiệp vụ quản lý danh sách yêu thích
+│   │   ├── loyalty.service.js     # Nghiệp vụ ví điểm, sổ cái idempotent, lô điểm FEFO & đổi thưởng
+│   │   ├── review.service.js      # Nghiệp vụ đánh giá sản phẩm nhận điểm & upload media
+│   │   └── loyaltyScheduler.service.js # Điều phối xử lý chu kỳ xếp hạng & hết hạn điểm
 │   ├── models/
 │   │   └── repositories/
 │   │       ├── product.repository.js  # Thao tác CSDL danh mục và sản phẩm
 │   │       └── wishlist.repository.js # Thao tác CSDL bảng wishlist_items
 │   ├── middlewares/
 │   │   ├── auth.middleware.js     # requireAuth, requireAdmin (RBAC), sessionContextMiddleware
-│   │   ├── csrf.middleware.js     # Bảo vệ chống tấn công CSRF (Double Submit Cookie / Header)
+│   │   ├── csrf.middleware.js     # Bảo vệ chống tấn công CSRF
 │   │   ├── error.middleware.js    # Bắt và xử lý lỗi tập trung, giao diện 404/500
-│   │   └── i18n.middleware.js     # Hỗ trợ đa ngôn ngữ Server-Side Rendering
+│   │   ├── i18n.middleware.js     # Hỗ trợ đa ngôn ngữ Server-Side Rendering
+│   │   ├── rateLimit.middleware.js# Giới hạn tần suất gửi request nhạy cảm
+│   │   └── upload.middleware.js   # Kiểm soát upload ảnh sản phẩm / review media (multer)
+│   ├── jobs/                      # Tác vụ xử lý chu kỳ loyalty & backfill
+│   ├── workers/                   # Worker chạy nền loyaltyWorker.js
 │   ├── utils/
-│   │   └── validator.js           # Bộ tiền kiểm tra dữ liệu đầu vào (email, phone, password, quantity)
+│   │   ├── validator.js           # Bộ tiền kiểm tra dữ liệu đầu vào
+│   │   ├── dateTime.js            # Chuẩn hóa thời gian UTC / múi giờ Việt Nam
+│   │   └── loyaltyCycle.js        # Logic tính chu kỳ xếp hạng 12 tháng VAMOS CLUB
 │   ├── views/                     # Template Engine Pug
 │   │   ├── layouts/               # Layout dùng chung (main.pug, admin.pug, customer.pug)
 │   │   ├── pages/                 # Giao diện các trang nghiệp vụ
@@ -60,17 +72,17 @@ vamos-store/
 │       ├── css/style.css          # Stylesheet biên dịch từ Tailwind CSS
 │       └── js/main.js             # JavaScript tương tác client (live search, modal, filter)
 └── database/
-    ├── mssql_schema.sql           # Kịch bản DDL Microsoft SQL Server 2022
-    └── migrations/                # Các migration tăng cường tính toàn vẹn (001 - 004)
+    ├── mssql_schema.sql           # Kịch bản DDL Microsoft SQL Server đầy đủ 28 bảng
+    └── migrations/                # Chuỗi 9 migration tuần tự (001 - 009)
 ```
 
 ---
 
-## 2. KẾT NỐI VÀ QUẢN TRỊ CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER 2022
+## 2. KẾT NỐI VÀ QUẢN TRỊ CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER
 
 ### 2.1. Cấu hình MSSQL Connection Pool & Tham số hóa truy vấn
 
-Hệ thống sử dụng trình điều khiển chính thức `mssql` (Tedious) để kết nối với Microsoft SQL Server 2022. Connection Pool duy trì sẵn tối đa 10 kết nối thường trực, hỗ trợ tự động tái sử dụng và kiểm soát thời gian chờ (timeout):
+Hệ thống sử dụng trình điều khiển chính thức `mssql` (Tedious) để kết nối với Microsoft SQL Server (`2022-latest` theo `docker-compose.yml`; `2025 RTM` trên môi trường kiểm chứng cục bộ). Connection Pool duy trì sẵn tối đa 10 kết nối trong phạm vi một tiến trình Node.js, hỗ trợ tái sử dụng và kiểm soát thời gian chờ (timeout):
 
 ```javascript
 // Trích đoạn: src/config/database.js:1-117
@@ -92,7 +104,7 @@ async function getPool() {
   return pool;
 }
 
-// Hàm query tham số hóa T-SQL bảo vệ chống SQL Injection tuyệt đối
+// Hàm query tham số hóa T-SQL tách biệt giá trị đầu vào khỏi cấu trúc lệnh SQL
 async function query(queryStr, params = {}) {
   const currentPool = await getPool();
   const request = currentPool.request();

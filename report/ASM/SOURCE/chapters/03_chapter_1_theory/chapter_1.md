@@ -22,7 +22,7 @@ Trong hệ thống VAMOS STORE, mô hình Client - Server được ứng dụng 
 
 - Khi khách hàng truy cập xem danh sách giày dép hoặc bấm đặt hàng, trình duyệt gửi request về Node.js Server.
 - Server tiếp nhận request, gọi xuống Microsoft SQL Server 2022 để lấy dữ liệu sản phẩm, biến thể kho, sau đó sử dụng Template Engine Pug để biên dịch trực tiếp thành mã HTML hoàn chỉnh và trả về cho trình duyệt.
-- **Ưu điểm áp dụng:** Giúp trang web tải nhanh, tối ưu hóa công cụ tìm kiếm (SEO) vượt trội cho các sản phẩm giày, đồng thời bảo mật tuyệt đối mã nguồn xử lý giá và logic kho phía máy chủ.
+- **Ưu điểm áp dụng:** Giúp trang web tải nhanh, cải thiện khả năng lập chỉ mục tìm kiếm (SEO) cho các sản phẩm giày, đồng thời giữ mã nguồn xử lý giá và logic kho phía máy chủ tránh lộ ra trình duyệt.
 
 ---
 
@@ -42,7 +42,7 @@ Node.js là một môi trường thực thi mã JavaScript đa nền tảng, mã
 
 - **Kiến trúc hướng sự kiện (Event-driven):** Node.js vận hành dựa trên cơ chế phát và lắng nghe sự kiện, giúp hệ thống phản hồi cực nhanh với các hành động của người dùng.
 - **Cơ chế I/O bất đồng bộ, không phong tỏa (Non-blocking I/O) và Vòng lặp sự kiện (Event Loop):** Thay vì tạo ra một luồng (thread) mới cho mỗi request như kiến trúc truyền thống đa luồng (multi-threaded) của Java hay PHP, Node.js sử dụng một luồng đơn (Single Thread) để xử lý hàng ngàn kết nối đồng thời mà không bị nghẽn I/O trong lúc chờ truy vấn cơ sở dữ liệu.
-- **Lý do lựa chọn cho VAMOS STORE:** Nền tảng Node.js cho phép đội ngũ phát triển sử dụng duy nhất một ngôn ngữ JavaScript xuyên suốt từ Backend đến Frontend, tốc độ thực thi I/O vượt trội, rất phù hợp với bài toán thương mại điện tử cần xử lý nhiều truy vấn duyệt sản phẩm và đặt hàng đồng thời.
+- **Lý do lựa chọn cho VAMOS STORE:** Nền tảng Node.js cho phép đội ngũ phát triển sử dụng duy nhất một ngôn ngữ JavaScript xuyên suốt từ Backend đến Frontend, xử lý I/O bất đồng bộ hiệu quả cho bài toán thương mại điện tử cần nhiều truy vấn duyệt sản phẩm và đặt hàng đồng thời.
 
 ---
 
@@ -85,15 +85,14 @@ Mô hình MVC là một mẫu kiến trúc phần mềm kinh điển trong công
   <p><em>Hình 3: Luồng xử lý một Request trong kiến trúc phân lớp</em></p>
 </div>
 
-### 4.2. Hiện thực Kiến trúc thực tế trong VAMOS STORE
+### 4.2. Hiện thực Kiến trúc thực tế trong VAMOS STORE (Hybrid MVC)
 
-Để vừa đảm bảo tính module hóa cao vừa tối ưu hóa hiệu năng, hệ thống VAMOS STORE áp dụng mô hình kiến trúc thực thi kết hợp linh hoạt, phù hợp với từng phân hệ nghiệp vụ:
+Để phù hợp với độ phức tạp của từng phân hệ, hệ thống VAMOS STORE hiện vận hành theo mô hình **Hybrid MVC** (không đồng nhất 5 tầng ở toàn bộ ứng dụng):
 
-- **Mô hình Ba tầng (Three-Tier Service / Repository Pattern):** Được áp dụng cho các phân hệ nghiệp vụ phức tạp đòi hỏi xử lý giao dịch nguyên tử (ACID Transaction) và quản lý dữ liệu lớn:
-  - *Phân hệ Đặt hàng & Hủy đơn:* `OrderService` (`src/services/order.service.js`) quản lý Transaction nguyên tử, khóa bi quan trừ kho, kiểm tra Rule Q8 voucher, tính toán snapshot và kích hoạt hoàn kho.
-  - *Phân hệ Danh mục & Sản phẩm:* `ProductService` và `ProductRepository` phụ trách truy vấn dữ liệu sản phẩm, phân trang, lọc đa tiêu chí.
-  - *Phân hệ Danh sách yêu thích:* `WishlistService` và `WishlistRepository` quản lý lưu trữ bền vững phía máy chủ.
-- **Mô hình Hai tầng trực tiếp (Two-Tier Direct Controller - Database Pattern):** Được áp dụng cho phân hệ Quản trị (`AdminController`) và Giỏ hàng (`CartController`). Bộ điều khiển trực tiếp thực thi các câu lệnh T-SQL tham số hóa thông qua Database Helper (`src/config/database.js`). Mô hình này giúp loại bỏ các lớp bọc (wrapper) trung gian không cần thiết, tăng tốc độ truy vấn và đơn giản hóa việc bảo trì mã nguồn cho các thao tác CRUD quản trị viên.
+- **Mô hình Ba tầng (`Controller -> Service -> Repository -> Database`):** Áp dụng cho phân hệ Trang chủ (`HomeController`), Danh mục & Sản phẩm (`ProductController` -> `ProductService` -> `ProductRepository`) và Danh sách yêu thích (`WishlistController` -> `WishlistService` -> `WishlistRepository`).
+- **Mô hình qua Service (`Controller -> Service -> Database`):** Áp dụng cho phân hệ VAMOS CLUB (`LoyaltyController` -> `LoyaltyService`, `ReviewService`).
+- **Mô hình Hỗn hợp (`Controller -> Service` kết hợp gọi `database.js`):** Áp dụng cho `CheckoutController` (`OrderService` + `query`), `AccountController` (`OrderService`, `WishlistService` + `query`) và `AdminController` (`OrderService` + `getPool`/`query`).
+- **Mô hình Hai tầng trực tiếp (`Controller -> Database`):** Áp dụng cho `AuthController` và `CartController` (gọi trực tiếp `database.js`); ngoài ra `info.routes.js` gọi trực tiếp `ProductService`.
 
 <div align="center">
   <img src="images/hinh_04_mvc_layers.png" alt="Hình 4: Chi tiết cấu trúc tầng trong kiến trúc phân lớp VAMOS STORE" style="max-width: 85%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin: 15px 0;" />
@@ -133,21 +132,21 @@ block content
 Khác với các CSS framework truyền thống cung cấp sẵn các component cố định (như Bootstrap hay Semantic UI với các class `.btn`, `.card` bị đóng khung phong cách), Tailwind CSS là một framework theo định hướng **Utility-first**:
 
 - Cung cấp hàng ngàn class tiện ích cấp thấp (low-level utility classes) phản ánh trực tiếp các thuộc tính CSS như khoảng cách (`p-4`, `m-2`), căn chỉnh bố cục Flexbox/Grid (`flex`, `grid-cols-4`), màu sắc (`bg-coral-500`, `text-charcoal-900`), và trạng thái hover/focus (`hover:bg-coral-600`).
-- **Khả năng Responsive vượt trội:** Tích hợp sẵn các tiền tố breakpoint (`sm:`, `md:`, `lg:`, `xl:`) giúp điều chỉnh bố cục website mượt mà trên mọi kích thước màn hình mà không cần viết media query thủ công.
+- **Khả năng Responsive linh hoạt:** Tích hợp sẵn các tiền tố breakpoint (`sm:`, `md:`, `lg:`, `xl:`) giúp điều chỉnh bố cục website thích ứng trên các kích thước màn hình phổ biến mà không cần viết nhiều media query thủ công.
 - **Tối ưu hóa dung lượng (PurgeCSS / JIT Mode):** Bộ biên dịch Just-In-Time (JIT) của Tailwind chỉ xuất ra các class CSS thực sự được sử dụng trong mã nguồn Pug, giúp file stylesheet production cực nhẹ (thường dưới 20KB), tăng tốc độ tải trang đáng kể.
 
 ---
 
-## 7. HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER 2022
+## 7. HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER
 
-### 7.1. Tổng quan về Microsoft SQL Server 2022
+### 7.1. Tổng quan về Microsoft SQL Server (Docker 2022 / Local Test 2025)
 
-Microsoft SQL Server 2022 là hệ quản trị cơ sở dữ liệu quan hệ doanh nghiệp (Enterprise RDBMS) hàng đầu thế giới được phát triển bởi tập đoàn Microsoft, được triển khai chính thức trong dự án qua Docker image `mcr.microsoft.com/mssql/server:2022-latest`:
+Microsoft SQL Server là hệ quản trị cơ sở dữ liệu quan hệ (RDBMS) phổ biến do Microsoft phát triển. Trong dự án VAMOS STORE, cấu hình `docker-compose.yml` sử dụng image `mcr.microsoft.com/mssql/server:2022-latest` (**SQL Server 2022**), còn môi trường kiểm chứng cơ sở dữ liệu cục bộ (`vamos_store_test_db` và `vamos_store_db`) chạy trên **Microsoft SQL Server 2025 RTM (`17.0.1000.7`)**:
 
-- **Chuẩn hóa giao dịch ACID toàn diện:** Hỗ trợ đầy đủ các đặc tính toàn vẹn giao dịch **ACID** (Atomicity, Consistency, Isolation, Durability) qua các giao dịch T-SQL an toàn.
-- **Khóa bi quan cấp dòng với gợi ý bảng (Table Hints):** Hỗ trợ cú pháp `SELECT ... WITH (UPDLOCK, ROWLOCK)`, cho phép khóa một dòng dữ liệu biến thể trong suốt quá trình giao dịch, ngăn chặn tình trạng hai phiên làm việc đọc cùng một số lượng tồn và dẫn đến Race Condition (bán vượt tồn kho).
+- **Chuẩn hóa giao dịch ACID:** Hỗ trợ các đặc tính giao dịch **ACID** (Atomicity, Consistency, Isolation, Durability) qua giao dịch T-SQL.
+- **Khóa bi quan cấp dòng với gợi ý bảng (Table Hints):** Hỗ trợ cú pháp `SELECT ... WITH (UPDLOCK, ROWLOCK)`, cho phép giữ khóa cập nhật trên dòng dữ liệu biến thể trong suốt quá trình giao dịch để hạn chế tình trạng Race Condition (bán vượt tồn kho).
 - **Thực thi nghiêm ngặt ràng buộc CHECK & FOREIGN KEY:** SQL Server kiểm tra và thực thi chặt chẽ các biểu thức logic `CHECK` (giá tiền không âm, số lượng đặt hàng lớn hơn 0, ngày kết thúc lớn hơn ngày bắt đầu) và ràng buộc toàn vẹn tham chiếu.
-- **Bảng mã Unicode `NVARCHAR`:** Hỗ trợ lưu trữ hoàn hảo văn bản tiếng Việt có dấu và bộ ký tự quốc tế.
+- **Bảng mã Unicode `NVARCHAR`:** Hỗ trợ lưu trữ đầy đủ văn bản tiếng Việt có dấu và bộ ký tự quốc tế.
 - **Chỉ mục có điều kiện (Filtered Unique Indexes):** Cho phép tạo ràng buộc duy nhất trên tập con dữ liệu, ví dụ bảo đảm mỗi người dùng chỉ có tối đa một địa chỉ giao hàng mặc định (`WHERE is_default = 1`).
 
 ---
@@ -165,7 +164,7 @@ Hệ thống VAMOS STORE sử dụng thư viện `express-session` để duy tr�
 ### 8.2. Kỹ thuật băm mật khẩu một chiều với Bcryptjs
 
 - **Nguyên tắc an toàn:** Tuyệt đối không lưu mật khẩu của người dùng dưới dạng văn bản thuần (plaintext) trong cơ sở dữ liệu.
-- **Thuật toán Bcrypt:** Là hàm băm mật khẩu thích ứng (adaptive hash function), tích hợp cơ chế tự động sinh chuỗi muối ngẫu nhiên (Salt) và cấu hình chi phí tính toán (Work factor / Salt rounds >= 10). Thuật toán này có khả năng làm chậm tốc độ tính toán của máy tính kẻ tấn công, vô hiệu hóa hoàn toàn các kỹ thuật tấn công tra cứu bảng cầu vồng (Rainbow Table) hoặc tấn công vét cạn (Brute-force).
+- **Thuật toán Bcrypt:** Là hàm băm mật khẩu thích ứng (adaptive hash function), tích hợp cơ chế tự động sinh chuỗi muối ngẫu nhiên (Salt) và cấu hình chi phí tính toán (Work factor / Salt rounds >= 10), giúp làm chậm đáng kể quá trình dò tìm và giảm thiểu rủi ro trước các kỹ thuật tấn công tra cứu bảng cầu vồng (Rainbow Table) hoặc vét cạn (Brute-force).
 
 ---
 
@@ -183,4 +182,4 @@ Docker Compose là công cụ giúp định nghĩa và vận hành ứng dụng 
 
 - **Web Service (`vamos_store_app`):** Container chạy ứng dụng Node.js/Express, kết nối cổng 3000 ra môi trường ngoài.
 - **Database Service (`vamos_store_mssql`):** Container chạy hệ quản trị CSDL Microsoft SQL Server 2022 (`mcr.microsoft.com/mssql/server:2022-latest`), cấu hình ổ cứng gắn ngoài (Docker Volume `mssql_data`) để lưu trữ dữ liệu bền vững ngay cả khi container bị khởi động lại.
-- **Lợi ích ứng dụng:** Đảm bảo tính nhất quán tuyệt đối của môi trường chạy ứng dụng giữa các máy tính của các thành viên trong nhóm phát triển và máy chủ triển khai ("Build once, run anywhere").
+- **Lợi ích ứng dụng:** Đảm bảo tính nhất quán cao của môi trường chạy ứng dụng giữa máy tính của các thành viên trong nhóm phát triển và máy chủ triển khai ("Build once, run anywhere").

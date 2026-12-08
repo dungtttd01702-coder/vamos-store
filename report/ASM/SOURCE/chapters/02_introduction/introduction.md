@@ -47,7 +47,7 @@ Từ những thách thức thực tiễn trên, việc nghiên cứu và xây d�
 
 - **Bảo mật và an toàn dữ liệu:** Băm mật khẩu người dùng bằng thuật toán `bcrypt` an toàn (salt rounds >= 10); xác thực và phân quyền máy chủ chặt chẽ thông qua Session; sử dụng truy vấn tham số hóa (Parameterized Queries) để ngăn chặn tấn công SQL Injection.
 - **Tính toàn vẹn giao dịch (ACID Integrity):** Ứng dụng MSSQL Database Transaction (T-SQL) kết hợp khóa bi quan (`SELECT ... WITH (UPDLOCK, ROWLOCK)`) để bảo vệ dữ liệu tồn kho trong điều kiện xử lý tranh chấp đồng thời.
-- **Hiệu năng và trải nghiệm người dùng (UX):** Tối ưu hóa tốc độ tải trang bằng kỹ thuật Server-Side Rendering (SSR) với Pug Template Engine; giao diện responsive tương thích hoàn hảo trên Desktop, Máy tính bảng và Điện thoại di động nhờ Tailwind CSS.
+- **Hiệu năng và trải nghiệm người dùng (UX):** Tối ưu hóa tốc độ tải trang bằng kỹ thuật Server-Side Rendering (SSR) với Pug Template Engine; giao diện responsive tương thích ổn định trên Desktop, Máy tính bảng và Điện thoại di động nhờ Tailwind CSS.
 
 ---
 
@@ -70,6 +70,7 @@ Từ những thách thức thực tiễn trên, việc nghiên cứu và xây d�
 - Đặt hàng COD: Lựa chọn địa chỉ nhận hàng, nhập mã voucher giảm giá, xác nhận tạo đơn hàng.
 - Xem lịch sử đơn hàng cá nhân, theo dõi chi tiết từng bước chuyển trạng thái của đơn hàng.
 - Tự hủy đơn hàng khi đơn đang ở trạng thái chờ duyệt (`PENDING`).
+- **Phân hệ mở rộng VAMOS CLUB (Loyalty & Review-to-Earn):** Tích điểm khi đánh giá đơn hàng đã giao thành công, theo dõi ví điểm, lịch sử giao dịch điểm, hạng thành viên theo chu kỳ 12 tháng, lô điểm hết hạn FEFO 365 ngày và đổi điểm lấy voucher ưu đãi.
 
 ### 4.3. Nhóm chức năng Quản trị viên (Admin)
 
@@ -103,10 +104,10 @@ Hệ thống VAMOS STORE trong phiên bản 1.0 chuẩn hóa chính xác **3 tá
 | **Ngôn ngữ lập trình**  | JavaScript (ES6+)  |    Node.js Runtime    | Ngôn ngữ phát triển toàn bộ Backend và xử lý logic nghiệp vụ.                                                    |
 | **Nền tảng thực thi**   | Node.js            |   LTS v20.x / v24.x   | Môi trường chạy mã nguồn JavaScript phía máy chủ hiệu năng cao.                                                  |
 | **Web Framework**       | Express.js         |          4.x          | Xây dựng hệ thống định tuyến (Routing), Middleware và Controller.                                                |
-| **Kiến trúc ứng dụng**  | Layered MVC        |    Chuẩn kiến trúc    | Mô hình kết hợp: 3 tầng (Order/Product/Wishlist) và 2 tầng trực tiếp (Admin/Cart).                               |
+| **Kiến trúc ứng dụng**  | Hybrid MVC         |    Chuẩn kiến trúc    | Kết hợp 3 tầng (`Home`, `Product`, `Wishlist`), Service (`Loyalty`/`Review`), hỗn hợp Service+DB (`Checkout`/`Account`/`Admin`) và 2 tầng trực tiếp (`Auth`/`Cart`). |
 | **Template Engine**     | Pug (Jade)         |          3.x          | Kết xuất giao diện HTML phía máy chủ (Server-Side Rendering).                                                    |
 | **CSS Framework**       | Tailwind CSS       |          3.x          | Xây dựng giao diện responsive hiện đại, tối ưu hóa kích thước stylesheet.                                        |
-| **Hệ quản trị CSDL**    | Microsoft SQL Server|      2022 (Dev)       | Cơ sở dữ liệu quan hệ lưu trữ 20 bảng nghiệp vụ, xử lý Transaction và Khóa bi quan.                               |
+| **Hệ quản trị CSDL**    | Microsoft SQL Server| 2022 (Docker) / 2025 (Local Test) | Cơ sở dữ liệu quan hệ với 20 bảng TMĐT lõi trong phạm vi ASM (tổng thể hiện hành 28 bảng vật lý gồm VAMOS CLUB & `schema_migrations`). |
 | **Trình điều khiển DB** | `mssql` (Tedious)  |         12.x          | Quản lý kết nối Connection Pool và hỗ trợ Parameterized Queries / Transactions.                                 |
 | **Quản lý phiên**       | `express-session`  |          1.x          | Quản lý phiên làm việc máy chủ an toàn, lưu thông tin User đăng nhập.                                            |
 | **Mã hóa bảo mật**      | `bcryptjs`         |          2.x          | Băm mật khẩu một chiều chống tấn công tra cứu bảng cầu vồng.                                                     |
@@ -117,7 +118,7 @@ Hệ thống VAMOS STORE trong phiên bản 1.0 chuẩn hóa chính xác **3 tá
 
 ## 7. LẬP KẾ HOẠCH DỰ ÁN (PROJECT TIMELINE)
 
-Dưới đây là kế hoạch phân bổ các giai đoạn thực hiện dự án môn học **Dự án Java (JAV102)** - VAMOS STORE được phân công chi tiết và đồng đều cho 3 thành viên trong nhóm (Bắt đầu từ **03/11/2026** đến **15/12/2026**, thời gian bảo vệ dự án dự kiến: **15/12/2026 - 17/12/2026**):
+Dưới đây là kế hoạch phân bổ các giai đoạn thực hiện dự án môn học **Dự án Java (JAV102)** - VAMOS STORE được phân công chi tiết cho 3 thành viên trong nhóm (từ **03/11/2026** đến **15/12/2026**; tính đến ngày **08/12/2026**, các giai đoạn I–IV đã thực hiện theo tiến độ, còn giai đoạn V và bảo vệ **15/12/2026 - 17/12/2026** là **kế hoạch dự kiến**):
 
 |   STT   | Hạng mục công việc                                  |        Người thực hiện         | Ngày bắt đầu | Ngày kết thúc |                Kết quả đạt được                 |
 | :-----: | :-------------------------------------------------- | :----------------------------: | :----------: | :-----------: | :---------------------------------------------: |
@@ -142,9 +143,9 @@ Dưới đây là kế hoạch phân bổ các giai đoạn thực hiện dự �
 |   15    | Thực thi kiểm thử Auth, Giỏ hàng, Đặt hàng COD      |         Trần Trung Dũng        |  05/12/2026  |  08/12/2026   |        Báo cáo kết quả kiểm thử phân hệ Khách hàng |
 |   16    | Thực thi kiểm thử Sản phẩm, Biến thể, Bộ lọc, Banner|         Trần Vĩnh Nhật         |  05/12/2026  |  08/12/2026   |       Báo cáo kết quả kiểm thử phân hệ Catalog  |
 |   17    | Thực thi kiểm thử Quản lý đơn, Quản lý kho, Voucher |       Trần Duy Hoàng Sa        |  05/12/2026  |  08/12/2026   |      Báo cáo kết quả kiểm thử phân hệ Quản trị  |
-|  **V**  | **GIAI ĐOẠN 5: TRIỂN KHAI & ĐÓNG GÓI BÁO CÁO**      |                                |              |               |                                                 |
-|   18    | Đóng gói triển khai môi trường Docker Compose       |       Trần Duy Hoàng Sa        |  09/12/2026  |  11/12/2026   |     Kịch bản container hóa Local Server & Nginx |
-|   19    | Biên soạn và hoàn thiện Báo cáo Dự án               |            Cả nhóm             |  11/12/2026  |  14/12/2026   | Bản thảo báo cáo hoàn chỉnh từ Chương I đến VI  |
-|   20    | Rà soát định dạng Word, in ấn và chuẩn bị bảo vệ    |            Cả nhóm             |  14/12/2026  |  15/12/2026   |     Tập báo cáo sẵn sàng bảo vệ (15-17/12/2026) |
+|  **V**  | **GIAI ĐOẠN 5: TRIỂN KHAI & ĐÓNG GÓI BÁO CÁO (KẾ HOẠCH DỰ KIẾN)** |                          |              |               |                                                 |
+|   18    | Đóng gói triển khai môi trường Docker Compose (Dự kiến) |       Trần Duy Hoàng Sa        |  09/12/2026  |  11/12/2026   | Kịch bản container hóa Local Server (Dự kiến)   |
+|   19    | Hoàn thiện và đối soát Báo cáo Dự án (Dự kiến)      |            Cả nhóm             |  11/12/2026  |  14/12/2026   | Bản thảo báo cáo hoàn chỉnh Chương I–VI (Dự kiến) |
+|   20    | Rà soát định dạng Word, in ấn và chuẩn bị bảo vệ (Dự kiến) |            Cả nhóm             |  14/12/2026  |  15/12/2026   | Tập báo cáo sẵn sàng bảo vệ 15–17/12/2026 (Dự kiến) |
 
 _Bảng 1: Lập kế hoạch dự án VAMOS STORE_
