@@ -1,0 +1,438 @@
+@startuml ERD_TOAN_HE_THONG_DAY_DU
+!theme plain
+title SƠ ĐỒ MỐI QUAN HỆ THỰC THỂ ĐẦY ĐỦ (PHYSICAL ERD) — VAMOS STORE (SQL Server 2025)
+caption Phiên bản đối chiếu Thực tế • 28 Thực thể • 233 Cột • 36 Khóa ngoại • 6 Phân hệ (Migrations 001–009)
+
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 10
+skinparam packageFontSize 12
+skinparam packageFontStyle bold
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A5F
+  HeaderBackgroundColor #F1F5F9
+  ArrowColor #0F2942
+}
+
+package "1. Tài khoản, Phân quyền & Địa chỉ (3 bảng)" #EFF6FF {
+  entity "addresses" as addresses {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * user_id : INT <<FK>>
+    * recipient_name : NVARCHAR(100)
+    * phone : NVARCHAR(20)
+    * province : NVARCHAR(100)
+    * district : NVARCHAR(100)
+    * ward : NVARCHAR(100)
+    * detail_address : NVARCHAR(255)
+    * is_default : BIT <<DEFAULT 0>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    .. Ràng buộc & Chỉ mục đặc biệt ..
+    Filtered UQ(user_id) ([is_default]=(1))
+  }
+
+  entity "password_reset_tokens" as password_reset_tokens {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * user_id : INT <<FK>>
+    * token_hash : NVARCHAR(255) <<UQ>>
+    * expires_at : DATETIME2
+      used_at : DATETIME2
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+  entity "users" as users {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * full_name : NVARCHAR(100)
+    * email : NVARCHAR(150) <<UQ>>
+    * password_hash : NVARCHAR(255)
+      phone : NVARCHAR(20)
+    * role : NVARCHAR(20) <<DEFAULT 'CUSTOMER'>>
+    * status : NVARCHAR(20) <<DEFAULT 'active'>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+}
+
+package "2. Danh mục & Sản phẩm (7 bảng)" #ECFDF5 {
+  entity "categories" as categories {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * name : NVARCHAR(100)
+    * slug : NVARCHAR(120) <<UQ>>
+      description : NVARCHAR(MAX)
+    * is_active : BIT <<DEFAULT 1>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+  entity "brands" as brands {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * name : NVARCHAR(100)
+    * slug : NVARCHAR(120) <<UQ>>
+      description : NVARCHAR(MAX)
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+  entity "sizes" as sizes {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * size_name : NVARCHAR(20) <<UQ>>
+    * display_order : INT <<DEFAULT 0>>
+  }
+
+  entity "colors" as colors {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * color_name : NVARCHAR(50) <<UQ>>
+      hex_code : NVARCHAR(10)
+  }
+
+  entity "products" as products {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * category_id : INT <<FK>>
+      brand_id : INT <<FK>>
+    * product_code : NVARCHAR(50) <<UQ>>
+    * name : NVARCHAR(200)
+    * slug : NVARCHAR(255) <<UQ>>
+      description : NVARCHAR(MAX)
+    * gender_target : NVARCHAR(20) <<DEFAULT 'UNISEX'>>
+    * base_price : DECIMAL(12,0)
+      sale_price : DECIMAL(12,0)
+    * status : NVARCHAR(20) <<DEFAULT 'active'>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+  entity "product_images" as product_images {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * product_id : INT <<FK>>
+    * image_url : NVARCHAR(1000)
+    * is_primary : BIT <<DEFAULT 0>>
+    * display_order : INT <<DEFAULT 0>>
+    .. Ràng buộc & Chỉ mục đặc biệt ..
+    Filtered UQ(product_id) ([is_primary]=(1))
+  }
+
+  entity "product_variants" as product_variants {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * product_id : INT <<FK>>
+    * size_id : INT <<FK>>
+    * color_id : INT <<FK>>
+    * sku : NVARCHAR(100) <<UQ>>
+    * stock_quantity : INT <<DEFAULT 0>>
+    * status : NVARCHAR(20) <<DEFAULT 'active'>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    .. Ràng buộc & Chỉ mục đặc biệt ..
+    UQ(product_id, size_id, color_id)
+  }
+
+}
+
+package "3. Kho hàng & Nội dung Trang chủ (2 bảng)" #F0F9FF {
+  entity "inventory_transactions" as inventory_transactions {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * variant_id : INT <<FK>>
+    * user_id : INT <<FK>>
+    * old_quantity : INT
+    * new_quantity : INT
+    * change_quantity : INT
+    * reason : NVARCHAR(255)
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+  entity "banners" as banners {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * title : NVARCHAR(150)
+    * image_url : NVARCHAR(1000)
+      link_url : NVARCHAR(255)
+    * display_order : INT <<DEFAULT 0>>
+    * is_active : BIT <<DEFAULT 1>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+}
+
+package "4. Giỏ hàng, Wishlist, Voucher & Đơn hàng COD (8 bảng)" #FFF1F2 {
+  entity "carts" as carts {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * user_id : INT <<FK, UQ>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+  entity "cart_items" as cart_items {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * cart_id : INT <<FK>>
+    * variant_id : INT <<FK>>
+    * quantity : INT <<DEFAULT 1>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    .. Ràng buộc & Chỉ mục đặc biệt ..
+    UQ(cart_id, variant_id)
+  }
+
+  entity "wishlist_items" as wishlist_items {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * user_id : INT <<FK>>
+    * product_id : INT <<FK>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    .. Ràng buộc & Chỉ mục đặc biệt ..
+    UQ(user_id, product_id)
+  }
+
+  entity "vouchers" as vouchers {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * code : NVARCHAR(50) <<UQ>>
+    * name : NVARCHAR(100)
+    * discount_type : NVARCHAR(20)
+    * discount_value : DECIMAL(12,0)
+    * min_order_value : DECIMAL(12,0) <<DEFAULT 0>>
+      max_discount_amount : DECIMAL(12,0)
+    * start_date : DATETIME2
+    * end_date : DATETIME2
+    * usage_limit : INT <<DEFAULT 0>>
+    * used_count : INT <<DEFAULT 0>>
+    * is_active : BIT <<DEFAULT 1>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+  entity "voucher_usages" as voucher_usages {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * voucher_id : INT <<FK>>
+    * user_id : INT <<FK>>
+    * order_id : INT <<FK>>
+    * used_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    .. Ràng buộc & Chỉ mục đặc biệt ..
+    UQ(voucher_id, user_id)
+  }
+
+  entity "orders" as orders {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * order_code : NVARCHAR(50) <<UQ>>
+    * user_id : INT <<FK>>
+    * recipient_name_snapshot : NVARCHAR(100)
+    * recipient_phone_snapshot : NVARCHAR(20)
+    * delivery_address_snapshot : NVARCHAR(255)
+    * subtotal : DECIMAL(12,0)
+    * discount_amount : DECIMAL(12,0) <<DEFAULT 0>>
+    * shipping_fee : DECIMAL(12,0) <<DEFAULT 0>>
+    * total_amount : DECIMAL(12,0)
+      voucher_id : INT <<FK>>
+      voucher_code_snapshot : NVARCHAR(50)
+    * payment_method : NVARCHAR(20) <<DEFAULT 'COD'>>
+    * payment_status : NVARCHAR(20) <<DEFAULT 'UNPAID'>>
+    * order_status : NVARCHAR(20) <<DEFAULT 'PENDING'>>
+      customer_note : NVARCHAR(500)
+      admin_note : NVARCHAR(500)
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * shipping_discount_amount : DECIMAL(12,0) <<DEFAULT 0>>
+  }
+
+  entity "order_items" as order_items {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * order_id : INT <<FK>>
+    * product_variant_id : INT <<FK>>
+    * product_name_snapshot : NVARCHAR(200)
+    * sku_snapshot : NVARCHAR(100)
+    * size_snapshot : NVARCHAR(20)
+    * color_snapshot : NVARCHAR(50)
+    * unit_price : DECIMAL(12,0)
+    * quantity : INT
+    * line_total : DECIMAL(12,0)
+  }
+
+  entity "order_status_histories" as order_status_histories {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * order_id : INT <<FK>>
+    * changed_by : INT <<FK>>
+      previous_status : NVARCHAR(50)
+    * new_status : NVARCHAR(50)
+      note : NVARCHAR(255)
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+}
+
+package "5. VAMOS CLUB, Loyalty & Review-to-Earn (7 bảng)" #FEFCE8 {
+  entity "user_points_wallets" as user_points_wallets {
+    * user_id : INT <<PK, FK>>
+    --
+    * available_points : INT <<DEFAULT 0>>
+    * lifetime_earned_points : INT <<DEFAULT 0>>
+    * lifetime_redeemed_points : INT <<DEFAULT 0>>
+    * tier_code : NVARCHAR(20) <<DEFAULT 'MEMBER'>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+      cycle_anchor_at : DATETIME2
+    * cycle_number : INT <<DEFAULT 0>>
+      cycle_start_at : DATETIME2
+      cycle_end_at : DATETIME2
+    * qualifying_points_cycle : INT <<DEFAULT 0>>
+  }
+
+  entity "point_transactions" as point_transactions {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * user_id : INT <<FK>>
+    * transaction_type : NVARCHAR(30)
+    * amount : INT
+    * balance_after : INT
+      reference_type : NVARCHAR(50)
+      reference_id : NVARCHAR(100)
+    * description : NVARCHAR(500)
+      idempotency_key : NVARCHAR(100)
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    .. Ràng buộc & Chỉ mục đặc biệt ..
+    Filtered UQ(idempotency_key) ([idempotency_key] IS NOT NULL)
+  }
+
+  entity "loyalty_point_batches" as loyalty_point_batches {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * user_id : INT <<FK>>
+    * transaction_id : INT <<FK, UQ>>
+    * initial_points : INT
+    * remaining_points : INT
+    * expires_at : DATETIME2
+    * status : NVARCHAR(20) <<DEFAULT 'ACTIVE'>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+  entity "reviews" as reviews {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * user_id : INT <<FK>>
+    * order_id : INT <<FK>>
+    * product_id : INT <<FK>>
+    * rating : INT
+      comment : NVARCHAR(2000)
+      quick_tags : NVARCHAR(500)
+    * points_earned : INT <<DEFAULT 100>>
+    * status : NVARCHAR(20) <<DEFAULT 'APPROVED'>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    .. Ràng buộc & Chỉ mục đặc biệt ..
+    UQ(order_id, product_id)
+  }
+
+  entity "review_media" as review_media {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * review_id : INT <<FK>>
+    * media_type : NVARCHAR(20) <<DEFAULT 'IMAGE'>>
+    * media_url : NVARCHAR(500)
+      original_filename : NVARCHAR(255)
+    * file_size : INT
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+  entity "point_reward_rules" as point_reward_rules {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * title : NVARCHAR(200)
+      description : NVARCHAR(500)
+    * reward_type : NVARCHAR(30) <<DEFAULT 'VOUCHER'>>
+    * points_required : INT
+    * discount_type : NVARCHAR(20) <<DEFAULT 'fixed_amount'>>
+    * discount_value : DECIMAL(12,0) <<DEFAULT 0>>
+    * min_order_amount : DECIMAL(12,0) <<DEFAULT 0>>
+      max_discount_amount : DECIMAL(12,0)
+      target_product_id : INT <<FK>>
+    * voucher_valid_days : INT <<DEFAULT 30>>
+    * stock_quantity : INT <<DEFAULT 0>>
+    * is_active : BIT <<DEFAULT 1>>
+    * sort_order : INT <<DEFAULT 0>>
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+    * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+  entity "voucher_redemptions" as voucher_redemptions {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * user_id : INT <<FK>>
+    * reward_rule_id : INT <<FK>>
+    * voucher_id : INT <<FK, UQ>>
+    * points_spent : INT
+    * status : NVARCHAR(20) <<DEFAULT 'AVAILABLE'>>
+    * redeemed_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+      used_at : DATETIME2
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+  }
+
+}
+
+package "6. Quản trị Schema (1 bảng)" #F1F5F9 {
+  entity "schema_migrations" as schema_migrations {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * version : VARCHAR(50) <<UQ>>
+    * description : NVARCHAR(255)
+    * applied_at : DATETIME2 <<DEFAULT sysutcdatetime>>
+      checksum : VARCHAR(64)
+  }
+
+}
+
+' === 36 QUAN HỆ KHÓA NGOẠI (FOREIGN KEYS) ===
+users ||--o{ addresses : user_id (1 : 0..N, CASCADE)
+carts ||--o{ cart_items : cart_id (1 : 0..N, CASCADE)
+product_variants ||--o{ cart_items : variant_id (1 : 0..N, NO_ACTION)
+users ||--o| carts : user_id (1 : 0..1, CASCADE)
+users ||--o{ inventory_transactions : user_id (1 : 0..N, NO_ACTION)
+product_variants ||--o{ inventory_transactions : variant_id (1 : 0..N, NO_ACTION)
+point_transactions ||--o| loyalty_point_batches : transaction_id (1 : 0..1, NO_ACTION)
+users ||--o{ loyalty_point_batches : user_id (1 : 0..N, NO_ACTION)
+orders ||--o{ order_items : order_id (1 : 0..N, CASCADE)
+product_variants ||--o{ order_items : product_variant_id (1 : 0..N, NO_ACTION)
+orders ||--o{ order_status_histories : order_id (1 : 0..N, CASCADE)
+users ||--o{ order_status_histories : changed_by (1 : 0..N, NO_ACTION)
+users ||--o{ orders : user_id (1 : 0..N, NO_ACTION)
+vouchers |o--o{ orders : voucher_id (0..1 : 0..N, SET_NULL)
+users ||--o{ password_reset_tokens : user_id (1 : 0..N, CASCADE)
+products |o--o{ point_reward_rules : target_product_id (0..1 : 0..N, NO_ACTION)
+users ||--o{ point_transactions : user_id (1 : 0..N, NO_ACTION)
+products ||--o{ product_images : product_id (1 : 0..N, CASCADE)
+colors ||--o{ product_variants : color_id (1 : 0..N, NO_ACTION)
+products ||--o{ product_variants : product_id (1 : 0..N, CASCADE)
+sizes ||--o{ product_variants : size_id (1 : 0..N, NO_ACTION)
+brands |o--o{ products : brand_id (0..1 : 0..N, SET_NULL)
+categories ||--o{ products : category_id (1 : 0..N, NO_ACTION)
+reviews ||--o{ review_media : review_id (1 : 0..N, CASCADE)
+orders ||--o{ reviews : order_id (1 : 0..N, NO_ACTION)
+products ||--o{ reviews : product_id (1 : 0..N, NO_ACTION)
+users ||--o{ reviews : user_id (1 : 0..N, NO_ACTION)
+users ||--o| user_points_wallets : user_id (1 : 0..1, CASCADE)
+point_reward_rules ||--o{ voucher_redemptions : reward_rule_id (1 : 0..N, NO_ACTION)
+users ||--o{ voucher_redemptions : user_id (1 : 0..N, NO_ACTION)
+vouchers ||--o| voucher_redemptions : voucher_id (1 : 0..1, NO_ACTION)
+orders ||--o{ voucher_usages : order_id (1 : 0..N, CASCADE)
+users ||--o{ voucher_usages : user_id (1 : 0..N, NO_ACTION)
+vouchers ||--o{ voucher_usages : voucher_id (1 : 0..N, NO_ACTION)
+products ||--o{ wishlist_items : product_id (1 : 0..N, CASCADE)
+users ||--o{ wishlist_items : user_id (1 : 0..N, CASCADE)
+
+@enduml

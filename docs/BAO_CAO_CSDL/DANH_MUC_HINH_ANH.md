@@ -1,0 +1,25 @@
+# DANH MỤC HÌNH ẢNH & SƠ ĐỒ MINH HỌA (`DANH_MUC_HINH_ANH.md`)
+
+Tất cả **17 hình ảnh** trong bộ hồ sơ được lưu tập trung tại thư mục [`images/`](images/) và đồng bộ với mã nguồn sơ đồ tại [`diagrams/source/`](diagrams/source/), dữ liệu kiểm toán thực tế từ `vamos_store_test_db` và mã nguồn `src/`.
+
+| Mã hình | Tên hình & Mô tả nội dung | File ảnh (`images/`) | Nguồn gốc dữ liệu / `.puml` |
+| :---: | :--- | :--- | :--- |
+| **Hình 01** | Tổng quan cấu trúc CSDL VAMOS STORE (`28` bảng theo `6` nhóm, `233` cột, `36` FK, `58` CHECK, `62` Indexes, `9` Migrations) | [`H01_DATABASE_OVERVIEW.png`](images/H01_DATABASE_OVERVIEW.png) | `sys.*` metadata trên `vamos_store_test_db` |
+| **Hình 02** | Sơ đồ ERD tổng quan 28 bảng phân theo đúng 6 nhóm (`3 + 7 + 2 + 8 + 7 + 1`) | [`H02_ERD_OVERVIEW.png`](images/H02_ERD_OVERVIEW.png) | [`ERD_TONG_QUAN.puml`](diagrams/source/ERD_TONG_QUAN.puml) |
+| **Hình 03** | Sơ đồ ERD Nhóm 1: Tài khoản, Phân quyền & Địa chỉ (`3` bảng) | [`H03_ERD_ACCOUNT.png`](images/H03_ERD_ACCOUNT.png) | [`ERD_TAI_KHOAN.puml`](diagrams/source/ERD_TAI_KHOAN.puml) |
+| **Hình 04** | Sơ đồ ERD Nhóm 2 (`7` bảng sản phẩm) & Nhóm 3 (`2` bảng kho hàng, banner) = `9` bảng + tham chiếu `users` | [`H04_ERD_PRODUCT_INVENTORY.png`](images/H04_ERD_PRODUCT_INVENTORY.png) | [`ERD_SAN_PHAM_KHO_HANG.puml`](diagrams/source/ERD_SAN_PHAM_KHO_HANG.puml) |
+| **Hình 05** | Sơ đồ ERD Nhóm 4: Giỏ hàng, Wishlist, Voucher & Đơn hàng COD (`8` bảng + 3 khối tham chiếu liên nhóm) | [`H05_ERD_CART_ORDER.png`](images/H05_ERD_CART_ORDER.png) | [`ERD_GIO_HANG_DON_HANG.puml`](diagrams/source/ERD_GIO_HANG_DON_HANG.puml) |
+| **Hình 06** | Sơ đồ Kiến trúc Kết nối CSDL theo lớp thực tế trong mã nguồn (`Controller -> Service / Repository -> DB Layer -> SQL Server 2025`) | [`H06_DATABASE_ARCHITECTURE.png`](images/H06_DATABASE_ARCHITECTURE.png) | [`DATABASE_LAYER_ARCHITECTURE.puml`](diagrams/source/DATABASE_LAYER_ARCHITECTURE.puml) |
+| **Hình 07** | Quy trình 9 bước Khởi tạo Pool, Bảo vệ môi trường (`db-guard.js`), Truy vấn tham số hóa & Giải phóng kết nối | [`H07_DATABASE_CONNECTION_FLOW.png`](images/H07_DATABASE_CONNECTION_FLOW.png) | [`DATABASE_CONNECTION_FLOW.puml`](diagrams/source/DATABASE_CONNECTION_FLOW.puml) |
+| **Hình 08** | Minh chứng truy vấn Read-Only catalog `sys.tables`, `sys.columns`, `sys.foreign_keys`, `sys.check_constraints`, `sys.indexes` & `dbo.schema_migrations` | [`H08_DATABASE_SCHEMA_EVIDENCE.png`](images/H08_DATABASE_SCHEMA_EVIDENCE.png) | Kết quả đọc trực tiếp từ `vamos_store_test_db` |
+| **Hình 09** | Minh chứng cấu hình kết nối, Connection Pool, `useUTC: true` & lớp `db-guard.js` (ẩn secret) | [`H09_CONNECTION_CONFIG_EVIDENCE.png`](images/H09_CONNECTION_CONFIG_EVIDENCE.png) | `src/config/app.config.js`, `database.js`, `db-guard.js` |
+| **Hình 10** | Minh chứng Parameterized Query (`@param`) & Transaction kết hợp `WITH (UPDLOCK, ROWLOCK)` | [`H10_DAO_TRANSACTION_EVIDENCE.png`](images/H10_DAO_TRANSACTION_EVIDENCE.png) | `product.repository.js` & `order.service.js` |
+| **Hình 11** | Sơ đồ ERD Nhóm 5: VAMOS CLUB Loyalty, Sổ cái Idempotent & Lô điểm FEFO 365 ngày (`7` bảng) | [`H11_ERD_VAMOS_CLUB.png`](images/H11_ERD_VAMOS_CLUB.png) | [`ERD_VAMOS_CLUB.puml`](diagrams/source/ERD_VAMOS_CLUB.puml) |
+| **Hình 12** | Lý thuyết: Mô hình tương tác Ứng dụng – DBMS (SQL Server 2025) & 3 mức trừu tượng ERD (Conceptual / Logical / Physical) | [`H12_THEORY_DB_DBMS_ERD.png`](images/H12_THEORY_DB_DBMS_ERD.png) | [`THEORY_DB_DBMS_ERD.puml`](diagrams/source/THEORY_DB_DBMS_ERD.puml) |
+| **Hình 13** | Lý thuyết: Lực lượng quan hệ (`1-1`, `1-N`, `N-N`) & Toàn vẹn Tham chiếu `PK/FK`, hành vi `ON DELETE` | [`H13_THEORY_CARDINALITY_PK_FK.png`](images/H13_THEORY_CARDINALITY_PK_FK.png) | [`THEORY_CARDINALITY_PK_FK.puml`](diagrams/source/THEORY_CARDINALITY_PK_FK.puml) |
+| **Hình 14** | Lý thuyết: Chuẩn hóa dữ liệu (`1NF–3NF`) trước/sau & Ranh giới Snapshot / Balance Cache có chủ đích | [`H14_THEORY_NORMALIZATION_SNAPSHOT.png`](images/H14_THEORY_NORMALIZATION_SNAPSHOT.png) | [`THEORY_NORMALIZATION_SNAPSHOT.puml`](diagrams/source/THEORY_NORMALIZATION_SNAPSHOT.puml) |
+| **Hình 15** | Lý thuyết: Luồng Giao dịch nguyên tử ACID (`BEGIN -> UPDLOCK/ROWLOCK -> COMMIT / ROLLBACK`) trong `OrderService` | [`H15_THEORY_ACID_TRANSACTION.png`](images/H15_THEORY_ACID_TRANSACTION.png) | [`THEORY_ACID_TRANSACTION.puml`](diagrams/source/THEORY_ACID_TRANSACTION.puml) |
+| **Hình 16** | Lý thuyết: Connection Pool, Driver (`mssql/tedious`), DAO/Repository & Kiến trúc Hybrid của VAMOS STORE | [`H16_THEORY_POOL_DAO_HYBRID.png`](images/H16_THEORY_POOL_DAO_HYBRID.png) | [`THEORY_POOL_DAO_HYBRID.puml`](diagrams/source/THEORY_POOL_DAO_HYBRID.puml) |
+| **Hình 17** | Sơ đồ Physical ERD đầy đủ toàn hệ thống (`28` bảng, `233` cột, `36` FK, kiểu T-SQL & chỉ mục phân theo `6` phân hệ) | [`H17_ERD_FULL_ALL_TABLES.png`](images/H17_ERD_FULL_ALL_TABLES.png) | [`ERD_TOAN_HE_THONG_DAY_DU.puml`](diagrams/source/ERD_TOAN_HE_THONG_DAY_DU.puml) |
+
+> **Ghi chú kỹ thuật:** Toàn bộ 17 hình ảnh được xuất ở độ phân giải 2x DPI (`deviceScaleFactor = 2`), nền trắng đồng bộ hệ màu Navy – Cyan, kiểm tra trực quan không cắt chữ và không chứa mật khẩu thật.

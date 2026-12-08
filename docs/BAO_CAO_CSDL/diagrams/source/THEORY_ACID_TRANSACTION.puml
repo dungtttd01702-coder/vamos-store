@@ -1,0 +1,32 @@
+@startuml THEORY_ACID_TRANSACTION
+!theme plain
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam ArrowColor #0F2942
+
+title LUỒNG GIAO DỊCH NGUYÊN TỬ (ACID) TRONG ORDER SERVICE (VAMOS STORE)
+
+start
+:BEGIN TRANSACTION (new sql.Transaction);
+:Đọc & khóa giỏ hàng: carts (UPDLOCK, ROWLOCK) + cart_items (UPDLOCK, HOLDLOCK);
+if (Giỏ hàng rỗng?) then (Có)
+  :ROLLBACK & báo lỗi giỏ trống;
+  stop
+else (Không)
+  if (Có mã voucher?) then (Có)
+    :Kiểm tra & khóa voucher (UPDLOCK, ROWLOCK)\nUPDATE vouchers SET used_count = used_count + 1;
+  endif
+  :Lặp từng item: SELECT stock_quantity FROM product_variants WITH (UPDLOCK, ROWLOCK);
+  if (Tồn kho < quantity hoặc lỗi?) then (Có)
+    :ROLLBACK toàn bộ (tồn kho & voucher giữ nguyên);
+    stop
+  else (Đủ hàng)
+    :UPDATE trừ stock_quantity + INSERT inventory_transactions;
+    :INSERT orders (snapshot) + voucher_usages + order_items + order_status_histories;
+    :DELETE FROM cart_items WHERE cart_id = @cartId;
+    :COMMIT TRANSACTION (Lưu bền vững ACID);
+    stop
+  endif
+endif
+@enduml

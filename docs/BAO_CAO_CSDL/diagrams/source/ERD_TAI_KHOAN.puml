@@ -1,0 +1,59 @@
+@startuml ERD_TAI_KHOAN
+!theme plain
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam linetype ortho
+skinparam ArrowColor #0F2942
+skinparam ClassBorderColor #1E3A5F
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #EFF6FF
+
+title NHÓM 1: TÀI KHOẢN, ĐỊA CHỈ & BẢO MẬT XÁC THỰC (3 BẢNG)
+
+entity "users" as users {
+  * **id** : INT <<PK, IDENTITY(1,1)>>
+  --
+  * full_name : NVARCHAR(100)
+  * email : NVARCHAR(150) <<UQ>>
+  * password_hash : NVARCHAR(255)
+  phone : NVARCHAR(20) <<NULL>>
+  * role : NVARCHAR(20) <<DEFAULT 'CUSTOMER', CK(ADMIN|CUSTOMER)>>
+  * status : NVARCHAR(20) <<DEFAULT 'active', CK(active|locked)>>
+  * created_at : DATETIME2 <<DEFAULT SYSUTCDATETIME()>>
+  * updated_at : DATETIME2 <<DEFAULT SYSUTCDATETIME()>>
+}
+
+entity "addresses" as addresses {
+  * **id** : INT <<PK, IDENTITY(1,1)>>
+  --
+  * user_id : INT <<FK -> users.id>>
+  * recipient_name : NVARCHAR(100)
+  * phone : NVARCHAR(20)
+  * province : NVARCHAR(100)
+  * district : NVARCHAR(100)
+  * ward : NVARCHAR(100)
+  * detail_address : NVARCHAR(255)
+  * is_default : BIT <<DEFAULT 0, Filtered UQ WHERE is_default=1>>
+  * created_at : DATETIME2 <<DEFAULT SYSUTCDATETIME()>>
+  * updated_at : DATETIME2 <<DEFAULT SYSUTCDATETIME()>>
+}
+
+entity "password_reset_tokens" as password_reset_tokens {
+  * **id** : INT <<PK, IDENTITY(1,1)>>
+  --
+  * user_id : INT <<FK -> users.id>>
+  * token_hash : NVARCHAR(255) <<UQ>>
+  * expires_at : DATETIME2
+  used_at : DATETIME2 <<NULL>>
+  * created_at : DATETIME2 <<DEFAULT SYSUTCDATETIME()>>
+}
+
+users ||--o{ addresses : "fk_addresses_user\n(1:N, ON DELETE CASCADE)"
+users ||--o{ password_reset_tokens : "fk_pwd_reset_user\n(1:N, ON DELETE CASCADE)"
+
+note bottom of password_reset_tokens
+  Bảng đã tạo DDL từ Migration 001.
+  Hiện chưa có route/controller runtime đọc/ghi bảng này (Planned feature).
+end note
+@enduml

@@ -1,0 +1,28 @@
+@startuml THEORY_POOL_DAO_HYBRID
+!theme plain
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam ArrowColor #0F2942
+
+title KIẾN TRÚC KẾT NỐI: CONNECTION POOL, DRIVER & MÔ HÌNH HYBRID MVC (VAMOS STORE)
+
+actor "HTTP Client" as C
+rectangle "Express Router & Middleware\n(Auth, CSRF, Session MemoryStore)" as R #EFF6FF
+rectangle "Controllers\n(Auth, Account, Cart, Admin, Product...)" as CTRL #F8FAFC
+rectangle "Repositories (DAO)\nProductRepository\nWishlistRepository" as REPO #ECFDF5
+rectangle "Services (Nghiệp vụ + SQL)\nOrderService, LoyaltyService,\nReviewService" as SVC #FEFCE8
+rectangle "Database Layer (src/config/)\napp.config.js + db-guard.js +\ndatabase.js (Singleton Pool max=10, min=0)" as POOL #0F2942
+rectangle "Driver mssql@12.7.14\n(tedious@20.3.8 — TDS TCP 1433)" as DRV #1E4976
+database "SQL Server 2025\nvamos_store_db /\nvamos_store_test_db" as DB #FFF1F2
+
+C --> R
+R --> CTRL
+CTRL --> REPO : "Tách biệt SQL"
+CTRL --> SVC : "Nghiệp vụ + Transaction"
+CTRL --> POOL : "Một số luồng Admin/Auth/Cart gọi trực tiếp"
+REPO --> POOL
+SVC --> POOL
+POOL --> DRV
+DRV --> DB
+@enduml

@@ -1,0 +1,147 @@
+@startuml ERD_GIO_HANG_DON_HANG
+!theme plain
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam linetype ortho
+skinparam ArrowColor #0F2942
+skinparam ClassBorderColor #1E3A5F
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #FFF1F2
+
+title NHÓM 4: GIỎ HÀNG, WISHLIST, VOUCHER & ĐƠN HÀNG (8 BẢNG NGHIỆP VỤ)\nCác khối users, products, product_variants là bảng tham chiếu liên nhóm (không đếm vào 8 bảng Nhóm 4)
+
+entity "users (Tham chiếu Nhóm 1)" as users #F8FAFC {
+  * **id** : INT <<PK>>
+}
+entity "products (Tham chiếu Nhóm 2)" as products #F8FAFC {
+  * **id** : INT <<PK>>
+}
+entity "product_variants (Tham chiếu Nhóm 2)" as product_variants #F8FAFC {
+  * **id** : INT <<PK>>
+}
+
+entity "carts" as carts {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * user_id : INT <<FK -> users.id, UQ>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+  * updated_at : DATETIME2 <<SYSUTCDATETIME()>>
+}
+
+entity "cart_items" as cart_items {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * cart_id : INT <<FK -> carts.id>>
+  * variant_id : INT <<FK -> product_variants.id>>
+  * quantity : INT <<DEFAULT 1, CK > 0>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+  * updated_at : DATETIME2 <<SYSUTCDATETIME()>>
+  .. Unique ..
+  uq_cart_variant (cart_id, variant_id)
+}
+
+entity "wishlist_items" as wishlist_items {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * user_id : INT <<FK -> users.id>>
+  * product_id : INT <<FK -> products.id>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+  .. Unique ..
+  uq_wishlist_user_product (user_id, product_id)
+}
+
+entity "vouchers" as vouchers {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * code : NVARCHAR(50) <<UQ>>
+  * name : NVARCHAR(100)
+  * discount_type : NVARCHAR(20) <<CK(percentage|fixed_amount|free_shipping)>>
+  * discount_value : DECIMAL(12,0) <<CK > 0>>
+  * min_order_value : DECIMAL(12,0) <<DEFAULT 0, CK >= 0>>
+  max_discount_amount : DECIMAL(12,0) <<NULL>>
+  * start_date : DATETIME2
+  * end_date : DATETIME2 <<CK >= start_date>>
+  * usage_limit : INT <<DEFAULT 0, CK >= 0>>
+  * used_count : INT <<DEFAULT 0, CK >= 0>>
+  * is_active : BIT <<DEFAULT 1>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+}
+
+entity "orders" as orders {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * order_code : NVARCHAR(50) <<UQ>>
+  * user_id : INT <<FK -> users.id>>
+  * recipient_name_snapshot : NVARCHAR(100)
+  * recipient_phone_snapshot : NVARCHAR(20)
+  * delivery_address_snapshot : NVARCHAR(255)
+  * subtotal : DECIMAL(12,0) <<CK >= 0>>
+  * discount_amount : DECIMAL(12,0) <<DEFAULT 0, CK >= 0>>
+  * shipping_fee : DECIMAL(12,0) <<DEFAULT 0, CK >= 0>>
+  * shipping_discount_amount : DECIMAL(12,0) <<DEFAULT 0, CK <= shipping_fee>>
+  * total_amount : DECIMAL(12,0) <<CK >= 0>>
+  voucher_id : INT <<FK -> vouchers.id, NULL>>
+  voucher_code_snapshot : NVARCHAR(50) <<NULL>>
+  * payment_method : NVARCHAR(20) <<CK(COD)>>
+  * payment_status : NVARCHAR(20) <<CK(UNPAID|PAID)>>
+  * order_status : NVARCHAR(20) <<CK(PENDING..CANCELLED)>>
+  customer_note : NVARCHAR(500) <<NULL>>
+  admin_note : NVARCHAR(500) <<NULL>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+  * updated_at : DATETIME2 <<SYSUTCDATETIME()>>
+}
+
+entity "order_items" as order_items {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * order_id : INT <<FK -> orders.id>>
+  * product_variant_id : INT <<FK -> product_variants.id>>
+  * product_name_snapshot : NVARCHAR(200)
+  * sku_snapshot : NVARCHAR(100)
+  * size_snapshot : NVARCHAR(20)
+  * color_snapshot : NVARCHAR(50)
+  * unit_price : DECIMAL(12,0) <<CK >= 0>>
+  * quantity : INT <<CK > 0>>
+  * line_total : DECIMAL(12,0) <<CK >= 0>>
+}
+
+entity "order_status_histories" as order_status_histories {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * order_id : INT <<FK -> orders.id>>
+  * changed_by : INT <<FK -> users.id>>
+  previous_status : NVARCHAR(50) <<NULL>>
+  * new_status : NVARCHAR(50)
+  note : NVARCHAR(255) <<NULL>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+}
+
+entity "voucher_usages" as voucher_usages {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * voucher_id : INT <<FK -> vouchers.id>>
+  * user_id : INT <<FK -> users.id>>
+  * order_id : INT <<FK -> orders.id>>
+  * used_at : DATETIME2 <<SYSUTCDATETIME()>>
+  .. Unique Q8 ..
+  UQ_voucher_user_usage (voucher_id, user_id)
+}
+
+users ||--o| carts : "fk_carts_user (CASCADE)"
+carts ||--o{ cart_items : "fk_cart_items_cart (CASCADE)"
+product_variants ||--o{ cart_items : "fk_cart_items_variant (NO ACTION)"
+users ||--o{ wishlist_items : "fk_wishlist_user (CASCADE)"
+products ||--o{ wishlist_items : "fk_wishlist_product (CASCADE)"
+
+users ||--o{ orders : "fk_orders_user (NO ACTION)"
+vouchers |o--o{ orders : "fk_orders_voucher (SET NULL)"
+orders ||--o{ order_items : "fk_order_items_order (CASCADE)"
+product_variants ||--o{ order_items : "fk_order_items_variant (NO ACTION)"
+orders ||--o{ order_status_histories : "fk_order_hist_order (CASCADE)"
+users ||--o{ order_status_histories : "fk_order_hist_user (NO ACTION)"
+
+vouchers ||--o{ voucher_usages : "fk_vu_voucher (NO ACTION)"
+users ||--o{ voucher_usages : "fk_vu_user (NO ACTION)"
+orders ||--o{ voucher_usages : "fk_vu_order (CASCADE)"
+@enduml

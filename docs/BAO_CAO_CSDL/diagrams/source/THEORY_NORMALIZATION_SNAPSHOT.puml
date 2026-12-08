@@ -1,0 +1,18 @@
+@startuml THEORY_NORMALIZATION_SNAPSHOT
+!theme plain
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam backgroundColor #FFFFFF
+
+title CHUẨN HÓA (1NF -> 2NF -> 3NF) VÀ RANH GIỚI SNAPSHOT CÓ CHỦ ĐÍCH
+
+rectangle "Trước chuẩn hóa (Bảng gộp gây dư thừa)\n-----------------------------------------\nOrderRow(order_id, user_name, user_email,\n product_name, category_name, sizes_list='39,40',\n unit_price, qty)" as BEFORE #FFF1F2
+
+rectangle "Sau chuẩn hóa 1NF–3NF (Danh mục & Tài khoản)\n-----------------------------------------\n• categories(id, name, slug)\n• products(id, category_id, name, base_price)\n• sizes(id, size_name) & colors(id, color_name)\n• product_variants(id, product_id, size_id, color_id, sku, stock)\n*(Ngoại lệ 1NF ghi nhận: reviews.quick_tags)*" as AFTER #ECFDF5
+
+rectangle "Phi chuẩn hóa có chủ đích (Lịch sử & Cache)\n-----------------------------------------\n• orders: recipient_*_snapshot, delivery_address_snapshot\n• order_items: product_name/sku/size/color_snapshot, unit_price\n• user_points_wallets: available_points (Cache số dư + Ledger)" as SNAP #EFF6FF
+
+BEFORE -right-> AFTER : "Tách thực thể & phân giải thuộc tính lặp"
+AFTER -right-> SNAP : "Bảo toàn lịch sử đơn hàng & tối ưu đọc ví điểm"
+@enduml

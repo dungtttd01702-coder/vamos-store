@@ -1,0 +1,145 @@
+@startuml ERD_VAMOS_CLUB
+!theme plain
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam linetype ortho
+skinparam ArrowColor #0F2942
+skinparam ClassBorderColor #1E3A5F
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #FEFCE8
+
+title NHÓM 5: KHÁCH HÀNG THÂN THIẾT VAMOS CLUB (7 BẢNG — MIGRATION 005 & 006)
+
+entity "users (Nhóm 1)" as users {
+  * **id** : INT <<PK>>
+}
+entity "orders (Nhóm 4)" as orders {
+  * **id** : INT <<PK>>
+}
+entity "products (Nhóm 2)" as products {
+  * **id** : INT <<PK>>
+}
+entity "vouchers (Nhóm 4)" as vouchers {
+  * **id** : INT <<PK>>
+}
+
+entity "reviews" as reviews {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * user_id : INT <<FK -> users.id>>
+  * order_id : INT <<FK -> orders.id>>
+  * product_id : INT <<FK -> products.id>>
+  * rating : INT <<CK 1..5>>
+  comment : NVARCHAR(2000) <<NULL>>
+  quick_tags : NVARCHAR(500) <<NULL>>
+  * points_earned : INT <<DEFAULT 100, CK 100..300>>
+  * status : NVARCHAR(20) <<DEFAULT 'APPROVED', CK>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+  * updated_at : DATETIME2 <<SYSUTCDATETIME()>>
+  .. Unique ..
+  uq_reviews_order_product (order_id, product_id)
+}
+
+entity "review_media" as review_media {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * review_id : INT <<FK -> reviews.id>>
+  * media_type : NVARCHAR(20) <<DEFAULT 'IMAGE', CK(IMAGE|VIDEO)>>
+  * media_url : NVARCHAR(500)
+  original_filename : NVARCHAR(255) <<NULL>>
+  * file_size : INT <<CK > 0>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+}
+
+entity "user_points_wallets" as user_points_wallets {
+  * **user_id** : INT <<PK, FK -> users.id>>
+  --
+  * available_points : INT <<DEFAULT 0, CK >= 0>>
+  * lifetime_earned_points : INT <<DEFAULT 0, CK >= 0>>
+  * lifetime_redeemed_points : INT <<DEFAULT 0, CK >= 0>>
+  * tier_code : NVARCHAR(20) <<DEFAULT 'MEMBER', CK>>
+  cycle_anchor_at : DATETIME2 <<NULL>>
+  * cycle_number : INT <<DEFAULT 0, CK >= 0>>
+  cycle_start_at : DATETIME2 <<NULL>>
+  cycle_end_at : DATETIME2 <<NULL>>
+  * qualifying_points_cycle : INT <<DEFAULT 0, CK >= 0>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+  * updated_at : DATETIME2 <<SYSUTCDATETIME()>>
+}
+
+entity "point_transactions" as point_transactions {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * user_id : INT <<FK -> users.id>>
+  * transaction_type : NVARCHAR(30) <<CK(6 types)>>
+  * amount : INT <<CK <> 0>>
+  * balance_after : INT <<CK >= 0>>
+  reference_type : NVARCHAR(50) <<NULL>>
+  reference_id : NVARCHAR(100) <<NULL>>
+  * description : NVARCHAR(500)
+  idempotency_key : NVARCHAR(100) <<Filtered UQ NOT NULL>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+}
+
+entity "loyalty_point_batches" as loyalty_point_batches {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * user_id : INT <<FK -> users.id>>
+  * transaction_id : INT <<FK -> point_transactions.id, UQ>>
+  * initial_points : INT <<CK > 0>>
+  * remaining_points : INT <<CK >= 0, <= initial_points>>
+  * expires_at : DATETIME2
+  * status : NVARCHAR(20) <<DEFAULT 'ACTIVE', CK>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+  * updated_at : DATETIME2 <<SYSUTCDATETIME()>>
+}
+
+entity "point_reward_rules" as point_reward_rules {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * title : NVARCHAR(200)
+  description : NVARCHAR(500) <<NULL>>
+  * reward_type : NVARCHAR(30) <<DEFAULT 'VOUCHER', CK>>
+  * points_required : INT <<CK > 0>>
+  * discount_type : NVARCHAR(20) <<CK(fixed_amount|percentage|free_shipping)>>
+  * discount_value : DECIMAL(12,0) <<CK >= 0>>
+  * min_order_amount : DECIMAL(12,0) <<CK >= 0>>
+  max_discount_amount : DECIMAL(12,0) <<NULL>>
+  target_product_id : INT <<FK -> products.id, NULL>>
+  * voucher_valid_days : INT <<DEFAULT 30, CK > 0>>
+  * stock_quantity : INT <<DEFAULT 0, CK >= 0>>
+  * is_active : BIT <<DEFAULT 1>>
+  * sort_order : INT <<DEFAULT 0>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+  * updated_at : DATETIME2 <<SYSUTCDATETIME()>>
+}
+
+entity "voucher_redemptions" as voucher_redemptions {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * user_id : INT <<FK -> users.id>>
+  * reward_rule_id : INT <<FK -> point_reward_rules.id>>
+  * voucher_id : INT <<FK -> vouchers.id, UQ>>
+  * points_spent : INT <<CK > 0>>
+  * status : NVARCHAR(20) <<DEFAULT 'AVAILABLE', CK>>
+  * redeemed_at : DATETIME2 <<SYSUTCDATETIME()>>
+  used_at : DATETIME2 <<NULL>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+}
+
+users ||--o{ reviews : "fk_reviews_user (NO ACTION)"
+orders ||--o{ reviews : "fk_reviews_order (NO ACTION)"
+products ||--o{ reviews : "fk_reviews_product (NO ACTION)"
+reviews ||--o{ review_media : "fk_review_media_review (CASCADE)"
+
+users ||--o| user_points_wallets : "fk_points_wallets_user (1:0..1, CASCADE)"
+users ||--o{ point_transactions : "fk_point_transactions_user (NO ACTION)"
+users ||--o{ loyalty_point_batches : "fk_point_batches_user (NO ACTION)"
+point_transactions ||--o| loyalty_point_batches : "fk_point_batches_tx (1:0..1, NO ACTION)"
+
+products |o--o{ point_reward_rules : "fk_reward_rules_product (NO ACTION)"
+users ||--o{ voucher_redemptions : "fk_redemptions_user (NO ACTION)"
+point_reward_rules ||--o{ voucher_redemptions : "fk_redemptions_rule (NO ACTION)"
+vouchers ||--o| voucher_redemptions : "fk_redemptions_voucher (1:0..1, NO ACTION)"
+@enduml

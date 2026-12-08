@@ -1,0 +1,52 @@
+@startuml DATABASE_LAYER_ARCHITECTURE
+!theme plain
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam backgroundColor #FFFFFF
+
+title KIẾN TRÚC KẾT NỐI VÀ TRUY CẬP CƠ SỞ DỮ LIỆU THỰC TẾ — VAMOS STORE
+
+actor "Trình duyệt / Client" as Client
+
+package "Node.js Express Process (server.js -> src/app.js)" #F8FAFC {
+  component "Middleware Stack\n(session MemoryStore, CSRF, Auth, i18n)" as MW
+  component "Routes (src/routes/*.routes.js)" as Routes
+  component "Controllers (src/controllers/*.js)\nAuth, Admin, Cart, Account, Product, Checkout, Loyalty, Wishlist" as Ctrl
+
+  package "Business & Repository Layer (Hybrid)" #EFF6FF {
+    component "ProductRepository\nWishlistRepository\n(src/models/repositories/)" as Repo
+    component "Services (src/services/)\nOrderService, LoyaltyService,\nReviewService, WishlistService, ProductService" as Svc
+  }
+
+  package "Database Infrastructure Layer" #ECFDF5 {
+    component "src/config/app.config.js\n(dotenv + DB env defaults)" as Cfg
+    component "src/config/db-guard.js\n(Zero-wildcard Env Allowlist)" as Guard
+    component "src/config/database.js\ngetPool() / query() / withTransaction() / closePool()" as DbMod
+    component "mssql@12.7.14 (tedious@20.3.8)\nConnectionPool (max:10, min:0, idle:30s)" as Driver
+  }
+}
+
+package "Background Worker & CLI Jobs (Tách biệt HTTP Server)" #FEFCE8 {
+  component "src/workers/loyaltyWorker.js\n+ src/jobs/processLoyaltyCycle.js\n(sp_getapplock Session Lock)" as Worker
+  component "database/init_mssql.js\n+ migrations/001..009.sql" as Migrator
+}
+
+database "Microsoft SQL Server 2025\n(127.0.0.1:1433)\n- vamos_store_db (dev)\n- vamos_store_test_db (test)" as SQL
+
+Client --> MW : HTTP / Form / JSON
+MW --> Routes
+Routes --> Ctrl
+Ctrl --> Svc : Order / Loyalty / Review / Catalog / Wishlist
+Ctrl ..> DbMod : Direct query() & sql.Transaction\n(Admin, Cart, Auth, Account)
+Svc --> Repo : Catalog & Wishlist queries
+Svc ..> DbMod : Direct getPool() / query() / sql.Transaction\n(Order, Loyalty, Review)
+DbMod --> Cfg : Read config.db
+DbMod --> Guard : validateDatabaseConnection()
+DbMod --> Driver : Bind @param inputs
+Driver --> SQL : TDS Protocol (Encrypted / TrustCert)
+Worker --> Guard
+Worker --> Driver : Dedicated ConnectionPool / getPool()
+Migrator --> Guard
+Migrator --> SQL : Master + Target DB DDL
+@enduml

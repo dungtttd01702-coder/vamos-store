@@ -1,0 +1,52 @@
+@startuml THEORY_CARDINALITY_PK_FK
+!theme plain
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam linetype ortho
+skinparam ArrowColor #0F2942
+skinparam ClassBorderColor #1E3A5F
+skinparam ClassBackgroundColor #FFFFFF
+
+title LÝ THUYẾT QUAN HỆ (1-1, 1-N, N-N) & TOÀN VẸN THAM CHIẾU TRONG VAMOS STORE
+
+package "A. Ba loại Lực lượng Quan hệ (Cardinality)" #F8FAFC {
+  entity "users" as u1 {
+    * id : INT <<PK>>
+  }
+  entity "user_points_wallets" as w1 {
+    * user_id : INT <<PK, FK>>
+    available_points : INT
+  }
+  u1 ||--o| w1 : "1 : 0..1 (Shared PK)"
+
+  entity "users" as u2 {
+    * id : INT <<PK>>
+  }
+  entity "addresses" as a2 {
+    * id : INT <<PK>>
+    * user_id : INT <<FK>>
+  }
+  u2 ||--o{ a2 : "1 : N (Mandatory cha, Optional con)"
+
+  entity "users" as u3 {
+    * id : INT <<PK>>
+  }
+  entity "wishlist_items\n(Bảng trung gian)" as wl {
+    * id : INT <<PK>>
+    * user_id : INT <<FK>>
+    * product_id : INT <<FK>>
+  }
+  entity "products" as p3 {
+    * id : INT <<PK>>
+  }
+  u3 ||--o{ wl : "1 : N"
+  p3 ||--o{ wl : "1 : N"
+}
+
+package "B. Toàn vẹn Tham chiếu & Hành vi ON DELETE" #EFF6FF {
+  entity "users.id (PK)" as pk_u
+  entity "addresses.user_id (FK)" as fk_a
+  pk_u ||--o{ fk_a : "CASCADE: Xóa user -> xóa địa chỉ"
+}
+@enduml
