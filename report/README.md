@@ -16,7 +16,7 @@
 | **6. Data Dictionary (Từ điển dữ liệu)** | [`docs/BAO_CAO_CSDL/DATA_DICTIONARY.md`](../docs/BAO_CAO_CSDL/DATA_DICTIONARY.md) | Chi tiết từng cột, kiểu T-SQL, PK/FK/CHECK/Indexes |
 | **7. Hướng dẫn demo & trả lời phản biện** | [`ASM/QA/FINAL_QA_ISSUES.md`](ASM/QA/FINAL_QA_ISSUES.md) • [`VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md`](../docs/BAO_CAO_CSDL/VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md) | Kèm checklist trước giờ bảo vệ |
 | **8. Kết quả kiểm thử & Bằng chứng** | [`ASM/EVIDENCE/REPORT_EVIDENCE_MAP.md`](ASM/EVIDENCE/REPORT_EVIDENCE_MAP.md) • [`docs/qa/VAMOS_FINAL_VALIDATION_AUDIT.md`](../docs/qa/VAMOS_FINAL_VALIDATION_AUDIT.md) | Phân định rõ Unit / Integration / E2E / `NOT VERIFIED` |
-| **9. Tài liệu lịch sử (Archive / Labs)** | [`ASM/ARCHIVE/`](ASM/ARCHIVE/) • [`labs/`](../labs/) | Lưu trữ đối chiếu lịch sử phát triển |
+| **9. Bản ASM cũ & Tài liệu lịch sử (Archive)** | [`ASM/ARCHIVE/`](ASM/ARCHIVE/) • [`Bao_cao_ASM_VAMOS_STORE_FINAL.pdf`](ASM/ARCHIVE/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf) | Bảo toàn bản ASM cũ (`.docx`, `.pdf`, `.html`, `.md`) để đối chiếu/khôi phục |
 
 ---
 

@@ -16,4 +16,4 @@
 | [`ANALYSIS_DESIGN/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.docx`](ANALYSIS_DESIGN/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.docx) | DOCX | Bản Word Phân tích & Thiết kế | `Final` | — |
 | [`ANALYSIS_DESIGN/SOURCE/`](ANALYSIS_DESIGN/SOURCE/) | MD / HTML / DOCX | Nguồn biên soạn báo cáo Phân tích Thiết kế | `Reference` | — |
 | [`HO_SO_BAO_CAO_PHAN_TICH_THIET_KE_VAMOS_STORE/`](HO_SO_BAO_CAO_PHAN_TICH_THIET_KE_VAMOS_STORE/) | Bộ hồ sơ | Bộ phân tách theo chuyên đề UML, ERD, UI | `Reference` | — |
-| [`ASM/ARCHIVE/`](ASM/ARCHIVE/) | MD / HTML / DOCX / PDF | Các bản xuất HTML, bản nháp & báo cáo audit giai đoạn trước | `Historical` | Giữ làm bằng chứng lịch sử |
+| [`ASM/ARCHIVE/`](ASM/ARCHIVE/) | MD / HTML / DOCX / PDF | Bản ASM cũ (`Bao_cao_ASM_VAMOS_STORE_FINAL.docx/.pdf`, `BAO_CAO_DATN_VAMOS_STORE.md`, `*.html`) & báo cáo audit cũ | `Historical` | Bảo toàn nguyên vẹn để đối chiếu hoặc khôi phục |

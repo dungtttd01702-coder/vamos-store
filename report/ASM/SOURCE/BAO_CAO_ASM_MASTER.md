@@ -36,9 +36,9 @@ Nếu có vi phạm, tôi xin hoàn toàn chịu trách nhiệm trước Nhà tr
 * **LỜI CẢM ƠN** ... 1
 * **CAM KẾT** ... 2
 * **MỤC LỤC** ... 3
-* **MỤC LỤC HÌNH ẢNH** ... 3
-* **MỤC LỤC BẢNG BIỂU** ... 3
-* **DANH SÁCH THUẬT NGỮ & TỪ VIẾT TẮT** ... 3
+* **MỤC LỤC HÌNH ẢNH** ... 5
+* **MỤC LỤC BẢNG BIỂU** ... 6
+* **DANH SÁCH THUẬT NGỮ & TỪ VIẾT TẮT** ... 8
 * **PHẦN MỞ ĐẦU** ... 10
   * 1. PHÂN TÍCH HIỆN TRẠNG ... 10
   * 2. MỤC ĐÍCH CỦA SẢN PHẨM ... 10
@@ -127,40 +127,40 @@ Nếu có vi phạm, tôi xin hoàn toàn chịu trách nhiệm trước Nhà tr
 # MỤC LỤC HÌNH ẢNH
 
 <!-- LOF_START -->
-* Hình 1: Mô hình Client - Server trong ứng dụng web ... 5
-* Hình 2: Mô hình kiến trúc MVC ... 5
-* Hình 3: Luồng xử lý một Request trong kiến trúc ứng dụng ... 5
-* Hình 4: Cấu trúc tầng thực tế trong VAMOS STORE ... 5
-* Hình 5: Sơ đồ Use Case tổng quát VAMOS STORE ... 5
-* Hình 6: Sơ đồ Use Case chi tiết Đặt hàng COD ... 5
-* Hình 7: Sơ đồ Use Case chi tiết Quản trị Admin ... 5
-* Hình 8: Sơ đồ điều hướng màn hình (Sitemap) VAMOS STORE ... 5
-* Hình 9: Mô hình thực thể quan hệ tổng thể (28 bảng vật lý) - VAMOS STORE ... 5
-* Hình 10: Sơ đồ ERD phân hệ Sản phẩm và Kho hàng ... 5
-* Hình 11: Sơ đồ ERD phân hệ Giỏ hàng, Đơn hàng và Khuyến mãi ... 5
-* Hình 12: Sơ đồ ERD phân hệ VAMOS CLUB và Review-to-Earn ... 5
-* Hình 13: Sơ đồ hoạt động - Đăng ký và Đăng nhập ... 5
-* Hình 14: Sơ đồ hoạt động - Quản lý giỏ hàng ... 5
-* Hình 15: Sơ đồ hoạt động - Đặt hàng COD ... 5
-* Hình 16: Sơ đồ hoạt động - Xử lý đơn hàng Admin ... 5
-* Hình 17: Sơ đồ hoạt động - Hủy đơn hàng và Hoàn kho tự động ... 5
-* Hình 18: Sơ đồ hoạt động - Điều chỉnh tồn kho Admin ... 5
-* Hình 19: Giao diện Trang chủ VAMOS STORE ... 5
-* Hình 20: Giao diện Cửa hàng sản phẩm ... 5
-* Hình 21: Giao diện Chi tiết sản phẩm ... 5
-* Hình 22: Giao diện Tìm kiếm và lọc sản phẩm theo từ khóa ... 5
-* Hình 23: Giao diện Giỏ hàng trực tuyến ... 5
-* Hình 24: Giao diện Đặt hàng COD ... 5
-* Hình 25: Giao diện Lịch sử đơn hàng của khách hàng ... 5
-* Hình 26: Giao diện Đăng nhập tài khoản ... 5
-* Hình 27: Giao diện Đăng ký tài khoản ... 5
-* Hình 28: Giao diện Quản lý hồ sơ tài khoản khách hàng ... 5
-* Hình 29: Giao diện Admin Dashboard tổng quan ... 5
-* Hình 30: Giao diện Quản lý sản phẩm và biến thể SKU ... 5
-* Hình 31: Giao diện Admin Quản lý đơn hàng ... 5
-* Hình 32: Giao diện Quản lý tồn kho và Thẻ kho ... 5
-* Hình 33: Giao diện Quản lý mã giảm giá (Voucher) ... 5
-* Hình 34: Giao diện VAMOS CLUB — Ví điểm và Đổi Voucher ... 5
+* Hình 1: Mô hình Client - Server trong ứng dụng web ... 16
+* Hình 2: Mô hình kiến trúc MVC ... 18
+* Hình 3: Luồng xử lý một Request trong kiến trúc ứng dụng ... 18
+* Hình 4: Cấu trúc tầng thực tế trong VAMOS STORE ... 19
+* Hình 5: Sơ đồ Use Case tổng quát VAMOS STORE ... 24
+* Hình 6: Sơ đồ Use Case chi tiết Đặt hàng COD ... 24
+* Hình 7: Sơ đồ Use Case chi tiết Quản trị Admin ... 25
+* Hình 8: Sơ đồ điều hướng màn hình (Sitemap) VAMOS STORE ... 28
+* Hình 9: Mô hình thực thể quan hệ tổng thể (28 bảng vật lý) - VAMOS STORE ... 29
+* Hình 10: Sơ đồ ERD phân hệ Sản phẩm và Kho hàng ... 29
+* Hình 11: Sơ đồ ERD phân hệ Giỏ hàng, Đơn hàng và Khuyến mãi ... 30
+* Hình 12: Sơ đồ ERD phân hệ VAMOS CLUB và Review-to-Earn ... 30
+* Hình 13: Sơ đồ hoạt động - Đăng ký và Đăng nhập ... 52
+* Hình 14: Sơ đồ hoạt động - Quản lý giỏ hàng ... 52
+* Hình 15: Sơ đồ hoạt động - Đặt hàng COD ... 53
+* Hình 16: Sơ đồ hoạt động - Xử lý đơn hàng Admin ... 53
+* Hình 17: Sơ đồ hoạt động - Hủy đơn hàng và Hoàn kho tự động ... 54
+* Hình 18: Sơ đồ hoạt động - Điều chỉnh tồn kho Admin ... 54
+* Hình 19: Giao diện Trang chủ VAMOS STORE ... 55
+* Hình 20: Giao diện Cửa hàng sản phẩm ... 56
+* Hình 21: Giao diện Chi tiết sản phẩm ... 57
+* Hình 22: Giao diện Tìm kiếm và lọc sản phẩm theo từ khóa ... 58
+* Hình 23: Giao diện Giỏ hàng trực tuyến ... 59
+* Hình 24: Giao diện Đặt hàng COD ... 60
+* Hình 25: Giao diện Lịch sử đơn hàng của khách hàng ... 61
+* Hình 26: Giao diện Đăng nhập tài khoản ... 62
+* Hình 27: Giao diện Đăng ký tài khoản ... 62
+* Hình 28: Giao diện Quản lý hồ sơ tài khoản khách hàng ... 63
+* Hình 29: Giao diện Admin Dashboard tổng quan ... 64
+* Hình 30: Giao diện Quản lý sản phẩm và biến thể SKU ... 65
+* Hình 31: Giao diện Admin Quản lý đơn hàng ... 66
+* Hình 32: Giao diện Quản lý tồn kho và Thẻ kho ... 67
+* Hình 33: Giao diện Quản lý mã giảm giá (Voucher) ... 68
+* Hình 34: Giao diện VAMOS CLUB — Ví điểm và Đổi Voucher ... 69
 <!-- LOF_END -->
 
 <!-- PAGEBREAK -->
@@ -168,11 +168,11 @@ Nếu có vi phạm, tôi xin hoàn toàn chịu trách nhiệm trước Nhà tr
 # MỤC LỤC BẢNG BIỂU
 
 <!-- LOT_START -->
-* Bảng 1: Danh sách thuật ngữ và từ viết tắt ... 6
-* Bảng 2: Tổng hợp công nghệ sử dụng trong dự án VAMOS STORE ... 6
-* Bảng 3: Lập kế hoạch dự án VAMOS STORE ... 6
-* Bảng 4: Ma trận phân quyền các tác nhân trong VAMOS STORE ... 6
-* Bảng 5: Đối chiếu Use Case với Route và Controller thực tế ... 6
+* Bảng 1: Danh sách thuật ngữ và từ viết tắt ... 9
+* Bảng 2: Tổng hợp công nghệ sử dụng trong dự án VAMOS STORE ... 12
+* Bảng 3: Lập kế hoạch dự án VAMOS STORE ... 14
+* Bảng 4: Ma trận phân quyền các tác nhân trong VAMOS STORE ... 23
+* Bảng 5: Đối chiếu Use Case với Route và Controller thực tế ... 28
 * Bảng 6: Thực thể `users` ... 31
 * Bảng 7: Thực thể `addresses` ... 32
 * Bảng 8: Thực thể `password_reset_tokens` ... 33
