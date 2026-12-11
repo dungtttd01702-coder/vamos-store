@@ -6,86 +6,86 @@ block content
   //- ════════════════════════════════════════════════════
   if banners && banners.length > 0
     - const banner = banners[0]
-    section.relative.bg-white.overflow-hidden.border-b.border-gray-100
+    section.relative.bg-white.overflow-hidden.border-b.border-gray-100(class="dark:bg-slate-950 dark:border-slate-800")
       .vamos-container.py-8(class="md:py-16")
         .grid.items-center.gap-8(class="grid-cols-1 lg:grid-cols-12")
           //- Left Text Column (7 cols)
           .space-y-6(class="lg:col-span-7")
-            .inline-flex.items-center.gap-2.px-3.py-1.rounded-full.bg-red-50.border.border-red-200
+            .inline-flex.items-center.gap-2.px-3.py-1.rounded-full.bg-red-50.border.border-red-200(class="dark:bg-red-950/50 dark:border-red-900/60")
               span.w-2.h-2.rounded-full.bg-vamos-red.animate-ping
               span.text-xs.font-bold.text-vamos-red.uppercase.tracking-wider CHIẾN DỊCH XUÂN HÈ 2025
 
-            h1.text-3xl.font-black.text-vamos-dark.tracking-tight.leading-none(class="sm:text-5xl lg:text-6xl" style="font-family:'Space Grotesk',sans-serif")
-              | VAMOS HUNTER X
+            h1.text-3xl.font-black.text-vamos-dark.tracking-tight.leading-none(class="sm:text-5xl lg:text-6xl dark:text-slate-100" style="font-family:'Space Grotesk',sans-serif")
+              = (banner.title && banner.title.trim()) ? banner.title : 'VAMOS HUNTER X'
               br
               span.text-vamos-red BƯỚC TIẾN VÔ CỰC
 
-            p.text-base.text-gray-600.max-w-xl.leading-relaxed(class="md:text-lg")
+            p.text-base.text-gray-600.max-w-xl.leading-relaxed(class="md:text-lg dark:text-slate-300")
               | Đột phá cùng cấu trúc đế đệm trợ lực thế hệ mới LiteFlex 3.0 kết hợp sợi dệt Liteknit đa chiều. Bứt phá mọi giới hạn tốc độ và phong cách trên từng dặm phố.
 
             //- Fast specs
             .grid.grid-cols-3.gap-4.py-2.max-w-md
               .border-l-2.border-vamos-red.pl-3
-                .text-2xl.font-black.text-vamos-dark(style="font-family:'Space Grotesk',sans-serif") 280g
-                .text-xs.text-gray-500.font-medium Siêu nhẹ
+                .text-2xl.font-black.text-vamos-dark(class="dark:text-slate-100" style="font-family:'Space Grotesk',sans-serif") 280g
+                .text-xs.text-gray-500.font-medium(class="dark:text-slate-400") Siêu nhẹ
               .border-l-2.border-vamos-red.pl-3
-                .text-2xl.font-black.text-vamos-dark(style="font-family:'Space Grotesk',sans-serif") +65%
-                .text-xs.text-gray-500.font-medium Hoàn trả lực
+                .text-2xl.font-black.text-vamos-dark(class="dark:text-slate-100" style="font-family:'Space Grotesk',sans-serif") +65%
+                .text-xs.text-gray-500.font-medium(class="dark:text-slate-400") Hoàn trả lực
               .border-l-2.border-vamos-red.pl-3
-                .text-2xl.font-black.text-vamos-dark(style="font-family:'Space Grotesk',sans-serif") 100%
-                .text-xs.text-gray-500.font-medium Cao su bám
+                .text-2xl.font-black.text-vamos-dark(class="dark:text-slate-100" style="font-family:'Space Grotesk',sans-serif") 100%
+                .text-xs.text-gray-500.font-medium(class="dark:text-slate-400") Cao su bám
 
             //- Dual CTAs (Stitch Kinetic Anchor)
             .flex.flex-wrap.items-center.gap-4.pt-2
-              a.btn-primary.shadow-vamos-cta(href="/products")
+              a.btn-primary.shadow-vamos-cta(href=(banner.link_url || '/products'))
                 span MUA NGAY (1.099.000₫)
                 svg.w-4.h-4(fill="none" stroke="currentColor" viewBox="0 0 24 24")
                   path(stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3")
-              a.btn-outline(href="/products" class="border-vamos-dark text-vamos-dark hover:bg-vamos-dark hover:text-white transition-all")
+              a.btn-outline(href="/products" class="border-vamos-dark text-vamos-dark hover:bg-vamos-dark hover:text-white dark:border-slate-500 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white transition-all")
                 span XEM LOOKBOOK 📖
 
           //- Right Visual Column (5 cols)
           .relative.flex.items-center.justify-center(class="lg:col-span-5")
             .relative.w-full.max-w-md.aspect-square.flex.items-center.justify-center
               //- Radial background glow
-              .absolute.inset-0.rounded-full.bg-gradient-to-tr.from-red-100.to-orange-50.opacity-70.filter.blur-2xl
-              img.relative.z-10.w-full.h-auto.object-contain.drop-shadow-2xl.transition-transform.duration-500(class="hover:scale-105" src=banner.image_url alt="VAMOS Hunter X")
+              .absolute.inset-0.rounded-full.bg-gradient-to-tr.from-red-100.to-orange-50.opacity-70.filter.blur-2xl(class="dark:opacity-25")
+              img.relative.z-10.w-full.h-auto.object-contain.drop-shadow-2xl.transition-transform.duration-500(class="hover:scale-105" src=(banner.image_url || '/images/placeholders/placeholder-banner.svg') alt=(banner.title || 'VAMOS Hunter X') data-custom-fallback="banner" onerror="this.onerror=null;this.dataset.fallbackApplied='1';this.src='/images/placeholders/placeholder-banner.svg'")
 
   //- ════════════════════════════════════════════════════
   //- 2. SELLING COMMITMENTS BAR (4 pillars)
   //- ════════════════════════════════════════════════════
-  section.bg-white.border-b.border-gray-100.py-6
+  section.bg-white.border-b.border-gray-100.py-6(class="dark:bg-slate-950 dark:border-slate-800")
     .vamos-container
       .grid.grid-cols-2.gap-4(class="lg:grid-cols-4 lg:gap-6")
-        .flex.items-center.gap-3.p-3.rounded-vamos-lg.bg-vamos-bg-light
+        .flex.items-center.gap-3.p-3.rounded-vamos-lg.bg-vamos-bg-light(class="dark:bg-slate-900")
           .w-10.h-10.rounded-lg.bg-red-50.text-vamos-red.flex.items-center.justify-center.flex-shrink-0.font-bold.text-lg 💵
           div
-            h4.text-xs.font-bold.text-vamos-dark.uppercase Thanh toán COD
-            p.text-xs.text-gray-500 Nhận hàng, kiểm tra mới trả tiền
+            h4.text-xs.font-bold.text-vamos-dark.uppercase(class="dark:text-slate-100") Thanh toán COD
+            p.text-xs.text-gray-500(class="dark:text-slate-400") Nhận hàng, kiểm tra mới trả tiền
 
-        .flex.items-center.gap-3.p-3.rounded-vamos-lg.bg-vamos-bg-light
+        .flex.items-center.gap-3.p-3.rounded-vamos-lg.bg-vamos-bg-light(class="dark:bg-slate-900")
           .w-10.h-10.rounded-lg.bg-blue-50.text-blue-600.flex.items-center.justify-center.flex-shrink-0.font-bold.text-lg 🔄
           div
-            h4.text-xs.font-bold.text-vamos-dark.uppercase Đổi hàng 7 ngày
-            p.text-xs.text-gray-500 Đổi size linh hoạt, nhanh gọn
+            h4.text-xs.font-bold.text-vamos-dark.uppercase(class="dark:text-slate-100") Đổi hàng 7 ngày
+            p.text-xs.text-gray-500(class="dark:text-slate-400") Đổi size linh hoạt, nhanh gọn
 
-        .flex.items-center.gap-3.p-3.rounded-vamos-lg.bg-vamos-bg-light
+        .flex.items-center.gap-3.p-3.rounded-vamos-lg.bg-vamos-bg-light(class="dark:bg-slate-900")
           .w-10.h-10.rounded-lg.bg-green-50.text-green-600.flex.items-center.justify-center.flex-shrink-0.font-bold.text-lg 🛡️
           div
-            h4.text-xs.font-bold.text-vamos-dark.uppercase 100% Chính hãng
-            p.text-xs.text-gray-500 Đảm bảo chất lượng quốc gia
+            h4.text-xs.font-bold.text-vamos-dark.uppercase(class="dark:text-slate-100") 100% Chính hãng
+            p.text-xs.text-gray-500(class="dark:text-slate-400") Đảm bảo chất lượng quốc gia
 
-        .flex.items-center.gap-3.p-3.rounded-vamos-lg.bg-vamos-bg-light
+        .flex.items-center.gap-3.p-3.rounded-vamos-lg.bg-vamos-bg-light(class="dark:bg-slate-900")
           .w-10.h-10.rounded-lg.bg-purple-50.text-purple-600.flex.items-center.justify-center.flex-shrink-0.font-bold.text-lg ⚡
           div
-            h4.text-xs.font-bold.text-vamos-dark.uppercase Giao nhanh 24-48h
-            p.text-xs.text-gray-500 Đóng gói cẩn thận 2 lớp hộp
+            h4.text-xs.font-bold.text-vamos-dark.uppercase(class="dark:text-slate-100") Giao nhanh 24-48h
+            p.text-xs.text-gray-500(class="dark:text-slate-400") Đóng gói cẩn thận 2 lớp hộp
 
   //- ════════════════════════════════════════════════════
   //- 3. FLASH SALE GIỜ VÀNG (Stitch Spec: Dark Block)
   //- ════════════════════════════════════════════════════
   if flashSaleProducts && flashSaleProducts.length > 0
-    section.py-12.bg-white
+    section.py-12.bg-white(class="dark:bg-slate-950")
       .vamos-container
         .bg-vamos-dark.text-white.rounded-vamos-xl.p-6(class="md:p-10" style="background:#111111")
           .flex.flex-col.gap-4.mb-8(class="md:flex-row md:items-center md:justify-between")
@@ -110,7 +110,7 @@ block content
             each prod in flashSaleProducts
               .bg-white.rounded-vamos-lg.p-4.text-vamos-dark.flex.flex-col.justify-between.transition-all.duration-300(class="hover:-translate-y-1 hover:shadow-2xl")
                 .relative.aspect-square.bg-slate-50.rounded-lg.overflow-hidden.mb-3.p-4.flex.items-center.justify-center
-                  img.w-full.h-full.object-contain.mix-blend-multiply(src=prod.imageUrl alt=prod.name)
+                  img.w-full.h-full.object-contain.mix-blend-multiply(src=(prod.imageUrl || '/images/placeholder-shoe.png') alt=prod.name loading="lazy" onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
                   if prod.discountPercent > 0
                     span.badge-sale.absolute.top-2.left-2= `-${prod.discountPercent}%`
                   button.btn-wishlist.absolute.top-2.right-2.z-10.w-8.h-8.rounded-full.bg-white.shadow-sm.flex.items-center.justify-center.text-slate-400.transition-all(
@@ -121,7 +121,7 @@ block content
                     data-product-name=prod.name
                     data-product-slug=prod.slug
                     data-product-price=prod.salePrice
-                    data-product-img=prod.imageUrl
+                    data-product-img=(prod.imageUrl || '/images/placeholder-shoe.png')
                   )
                     svg.w-4.h-4(fill="none" stroke="currentColor" viewBox="0 0 24 24")
                       path(stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z")
@@ -148,50 +148,45 @@ block content
   //- ════════════════════════════════════════════════════
   //- 4. QUICK CATEGORY SELECTOR (Stitch Spec: 4-6 cards)
   //- ════════════════════════════════════════════════════
-  section.py-12.bg-vamos-bg-light
+  section.py-12.bg-vamos-bg-light(class="dark:bg-slate-900")
     .vamos-container
       .flex.justify-between.items-end.mb-8
         div
           span.text-xs.font-bold.uppercase.tracking-widest.text-vamos-red Danh Mục
           h2.section-title DANH MỤC NỔI BẬT
-          p.section-subtitle Đa dạng phong cách cho mọi bước đi hàng ngày
-        a.text-sm.font-bold.text-vamos-dark.transition-colors(class="hover:text-vamos-red" href="/categories") Xem tất cả &rarr;
+          p.section-subtitle(class="dark:text-slate-400") Đa dạng phong cách cho mọi bước đi hàng ngày
+        a.text-sm.font-bold.text-vamos-dark.transition-colors(class="hover:text-vamos-red dark:text-slate-200 dark:hover:text-vamos-red" href="/categories") Xem tất cả &rarr;
 
       .grid.grid-cols-2.gap-4(class="md:grid-cols-4 md:gap-6")
         if categories && categories.length > 0
+          - const catImageMap = { 'sneaker-nam': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80', 'sneaker-nu': 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80', 'giay-the-thao': 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=600&q=80', 'sandal-dep': 'https://images.unsplash.com/photo-1621252179027-94459d278660?auto=format&fit=crop&w=600&q=80' };
           each cat in categories
-            a.group.relative.rounded-vamos-xl.overflow-hidden.bg-white.border.border-gray-100.shadow-vamos-card.transition-all.duration-300(class="hover:shadow-vamos-hover hover:-translate-y-1" href=`/products?cat=${cat.slug}`)
-              .aspect-square.overflow-hidden.bg-gray-50.flex.items-center.justify-center.p-4
-                if cat.slug === 'sneaker-nam'
-                  img.w-full.h-full.object-contain.transition-transform.duration-500(class="group-hover:scale-110" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80" alt=cat.name)
-                else if cat.slug === 'sneaker-nu'
-                  img.w-full.h-full.object-contain.transition-transform.duration-500(class="group-hover:scale-110" src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80" alt=cat.name)
-                else if cat.slug === 'giay-the-thao'
-                  img.w-full.h-full.object-contain.transition-transform.duration-500(class="group-hover:scale-110" src="https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=600&q=80" alt=cat.name)
-                else
-                  img.w-full.h-full.object-contain.transition-transform.duration-500(class="group-hover:scale-110" src="https://images.unsplash.com/photo-1621252179027-94459d278660?auto=format&fit=crop&w=600&q=80" alt=cat.name)
-              .p-4.text-center.border-t.border-gray-50
-                h3.text-sm.font-bold.text-vamos-dark.transition-colors(class="group-hover:text-vamos-red")= cat.name
+            - const catImgUrl = cat.image_url || catImageMap[cat.slug] || 'https://images.unsplash.com/photo-1621252179027-94459d278660?auto=format&fit=crop&w=600&q=80';
+            a.group.relative.rounded-vamos-xl.overflow-hidden.bg-white.border.border-gray-100.shadow-vamos-card.transition-all.duration-300(class="hover:shadow-vamos-hover hover:-translate-y-1 dark:bg-slate-800 dark:border-slate-700" href=`/products?cat=${cat.slug}`)
+              .aspect-square.overflow-hidden.bg-slate-50.flex.items-center.justify-center.p-4
+                img.w-full.h-full.object-contain.mix-blend-multiply.transition-transform.duration-500(class="group-hover:scale-110" src=catImgUrl alt=cat.name loading="lazy" onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
+              .p-4.text-center.border-t.border-gray-50(class="dark:border-slate-700")
+                h3.text-sm.font-bold.text-vamos-dark.transition-colors(class="group-hover:text-vamos-red dark:text-slate-100")= cat.name
                 p.text-xs.text-gray-400(class="mt-0.5")= `${cat.product_count || 0} sản phẩm`
 
   //- ════════════════════════════════════════════════════
   //- 5. LATEST PRODUCTS GRID (Stitch Spec: Product Card)
   //- ════════════════════════════════════════════════════
-  section.py-12.bg-white
+  section.py-12.bg-white(class="dark:bg-slate-950")
     .vamos-container
       .flex.justify-between.items-end.mb-8
         div
           span.text-xs.font-bold.uppercase.tracking-widest.text-vamos-red Khám Phá
           h2.section-title SẢN PHẨM MỚI NHẤT
-          p.section-subtitle Thiết kế tiên phong, êm ái trên từng dặm đường
-        a.text-sm.font-bold.text-vamos-dark.transition-colors(class="hover:text-vamos-red" href="/products") Xem toàn bộ cửa hàng &rarr;
+          p.section-subtitle(class="dark:text-slate-400") Thiết kế tiên phong, êm ái trên từng dặm đường
+        a.text-sm.font-bold.text-vamos-dark.transition-colors(class="hover:text-vamos-red dark:text-slate-200 dark:hover:text-vamos-red" href="/products") Xem toàn bộ cửa hàng &rarr;
 
       .grid.grid-cols-2.gap-4(class="md:grid-cols-4 md:gap-6")
         each prod in latestProducts
           .product-card.flex.flex-col.justify-between
             //- Image Container
-            .relative.aspect-square.bg-gray-50.p-4.flex.items-center.justify-center.overflow-hidden
-              img.product-card-img(src=prod.imageUrl alt=prod.name)
+            .relative.aspect-square.bg-slate-50.p-4.flex.items-center.justify-center.overflow-hidden
+              img.product-card-img(src=(prod.imageUrl || '/images/placeholder-shoe.png') alt=prod.name loading="lazy" onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
               .absolute.top-3.left-3.flex.flex-col.gap-1
                 if prod.hasDiscount
                   span.badge-sale= `-${prod.discountPercent}%`
@@ -205,7 +200,7 @@ block content
                 data-product-name=prod.name
                 data-product-slug=prod.slug
                 data-product-price=prod.salePrice
-                data-product-img=prod.imageUrl
+                data-product-img=(prod.imageUrl || '/images/placeholder-shoe.png')
               )
                 svg.w-4.h-4(fill="none" stroke="currentColor" viewBox="0 0 24 24")
                   path(stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z")
@@ -213,8 +208,8 @@ block content
             .p-4.flex-grow.flex.flex-col.justify-between
               div
                 span.text-xs.text-gray-400.font-semibold.uppercase= prod.brand
-                h3.text-sm.font-bold.text-vamos-dark.line-clamp-2.mt-1
-                  a(class="hover:text-vamos-red" href=`/products/${prod.slug}`)= prod.name
+                h3.text-sm.font-bold.text-vamos-dark.line-clamp-2.mt-1(class="dark:text-slate-100")
+                  a(class="hover:text-vamos-red dark:hover:text-red-400" href=`/products/${prod.slug}`)= prod.name
               .mt-3
                 .flex.items-baseline.gap-2
                   if prod.hasDiscount
@@ -226,7 +221,7 @@ block content
                     span.price-no-sale
                       = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(prod.salePrice)
 
-                a.mt-3.w-full.btn-outline.text-xs.py-2.justify-center(href=`/products/${prod.slug}`)
+                a.mt-3.w-full.btn-outline.text-xs.py-2.justify-center(class="dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800" href=`/products/${prod.slug}`)
                   | Xem chi tiết
 
   //- ════════════════════════════════════════════════════
@@ -254,8 +249,11 @@ block content
               .text-2xl.font-black.text-vamos-red(style="font-family:'Space Grotesk',sans-serif") 100%
               .text-xs.text-gray-400 Sản xuất tiêu chuẩn
         .relative(class="lg:col-span-6")
-          .rounded-vamos-xl.overflow-hidden.border.border-gray-800.shadow-2xl
-            img.w-full.h-80.object-cover(src="https://images.unsplash.com/photo-1556906781-9a412961c28c?auto=format&fit=crop&w=1000&q=80" alt="VAMOS Workshop")
+          .rounded-vamos-xl.overflow-hidden.border.border-gray-800.shadow-2xl.bg-slate-800.relative.h-80.flex.items-center.justify-center
+            .text-center.px-6(aria-hidden="true")
+              span.block.text-xs.font-bold.tracking-widest.text-vamos-red.uppercase.mb-1 VAMOS STORE
+              span.block.text-lg.font-black.tracking-wider.text-slate-200.uppercase(style="font-family:'Space Grotesk',sans-serif") VAMOS WORKSHOP
+            img.absolute.inset-0.z-10.w-full.h-full.object-cover(src="https://images.unsplash.com/photo-1556906781-9a412961c28c?auto=format&fit=crop&w=1000&q=80" alt="VAMOS Workshop" loading="lazy" data-custom-fallback="workshop" onerror="this.onerror=null;this.dataset.fallbackApplied='1';this.style.display='none'")
 
 block scripts
   script.

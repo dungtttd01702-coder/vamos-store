@@ -6,8 +6,10 @@
 require('./test_bootstrap');
 
 const assert = require('assert');
+const fs = require('fs');
 const path = require('path');
 const pug = require('pug');
+const vm = require('vm');
 
 // Inject deterministic query mock BEFORE loading loyaltyService so zero SQL connection is opened
 const dbConfig = require('../src/config/database');
@@ -237,7 +239,106 @@ async function runTests() {
       assert.ok(serviceHtml.includes('/uploads/reviews/rev_101_b.jpg'));
     });
 
-    console.log(`\n[MEDIUM-02 REVIEW DISPLAY SUITE]: ALL ${passed}/8 TESTS PASSED!`);
+    await runCase('TC09: orders.pug modal builds review item cards with safe DOM APIs for special-character product names', () => {
+      const ordersPugPath = path.resolve(__dirname, '../src/views/pages/account/orders.pug');
+      const ordersHtml = pug.renderFile(ordersPugPath, {
+        title: 'Đơn hàng của tôi',
+        orders: [],
+        csrfToken: 'unit_test_csrf',
+        t: (_k, def) => def,
+        currentLocale: 'vi',
+        currentPath: '/account/orders',
+        isAuthenticated: true,
+        isAdmin: false,
+        isCustomer: true,
+        user: { id: 1, full_name: 'Khách Test', email: 'test@vamos.vn' },
+        cartCount: 0,
+        wishlistCount: 0
+      });
+
+      assert.ok(!ordersHtml.includes("alt=\"' + item.product_name"), 'Must not interpolate product_name into raw HTML attributes');
+      assert.ok(ordersHtml.includes("imgEl.alt = item.product_name || 'Sản phẩm VAMOS'"), 'Must set img.alt via DOM property');
+      assert.ok(ordersHtml.includes('titleEl.textContent = item.product_name'), 'Must set heading via textContent');
+
+      // Execute rendered modal builder against special characters inside minimal DOM mock
+      const match = ordersHtml.match(/function openOrderReviewModal[\s\S]*?(?=\n\s*function selectProductForReview)/);
+      assert.ok(match, 'openOrderReviewModal function should be present in rendered HTML');
+
+      const createdNodes = [];
+      const makeNode = (tag) => {
+        const node = {
+          tagName: tag.toUpperCase(),
+          className: '',
+          textContent: '',
+          src: '',
+          alt: '',
+          type: '',
+          children: [],
+          appendChild(child) { this.children.push(child); return child; },
+          set innerHTML(v) {
+            if (v !== '' && !String(v).startsWith('<div class="text-xs')) {
+              throw new Error('Unexpected innerHTML write inside item builder: ' + v);
+            }
+            this._innerHTML = v;
+          }
+        };
+        createdNodes.push(node);
+        return node;
+      };
+
+      const prodList = makeNode('div');
+      const trickyName = 'Giày "Hunter" <img src=x onerror=alert(1)> & \'Limited\'';
+      const sandbox = {
+        currentReviewOrderId: null,
+        selectedProductId: null,
+        selectedRating: 5,
+        selectedFiles: [],
+        selectedQuickTags: new Set(),
+        fetch: () => Promise.resolve({
+          json: () => Promise.resolve({
+            success: true,
+            data: {
+              items: [{
+                product_id: 99,
+                product_name: trickyName,
+                image_url: '',
+                size_snapshot: '42',
+                color_snapshot: 'Đen/Đỏ',
+                isReviewed: false
+              }]
+            }
+          })
+        }),
+        selectProductForReview: () => {},
+        renderMediaPreviews: () => {},
+        document: {
+          createElement: makeNode,
+          getElementById: (id) => {
+            if (id === 'modal-products-list') return prodList;
+            return {
+              classList: { add: () => {}, remove: () => {} },
+              style: {},
+              innerHTML: '',
+              value: ''
+            };
+          }
+        }
+      };
+      vm.runInNewContext(match[0] + '; openOrderReviewModal(999, "ORD-999");', sandbox);
+
+      return new Promise((resolve) => setImmediate(() => {
+        const imgs = createdNodes.filter(n => n.tagName === 'IMG');
+        const h4s = createdNodes.filter(n => n.tagName === 'H4');
+        assert.strictEqual(imgs.length, 1, 'Exactly one IMG element created');
+        assert.strictEqual(imgs[0].alt, trickyName, 'img.alt preserves quotes and angle brackets literally');
+        assert.strictEqual(imgs[0].src, '/images/placeholder-shoe.png', 'Missing image_url falls back to placeholder-shoe.png');
+        assert.ok(imgs[0].className.includes('object-contain'), 'Review modal thumbnail uses object-contain');
+        assert.strictEqual(h4s[0].textContent, trickyName, 'Heading uses textContent cleanly without HTML injection');
+        resolve();
+      }));
+    });
+
+    console.log(`\n[MEDIUM-02 REVIEW DISPLAY SUITE]: ALL ${passed}/9 TESTS PASSED!`);
   } finally {
     dbConfig.query = origQuery;
   }

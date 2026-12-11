@@ -23,10 +23,11 @@ block content
         .space-y-4(class="lg:col-span-5")
           //- Main Large Image
           .relative.aspect-square.rounded-vamos-lg.overflow-hidden.bg-slate-50.border.border-slate-100.p-6.flex.items-center.justify-center
-            if product.images && product.images.length > 0
-              img#main-image.w-full.h-full.object-contain.mix-blend-multiply.transition-transform.duration-300(src=product.images[0].image_url alt=product.name)
-            else
-              .text-gray-400.text-sm Chưa có hình ảnh
+            img#main-image.w-full.h-full.object-contain.mix-blend-multiply.transition-transform.duration-300(
+              src=(product.images && product.images.length > 0 && product.images[0].image_url ? product.images[0].image_url : '/images/placeholder-shoe.png')
+              alt=product.name
+              onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'"
+            )
             - const hasDiscount = product.sale_price && Number(product.sale_price) > 0 && Number(product.sale_price) < Number(product.base_price)
             - const discount = hasDiscount ? Math.round((1 - (Number(product.sale_price) / Number(product.base_price))) * 100) : 0
             if hasDiscount && discount > 0
@@ -42,7 +43,7 @@ block content
                   data-image-url=img.image_url
                   aria-label=`Xem ảnh ${idx + 1}`
                 )
-                  img.w-full.h-full.object-contain.mix-blend-multiply(src=img.image_url alt=`Ảnh ${idx + 1}`)
+                  img.w-full.h-full.object-contain.mix-blend-multiply(src=(img.image_url || '/images/placeholder-shoe.png') alt=`Ảnh ${idx + 1}` onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
 
         //- COLUMN 2: PRODUCT DETAILS & PURCHASE OPTIONS (7 cols)
         .flex.flex-col.justify-between(class="lg:col-span-7")
@@ -232,7 +233,7 @@ block content
                     data-product-name=product.name
                     data-product-slug=product.slug
                     data-product-price=(product.sale_price || product.base_price)
-                    data-product-img=(images && images.length ? images[0].image_url : '/images/placeholder-shoe.png')
+                    data-product-img=(product.images && product.images.length ? product.images[0].image_url : '/images/placeholder-shoe.png')
                   )
                     svg.w-5.h-5(fill="none" stroke="currentColor" viewBox="0 0 24 24")
                       path(stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z")
@@ -418,10 +419,7 @@ block content
           each relP in relatedProducts
             article.group.bg-white.rounded-vamos-xl.border.border-vamos-border.overflow-hidden.flex.flex-col.transition-all.duration-200.shadow-vamos-card(class="hover:-translate-y-1 hover:shadow-vamos-hover")
               a.relative.aspect-square.bg-slate-50.p-4.flex.items-center.justify-center.overflow-hidden(href=`/products/${relP.slug}`)
-                if relP.primary_image || relP.image_url
-                  img.w-full.h-full.object-contain.mix-blend-multiply.transition-transform.duration-300(class="group-hover:scale-105" src=(relP.primary_image || relP.image_url) alt=relP.name)
-                else
-                  .text-gray-400.text-xs VAMOS
+                img.w-full.h-full.object-contain.mix-blend-multiply.transition-transform.duration-300(class="group-hover:scale-105" src=(relP.primary_image || relP.image_url || '/images/placeholder-shoe.png') alt=relP.name loading="lazy" onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
                 - const relDiscount = relP.sale_price && Number(relP.sale_price) > 0 && Number(relP.sale_price) < Number(relP.base_price) ? Math.round((1 - (Number(relP.sale_price) / Number(relP.base_price))) * 100) : 0
                 if relDiscount > 0
                   span.badge-sale.absolute.top-2.left-2= `-${relDiscount}%`

@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const config = require('../config/app.config');
 const { sql, getPool, query, withTransaction } = require('../config/database');
 const CartController = require('./cart.controller');
 const {
@@ -7,6 +8,163 @@ const {
   isValidPassword,
   isValidFullName,
 } = require('../utils/validator');
+
+/**
+ * Resolve optional development/test login filler configuration.
+ * Strictly disabled in production or when env/account preconditions fail.
+ * @returns {Promise<{ enabled: boolean, email?: string, password?: string }>}
+ */
+async function resolveTestLoginFiller() {
+  const env = (process.env.NODE_ENV || 'development').trim().toLowerCase();
+  if (env !== 'development' && env !== 'test') {
+    return { enabled: false };
+  }
+
+  if (!config.testLoginFiller || !config.testLoginFiller.enabled) {
+    return { enabled: false };
+  }
+
+  const email = config.testLoginFiller.email;
+  const password = config.testLoginFiller.password;
+  if (!email || !password) {
+    console.warn('[TestLoginFiller Disabled]: Missing TEST_LOGIN_EMAIL or TEST_LOGIN_PASSWORD configuration.');
+    return { enabled: false };
+  }
+
+  try {
+    const userRes = await query(
+      'SELECT id, role, status FROM users WHERE email = @email',
+      { email }
+    );
+    if (userRes.recordset.length === 0) {
+      console.warn('[TestLoginFiller Disabled]: Configured test user was not found in active database.');
+      return { enabled: false };
+    }
+    const account = userRes.recordset[0];
+    if (account.role !== 'CUSTOMER' || account.status !== 'active') {
+      console.warn('[TestLoginFiller Disabled]: Configured test account must be an active CUSTOMER user.');
+      return { enabled: false };
+    }
+    return { enabled: true, email, password };
+  } catch (err) {
+    console.warn('[TestLoginFiller Disabled]: Unable to verify test account in database.');
+    return { enabled: false };
+  }
+}
+
+const ALLOWED_FILLER_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
+const ALLOWED_FILLER_DB_SERVERS = new Set(['127.0.0.1', 'localhost', '::1', 'mssql']);
+const ALLOWED_FILLER_DATABASES = new Set(['vamos_store_db', 'vamos_store_test_db']);
+
+function isLocalLoopbackRequest(req) {
+  if (!req) return false;
+  const rawIp = String(req.ip || req.socket?.remoteAddress || req.connection?.remoteAddress || '').trim().toLowerCase();
+  const normalizedIp = rawIp.startsWith('::ffff:') ? rawIp.slice(7) : rawIp;
+  if (normalizedIp !== '127.0.0.1' && normalizedIp !== '::1' && normalizedIp !== 'localhost') {
+    return false;
+  }
+
+  const rawHostHeader = typeof req.get === 'function'
+    ? req.get('host')
+    : (req.headers && req.headers.host);
+  const hostHeader = String(rawHostHeader || '').trim().toLowerCase();
+  if (hostHeader) {
+    const hostNoPort = hostHeader.startsWith('[')
+      ? hostHeader.slice(1).split(']')[0]
+      : hostHeader.split(':')[0];
+    if (!ALLOWED_FILLER_HOSTS.has(hostNoPort)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isAllowedLocalDevTestDatabase() {
+  const dbHost = String(config.db?.server || '').trim().toLowerCase();
+  const dbName = String(config.db?.database || '').trim().toLowerCase();
+  return ALLOWED_FILLER_DB_SERVERS.has(dbHost) && ALLOWED_FILLER_DATABASES.has(dbName);
+}
+
+/**
+ * Resolve optional development/test ADMIN login filler configuration.
+ * Strictly isolated from Customer filler, uses dedicated ADMIN filler env vars only,
+ * and allows local loopback dev/test environments only.
+ * @param {import('express').Request} req
+ * @returns {Promise<{ enabled: boolean, email?: string, password?: string }>}
+ */
+async function resolveTestAdminLoginFiller(req) {
+  const env = (process.env.NODE_ENV || 'development').trim().toLowerCase();
+  if (env !== 'development' && env !== 'test') {
+    return { enabled: false };
+  }
+
+  if (!config.testAdminLoginFiller || !config.testAdminLoginFiller.enabled) {
+    return { enabled: false };
+  }
+
+  if (!isLocalLoopbackRequest(req)) {
+    console.warn('[TestAdminLoginFiller Disabled]: Blocked non-loopback request.');
+    return { enabled: false };
+  }
+
+  if (!isAllowedLocalDevTestDatabase()) {
+    console.warn('[TestAdminLoginFiller Disabled]: Target database is outside local dev/test allowlist.');
+    return { enabled: false };
+  }
+
+  const email = 'admin@vamos.vn';
+  const password = config.testAdminLoginFiller.password;
+  if (!password) {
+    console.warn('[TestAdminLoginFiller Disabled]: Missing ADMIN_DEFAULT_PASSWORD configuration for admin@vamos.vn.');
+    return { enabled: false };
+  }
+
+  try {
+    const userRes = await query(
+      'SELECT id, email, password_hash, role, status FROM users WHERE email = @email',
+      { email }
+    );
+    if (userRes.recordset.length === 0) {
+      console.warn('[TestAdminLoginFiller Disabled]: Admin account admin@vamos.vn was not found in active database.');
+      return { enabled: false };
+    }
+    const account = userRes.recordset[0];
+    if (
+      String(account.email || '').trim().toLowerCase() !== email ||
+      account.role !== 'ADMIN' ||
+      account.status !== 'active'
+    ) {
+      console.warn('[TestAdminLoginFiller Disabled]: Account admin@vamos.vn must be an active ADMIN user.');
+      return { enabled: false };
+    }
+
+    const passwordMatches = typeof account.password_hash === 'string' && account.password_hash.length > 0
+      ? await bcrypt.compare(password, account.password_hash)
+      : false;
+    if (!passwordMatches) {
+      console.warn('[TestAdminLoginFiller Disabled]: Configured ADMIN_DEFAULT_PASSWORD does not match admin@vamos.vn.');
+      return { enabled: false };
+    }
+
+    return { enabled: true, email, password };
+  } catch (err) {
+    console.warn('[TestAdminLoginFiller Disabled]: Unable to verify admin@vamos.vn in database.');
+    return { enabled: false };
+  }
+}
+
+async function renderLoginView(req, res, viewData = {}) {
+  const [testLoginFiller, testAdminLoginFiller] = await Promise.all([
+    resolveTestLoginFiller(),
+    resolveTestAdminLoginFiller(req),
+  ]);
+  return res.render('pages/auth/login', {
+    title: 'Đăng Nhập Tài Khoản',
+    ...viewData,
+    testLoginFiller,
+    testAdminLoginFiller,
+  });
+}
 
 /**
  * Sanitize and validate internal redirect URL (prevents open redirects and protocol-relative URLs)
@@ -27,7 +185,7 @@ class AuthController {
   /**
    * Render Login Page
    */
-  getLogin(req, res) {
+  async getLogin(req, res) {
     if (req.session?.user) {
       if (req.session.user.role === 'ADMIN') {
         return res.redirect('/admin/dashboard');
@@ -39,8 +197,7 @@ class AuthController {
     if (req.query.error === 'account_locked') {
       error_msg = 'Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Phiên làm việc đã bị hủy.';
     }
-    res.render('pages/auth/login', {
-      title: 'Đăng Nhập Tài Khoản',
+    return renderLoginView(req, res, {
       returnUrl,
       error_msg,
     });
@@ -55,8 +212,7 @@ class AuthController {
       const safeReturnUrl = getSafeReturnUrl(returnUrl);
 
       if (!email || !password) {
-        return res.render('pages/auth/login', {
-          title: 'Đăng Nhập Tài Khoản',
+        return renderLoginView(req, res, {
           error_msg: 'Vui lòng nhập đầy đủ email và mật khẩu.',
           email,
           returnUrl: safeReturnUrl,
@@ -67,8 +223,7 @@ class AuthController {
 
       // Strict email format check
       if (!isValidEmail(normalizedEmail)) {
-        return res.render('pages/auth/login', {
-          title: 'Đăng Nhập Tài Khoản',
+        return renderLoginView(req, res, {
           error_msg: 'Địa chỉ email không đúng định dạng (ví dụ: user@example.com).',
           email,
           returnUrl: safeReturnUrl,
@@ -77,8 +232,7 @@ class AuthController {
 
       const userRes = await query('SELECT id, full_name, email, password_hash, role, status FROM users WHERE email = @email', { email: normalizedEmail });
       if (userRes.recordset.length === 0) {
-        return res.render('pages/auth/login', {
-          title: 'Đăng Nhập Tài Khoản',
+        return renderLoginView(req, res, {
           error_msg: 'Email hoặc mật khẩu không chính xác.',
           email,
           returnUrl: safeReturnUrl,
@@ -87,8 +241,7 @@ class AuthController {
 
       const user = userRes.recordset[0];
       if (user.status === 'locked') {
-        return res.render('pages/auth/login', {
-          title: 'Đăng Nhập Tài Khoản',
+        return renderLoginView(req, res, {
           error_msg: 'Tài khoản của bạn hiện đang bị tạm khóa. Vui lòng liên hệ bộ phận hỗ trợ.',
           email,
           returnUrl: safeReturnUrl,
@@ -97,8 +250,7 @@ class AuthController {
 
       const isMatch = await bcrypt.compare(password, user.password_hash);
       if (!isMatch) {
-        return res.render('pages/auth/login', {
-          title: 'Đăng Nhập Tài Khoản',
+        return renderLoginView(req, res, {
           error_msg: 'Email hoặc mật khẩu không chính xác.',
           email,
           returnUrl: safeReturnUrl,
@@ -332,6 +484,8 @@ class AuthController {
 
 const authController = new AuthController();
 authController.getSafeReturnUrl = getSafeReturnUrl;
+authController.isLocalLoopbackRequest = isLocalLoopbackRequest;
+authController.isAllowedLocalDevTestDatabase = isAllowedLocalDevTestDatabase;
 
 module.exports = authController;
 

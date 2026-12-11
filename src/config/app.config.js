@@ -55,6 +55,40 @@ const config = {
       idleTimeoutMillis: 30000,
     },
   },
+  testLoginFiller: {
+    get enabled() {
+      const env = (process.env.NODE_ENV || 'development').trim().toLowerCase();
+      if (env !== 'development' && env !== 'test') {
+        return false;
+      }
+      return process.env.ENABLE_TEST_LOGIN_FILLER === 'true';
+    },
+    get email() {
+      return typeof process.env.TEST_LOGIN_EMAIL === 'string'
+        ? process.env.TEST_LOGIN_EMAIL.trim().toLowerCase()
+        : '';
+    },
+    get password() {
+      return typeof process.env.TEST_LOGIN_PASSWORD === 'string'
+        ? process.env.TEST_LOGIN_PASSWORD
+        : '';
+    },
+  },
+  testAdminLoginFiller: {
+    get enabled() {
+      const env = (process.env.NODE_ENV || 'development').trim().toLowerCase();
+      if (env !== 'development' && env !== 'test') {
+        return false;
+      }
+      return process.env.ENABLE_TEST_ADMIN_LOGIN_FILLER === 'true';
+    },
+    email: 'admin@vamos.vn',
+    get password() {
+      return typeof process.env.ADMIN_DEFAULT_PASSWORD === 'string'
+        ? process.env.ADMIN_DEFAULT_PASSWORD
+        : '';
+    },
+  },
 };
 
 module.exports = config;

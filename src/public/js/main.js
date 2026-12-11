@@ -183,6 +183,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── 14. DARK MODE / LIGHT MODE THEME ENGINE ──
   initThemeEngine();
+
+  // ── 15. DEV/TEST LOGIN FILLER HELPER ──
+  initTestLoginFiller();
+  initTestAdminLoginFiller();
 });
 
 // ══════════════════════════════════════════════════════════
@@ -692,14 +696,15 @@ function initRealtimeLiveSearch(inputId, dropdownId, clearBtnId, formId) {
 
       // Thumbnail
       const thumbBox = document.createElement('div');
-      thumbBox.className = 'w-12 h-12 rounded-lg bg-gray-50 p-1 border border-gray-100 flex-shrink-0 flex items-center justify-center overflow-hidden';
+      thumbBox.className = 'w-12 h-12 rounded-lg bg-slate-50 p-1 border border-slate-100 flex-shrink-0 flex items-center justify-center overflow-hidden';
       const img = document.createElement('img');
-      img.className = 'w-full h-full object-contain group-hover:scale-105 transition-transform';
+      img.className = 'w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform';
       img.src = getSafeImageUrl(item.image_url);
       img.alt = String(item.name || 'Sản phẩm');
       img.loading = 'lazy';
       img.onerror = () => {
-        img.src = 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80';
+        img.onerror = null;
+        img.src = '/images/placeholder-shoe.png';
       };
       thumbBox.appendChild(img);
       a.appendChild(thumbBox);
@@ -1433,8 +1438,11 @@ function initWishlistEngine() {
           const img = document.createElement('img');
           img.src = item.img || '/images/placeholder-shoe.png';
           img.alt = item.name || '';
-          img.className = 'w-full h-full object-contain';
-          img.onerror = () => { img.src = '/images/placeholder-shoe.png'; };
+          img.className = 'w-full h-full object-contain mix-blend-multiply';
+          img.onerror = () => {
+            img.onerror = null;
+            img.src = '/images/placeholder-shoe.png';
+          };
           thumbLink.appendChild(img);
 
           // Details
@@ -1812,11 +1820,17 @@ function initFormAndImageHardening() {
 
   // Global Image Error Fallback Handler
   document.querySelectorAll('img').forEach(img => {
-    if (!img.onerror) {
-      img.onerror = function() {
-        this.onerror = null;
-        this.src = '/images/placeholder-shoe.png';
-      };
+    if (img.dataset.fallbackApplied === '1' || img.dataset.customFallback) return;
+    const applyFallback = function() {
+      if (img.dataset.fallbackApplied === '1') return;
+      img.dataset.fallbackApplied = '1';
+      img.onerror = null;
+      img.src = '/images/placeholder-shoe.png';
+    };
+    if (img.complete && img.naturalWidth === 0) {
+      applyFallback();
+    } else if (!img.onerror) {
+      img.onerror = applyFallback;
     }
   });
 }
@@ -1878,4 +1892,79 @@ function initThemeEngine() {
       }
     });
   } catch (e) {}
+}
+
+// ══════════════════════════════════════════════════════════
+// SECTION I: DEVELOPMENT / TEST LOGIN ACCOUNT FILLER
+// ══════════════════════════════════════════════════════════
+function initTestLoginFiller() {
+  const fillBtn = document.getElementById('btn-fill-test-account');
+  if (!fillBtn) return;
+
+  fillBtn.addEventListener('click', () => {
+    const email = fillBtn.dataset.testEmail || '';
+    const password = fillBtn.dataset.testPassword || '';
+    if (!email || !password) return;
+
+    const form = fillBtn.closest('form') || document;
+    const emailInput = form.querySelector('#email, input[name="email"]');
+    const passwordInput = form.querySelector('#password, input[name="password"]');
+    const statusEl = document.getElementById('test-login-filler-status');
+
+    if (emailInput) {
+      emailInput.value = email;
+      emailInput.dispatchEvent(new Event('input', { bubbles: true }));
+      emailInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    if (passwordInput) {
+      if (passwordInput.type !== 'password') {
+        passwordInput.type = 'password';
+      }
+      passwordInput.value = password;
+      passwordInput.dispatchEvent(new Event('input', { bubbles: true }));
+      passwordInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    if (statusEl) {
+      statusEl.textContent = 'Đã điền tài khoản test';
+      statusEl.classList.remove('hidden');
+    }
+  });
+}
+
+function initTestAdminLoginFiller() {
+  const fillBtn = document.getElementById('btn-fill-test-admin-account');
+  if (!fillBtn) return;
+
+  fillBtn.addEventListener('click', () => {
+    const email = fillBtn.dataset.testAdminEmail || '';
+    const password = fillBtn.dataset.testAdminPassword || '';
+    if (!email || !password) return;
+
+    const form = fillBtn.closest('form') || document;
+    const emailInput = form.querySelector('#email, input[name="email"]');
+    const passwordInput = form.querySelector('#password, input[name="password"]');
+    const statusEl = document.getElementById('test-admin-login-filler-status');
+
+    if (emailInput) {
+      emailInput.value = email;
+      emailInput.dispatchEvent(new Event('input', { bubbles: true }));
+      emailInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    if (passwordInput) {
+      if (passwordInput.type !== 'password') {
+        passwordInput.type = 'password';
+      }
+      passwordInput.value = password;
+      passwordInput.dispatchEvent(new Event('input', { bubbles: true }));
+      passwordInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    if (statusEl) {
+      statusEl.textContent = 'Đã điền tài khoản Admin';
+      statusEl.classList.remove('hidden');
+    }
+  });
 }

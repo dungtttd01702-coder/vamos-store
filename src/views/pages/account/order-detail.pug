@@ -128,10 +128,7 @@ block content
               each it in order.items
                 .py-3.flex.items-center.justify-between.gap-4
                   .flex.items-center.gap-3
-                    if it.image_url
-                      img.w-12.h-12.rounded-lg.object-contain.border.border-gray-100.p-1.bg-gray-50(src=it.image_url alt=it.product_name_snapshot)
-                    else
-                      .w-12.h-12.rounded-lg.bg-gray-50.flex.items-center.justify-center.text-xs.text-gray-400 SP
+                    img.w-12.h-12.rounded-lg.object-contain.mix-blend-multiply.border.border-gray-100.p-1.bg-slate-50(src=(it.image_url || '/images/placeholder-shoe.png') alt=it.product_name_snapshot onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
                     div
                       h4.text-xs.font-bold.text-vamos-dark= it.product_name_snapshot
                       p.text-xs.text-gray-400= `Màu: ${it.color_snapshot} | Size: ${it.size_snapshot} | SKU: ${it.sku_snapshot}`

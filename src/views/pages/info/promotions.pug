@@ -122,13 +122,13 @@ block content
 
                 //- Khung Ảnh Nền Trắng Studio
                 a.relative.block.w-full.aspect-square.bg-slate-50.rounded-lg.p-4.overflow-hidden.flex.items-center.justify-center(href=`/products/${prod.slug}`)
-                  if prod.image_url
-                    img.w-full.h-full.object-contain.mix-blend-multiply.transition-transform.duration-500(
-                      class="group-hover:scale-105"
-                      src=prod.image_url
-                      alt=prod.name
-                      loading="lazy"
-                    )
+                  img.w-full.h-full.object-contain.mix-blend-multiply.transition-transform.duration-500(
+                    class="group-hover:scale-105"
+                    src=(prod.image_url || '/images/placeholder-shoe.png')
+                    alt=prod.name
+                    loading="lazy"
+                    onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'"
+                  )
 
                 //- Thông Tin Sản Phẩm
                 .mt-3

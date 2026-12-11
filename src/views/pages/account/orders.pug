@@ -222,7 +222,7 @@ block content
 
         //- Selected product summary
         #selected-product-card.hidden.p-3.rounded-xl.bg-slate-50.border.border-slate-200.items-center.gap-3
-          img#modal-prod-img.w-12.h-12.rounded-lg.object-cover.bg-white.border.border-slate-200(src="" alt="")
+          img#modal-prod-img.w-12.h-12.rounded-lg.object-contain.mix-blend-multiply.bg-slate-50.p-1.border.border-slate-200(src="/images/placeholder-shoe.png" alt="" onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
           div
             h4#modal-prod-name.text-xs.font-bold.text-slate-900 Tên sản phẩm
             p#modal-prod-variant.text-xs.text-slate-500 Size: -- • Màu: --
@@ -349,21 +349,48 @@ block content
             btn.className = 'p-3 rounded-xl border transition-all flex items-center justify-between cursor-pointer ' +
               (item.isReviewed ? 'bg-slate-50 border-slate-200 opacity-60 cursor-default' : 'bg-white border-slate-300 hover:border-red-600 hover:shadow-sm');
 
-            btn.innerHTML = [
-              '<div class="flex items-center gap-3">',
-                '<img src="' + (item.image_url || '/images/products/vamos-stride-x1.png') + '" class="w-12 h-12 rounded-lg object-cover bg-white border border-slate-200" alt="' + item.product_name + '"/>',
-                '<div>',
-                  '<h4 class="text-xs font-bold text-slate-900">' + item.product_name + '</h4>',
-                  '<p class="text-xs text-slate-400">Size: ' + item.size_snapshot + ' • Màu: ' + item.color_snapshot + '</p>',
-                '</div>',
-              '</div>',
-              '<div>',
-                (item.isReviewed 
-                  ? '<span class="text-xs font-bold px-2 py-1 rounded-full bg-slate-200 text-slate-600">Đã đánh giá ✓</span>' 
-                  : '<button type="button" class="px-3 py-1 bg-red-600 text-white text-xs font-bold rounded-lg shadow-sm">Chọn đánh giá →</button>'
-                ),
-              '</div>'
-            ].join('');
+            var leftWrap = document.createElement('div');
+            leftWrap.className = 'flex items-center gap-3';
+
+            var imgEl = document.createElement('img');
+            imgEl.className = 'w-12 h-12 rounded-lg object-contain mix-blend-multiply bg-slate-50 p-1 border border-slate-200';
+            imgEl.alt = item.product_name || 'Sản phẩm VAMOS';
+            imgEl.src = item.image_url || '/images/placeholder-shoe.png';
+            imgEl.onerror = function() {
+              this.onerror = null;
+              this.src = '/images/placeholder-shoe.png';
+            };
+
+            var infoDiv = document.createElement('div');
+            var titleEl = document.createElement('h4');
+            titleEl.className = 'text-xs font-bold text-slate-900';
+            titleEl.textContent = item.product_name || 'Sản phẩm VAMOS';
+
+            var variantEl = document.createElement('p');
+            variantEl.className = 'text-xs text-slate-400';
+            variantEl.textContent = 'Size: ' + (item.size_snapshot || '--') + ' • Màu: ' + (item.color_snapshot || '--');
+
+            infoDiv.appendChild(titleEl);
+            infoDiv.appendChild(variantEl);
+            leftWrap.appendChild(imgEl);
+            leftWrap.appendChild(infoDiv);
+
+            var rightWrap = document.createElement('div');
+            if (item.isReviewed) {
+              var doneBadge = document.createElement('span');
+              doneBadge.className = 'text-xs font-bold px-2 py-1 rounded-full bg-slate-200 text-slate-600';
+              doneBadge.textContent = 'Đã đánh giá ✓';
+              rightWrap.appendChild(doneBadge);
+            } else {
+              var selectBtn = document.createElement('button');
+              selectBtn.type = 'button';
+              selectBtn.className = 'px-3 py-1 bg-red-600 text-white text-xs font-bold rounded-lg shadow-sm';
+              selectBtn.textContent = 'Chọn đánh giá →';
+              rightWrap.appendChild(selectBtn);
+            }
+
+            btn.appendChild(leftWrap);
+            btn.appendChild(rightWrap);
 
             if (!item.isReviewed) {
               btn.onclick = function() { selectProductForReview(item); };
@@ -394,7 +421,7 @@ block content
       selCard.classList.remove('hidden');
       selCard.classList.add('flex');
 
-      document.getElementById('modal-prod-img').src = prod.image_url || '/images/products/vamos-stride-x1.png';
+      document.getElementById('modal-prod-img').src = prod.image_url || '/images/placeholder-shoe.png';
       document.getElementById('modal-prod-name').innerText = prod.product_name;
       document.getElementById('modal-prod-variant').innerText = 'Size: ' + prod.size_snapshot + ' • Màu: ' + prod.color_snapshot;
 

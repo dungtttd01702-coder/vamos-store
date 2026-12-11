@@ -79,10 +79,7 @@ block content
                 .flex.items-start.gap-4
                   //- Thumbnail
                   .relative.w-24.h-24.rounded-lg.bg-slate-50.overflow-hidden.shrink-0.border.border-slate-200.p-2.flex.items-center.justify-center
-                    if item.image_url
-                      img.w-full.h-full.object-contain.mix-blend-multiply(src=item.image_url alt=item.product_name)
-                    else
-                      span.text-xs.text-slate-400 VAMOS
+                    img.w-full.h-full.object-contain.mix-blend-multiply(src=(item.image_url || '/images/placeholder-shoe.png') alt=item.product_name onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
                     span.badge-tag.absolute.top-1.left-1(class="!text-[9px] !px-1.5 !py-0.5") VAMOS
                   //- Info
                   .space-y-1

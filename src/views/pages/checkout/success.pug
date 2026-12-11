@@ -58,8 +58,8 @@ block content
           each it in order.items
             .flex.items-center.justify-between.gap-3.text-xs(class="py-2.5")
               .flex.items-center.gap-3
-                if it.image_url
-                  img.w-10.h-10.rounded.object-contain.border.border-gray-100(src=it.image_url alt=it.product_name_snapshot)
+                .w-10.h-10.rounded.bg-slate-50.border.border-gray-100.flex.items-center.justify-center.shrink-0.overflow-hidden(class="p-0.5")
+                  img.w-full.h-full.object-contain.mix-blend-multiply(src=(it.image_url || '/images/placeholder-shoe.png') alt=it.product_name_snapshot onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
                 div
                   h4.font-bold.text-vamos-dark= it.product_name_snapshot
                   p.text-gray-400= `${it.color_snapshot} | Size: ${it.size_snapshot} | SL: ${it.quantity}`

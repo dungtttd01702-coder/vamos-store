@@ -113,10 +113,12 @@ block content
 
                   //- Product Image Canvas
                   a.block.w-full.aspect-square.bg-slate-50.rounded-lg.p-4.overflow-hidden.flex.items-center.justify-center(href=`/products/${item.slug}`)
-                    img.w-full.h-full.object-contain.mix-blend-multiply.group-hover.scale-105.transition-transform.duration-500(
+                    img.w-full.h-full.object-contain.mix-blend-multiply.transition-transform.duration-500(
+                      class="group-hover:scale-105"
                       src=item.img || item.image_url || item.primary_image_url || '/images/placeholder-shoe.png'
                       alt=item.name
                       loading="lazy"
+                      onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'"
                     )
 
                   //- Product Info

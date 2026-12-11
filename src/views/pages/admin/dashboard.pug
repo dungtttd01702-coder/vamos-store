@@ -253,9 +253,9 @@ block content
                   span.absolute.top-2.left-2.px-2.rounded.bg-vamos-red.text-white.text-2xs.font-bold(class="py-0.5" style="font-family:'Space Grotesk',sans-serif")
                     = `#${idx + 1} BEST SELLER`
                   if tp.primary_image
-                    img.w-full.h-full.object-contain.mix-blend-multiply(src=tp.primary_image alt=tp.product_name_snapshot)
+                    img.w-full.h-full.object-contain.mix-blend-multiply(src=tp.primary_image alt=tp.product_name_snapshot onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
                   else
-                    .text-gray-400.text-xs VAMOS
+                    img.w-full.h-full.object-contain.mix-blend-multiply(src='/images/placeholder-shoe.png' alt=tp.product_name_snapshot)
                 h3.font-bold.text-xs.text-vamos-dark.line-clamp-2= tp.product_name_snapshot
               .mt-3.pt-3.border-t.border-gray-100.flex.items-center.justify-between
                 span.text-xs.text-gray-400 Đã bán: 

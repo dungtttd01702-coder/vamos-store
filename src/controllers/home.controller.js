@@ -28,7 +28,7 @@ async function index(req, res, next) {
         salePrice: p.sale_price || p.base_price,
         hasDiscount: Boolean(p.sale_price && p.sale_price < p.base_price),
         discountPercent,
-        imageUrl: p.image_url || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
+        imageUrl: p.image_url || '/images/placeholder-shoe.png',
         isNew: true,
       };
     };
@@ -36,13 +36,12 @@ async function index(req, res, next) {
     const formattedLatest = latestProducts.map(formatProduct);
     const formattedFlashSale = flashSaleProducts.map(formatProduct);
 
-    // Fallback banner if none in DB
+    // Fallback banner if none in DB (only fields backed by banners table schema)
     const bannerList = banners.length > 0 ? banners : [
       {
         id: 1,
         title: 'MOVE YOUR WAY - BỘ SƯU TẬP 2026',
-        subtitle: 'Thoải mái trong từng bước chân, định hình phong cách đường phố cùng VAMOS',
-        image_url: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=1600&q=80',
+        image_url: '/images/placeholders/placeholder-banner.svg',
         link_url: '/products',
       }
     ];

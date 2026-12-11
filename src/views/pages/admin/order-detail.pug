@@ -149,10 +149,7 @@ block content
             each it in order.items
               .py-3.flex.items-start.gap-3
                 .w-16.h-16.rounded-lg.bg-slate-50.flex-shrink-0.overflow-hidden.border.border-gray-100.p-1.flex.items-center.justify-center
-                  if it.image_url
-                    img.w-full.h-full.object-contain.mix-blend-multiply(src=it.image_url alt=it.product_name_snapshot)
-                  else
-                    span.text-2xs.text-gray-400 VAMOS
+                  img.w-full.h-full.object-contain.mix-blend-multiply(src=(it.image_url || '/images/placeholder-shoe.png') alt=it.product_name_snapshot onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
                 .flex-1.min-w-0
                   .flex.items-center.justify-between.gap-1
                     span.text-2xs.font-bold.text-vamos-red.uppercase VAMOS

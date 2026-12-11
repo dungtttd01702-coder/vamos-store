@@ -189,10 +189,7 @@ block content
               each item in items
                 .py-3.flex.gap-3.items-center
                   .w-16.h-16.rounded-lg.bg-slate-50.border.border-slate-200.flex.items-center.justify-center.overflow-hidden.shrink-0.p-1
-                    if item.image_url
-                      img.w-full.h-full.object-contain.mix-blend-multiply(src=item.image_url alt=item.product_name)
-                    else
-                      span.text-xs.text-slate-400 VAMOS
+                    img.w-full.h-full.object-contain.mix-blend-multiply(src=(item.image_url || '/images/placeholder-shoe.png') alt=item.product_name onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
                   .flex-grow.min-w-0
                     h4.text-xs.font-bold.text-slate-900.truncate= item.product_name
                     p.text-xs.text-slate-500= `Màu: ${item.color_name} | Size: ${item.size_name}`
