@@ -14,14 +14,14 @@
 |---|---|---|---|---|
 | **Phase 0** | Baseline & Master Plan | `PASS` | `docs/SEPAY_AUTONOMOUS_EXECUTION_PLAN.md` | Xác minh branch `assignment/advanced-testing`, Node `v24.21.0`, PIDs `37740`/`35440`/`35808` |
 | **Phase 5A** | Production Hardening (`trust proxy`, `/health`, HSTS, MemoryStore guard) | `PASS` | `docs/SEPAY_PRODUCTION_HARDENING_PHASE_5A.md` | 7/7 `test_production_hardening.js` PASS |
-| **Phase 5B** | Redis Persistent Session Store (`redis@6.4.0` + `connect-redis@11.0.0`) | `PASS` *(Contract)* / `NOT_VERIFIED` *(Real Redis)* | `docs/SEPAY_REDIS_SESSION_STORE_PHASE_5B.md` | 5/5 contract PASS + 9/9 test suites PASS; máy local chưa cài `redis-server` |
-| **Phase 5C** | Node.js LTS & Docker Production Readiness | `PASS` *(Audit)* / `NOT_VERIFIED` *(Docker Build)* | `docs/SEPAY_NODE_DOCKER_READINESS_PHASE_5C.md` | Giữ `node:24-alpine` (LTS đến 04/2028); sửa lỗi trùng tầng YAML `docker-compose.prod.yml`; máy chưa có Docker CLI |
+| **Phase 5B** | Redis Persistent Session Store (`redis@6.4.0` + `connect-redis@11.0.0`) | `PASS` *(Contract + Real Redis CI)* | `docs/SEPAY_REDIS_SESSION_STORE_PHASE_5B.md` | 5/5 contract PASS local + 6/6 Real Redis PASS trên GitHub Actions Run `#49176974832` |
+| **Phase 5C** | Node.js LTS & Docker Production Readiness | `PASS` *(Audit + Real Docker CI)* | `docs/SEPAY_NODE_DOCKER_READINESS_PHASE_5C.md` | Giữ `node:24-alpine` (LTS đến 04/2028); Docker Build & Compose Validation PASS thật trên GitHub Actions Run `#49176974832` |
 | **Phase 6A** | Production Configuration Guide (Security, DB, SePay, Worker) | `PASS` | `docs/SEPAY_PRODUCTION_CONFIGURATION_GUIDE.md` | Hoàn tất hướng dẫn 4 trụ cột Production, zero secret |
 | **Phase 6B** | Deployment Package (Prod Compose, `.env.production.example`, Nginx, Runbook) | `PASS` | `.env.production.example`, `docker-compose.prod.yml`, `deploy/production/nginx.vamos-store.conf`, `deploy/production/DEPLOYMENT_AND_OPERATIONS_RUNBOOK.md` | Trung lập nhà cung cấp, zero secret, không tạo VPS/domain |
 | **Phase 7** | Security & Functional Final Verification | `PASS` | `docs/SEPAY_FINAL_VERIFICATION_REPORT.md` | 9/9 test suites PASS + 16/16 static security/config checks PASS; giữ nguyên `NOT VERIFIED` cho phần thiếu hạ tầng |
 | **Phase 8** | Final Production Readiness Gate (GO / CONDITIONAL GO / NO-GO) | `PASS` *(Verdict: CONDITIONAL GO)* | `docs/SEPAY_FINAL_PRODUCTION_READINESS.md` | Đánh giá đủ 16 tiêu chí; sẵn sàng bàn giao bước dựng hạ tầng Production & thử LIVE |
 | **Preflight** | Windows / Docker / Redis Environment Preflight (READ-ONLY) | `DONE` *(Khuyến nghị Phương án C)* | Cập nhật trực tiếp tại mục dưới | Win 10 Pro 2004 (`19041.264`), không Docker/WSL/Redis; khuyến nghị Linux Staging riêng |
-| **Phase 9** | GitHub Actions + Real Redis + Docker CI | `READY_FOR_PUSH` *(Workflow Validated / Run Pending)* | `.github/workflows/production-readiness.yml`, `tests/test_redis_session.js`, `docs/SEPAY_GITHUB_ACTIONS_VERIFICATION.md` | YAML PASS, local Part A 5/5 PASS; **BLOCKED ON GIT PUSH** để chạy thật Job A (Redis), Job B (Docker Build), Job C (Compose), Job D (Regression) trên GitHub Ubuntu runner |
+| **Phase 9** | GitHub Actions + Real Redis + Docker CI | `PASS` *(4/4 Jobs GREEN)* | `.github/workflows/production-readiness.yml`, `tests/test_redis_session.js`, `docs/SEPAY_GITHUB_ACTIONS_VERIFICATION.md` | Commit `e0e5e59`, Run `#49176974832`: Job A (Real Redis), Job B (Docker Build), Job C (Compose), Job D (Regression + Playwright E2E) đều `success` |
 
 ---
 
