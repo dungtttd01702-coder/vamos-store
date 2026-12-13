@@ -478,9 +478,9 @@ async function runSuite() {
     const invalidRevRes = await query(`
       SELECT COUNT(*) AS cnt 
       FROM orders 
-      WHERE order_status != 'COMPLETED' AND payment_status = 'PAID'
+      WHERE payment_method = 'COD' AND order_status != 'COMPLETED' AND payment_status = 'PAID'
     `);
-    assert(invalidRevRes.recordset[0].cnt === 0, 'ADMIN-09', 'Zero non-completed orders are marked as PAID (Strict COD rule enforced)');
+    assert(invalidRevRes.recordset[0].cnt === 0, 'ADMIN-09', 'Zero non-completed COD orders are marked as PAID (Strict COD rule enforced)');
 
     // -------------------------------------------------------------------------
     // SUITE 8: ADMIN CANCELLATION & INVENTORY RESTITUTION (ADMIN-02)

@@ -189,7 +189,7 @@ async function fetchSchemaCatalog(pool) {
 
 function assertCatalogParity(migCat, snapCat) {
   assert.deepStrictEqual(snapCat.tables, migCat.tables, 'Table lists must match across migration chain and snapshot');
-  assert.strictEqual(migCat.tables.length, 28, 'Schema must contain exactly 28 user tables after Migrations 001-008');
+  assert.strictEqual(migCat.tables.length, 29, 'Schema must contain exactly 29 user tables after Migrations 001-010');
 
   assert.deepStrictEqual(snapCat.columns, migCat.columns, 'All columns (type, length, precision, scale, nullability) must match');
   assert.deepStrictEqual(snapCat.defaults, migCat.defaults, 'All default constraints must match');
@@ -215,14 +215,14 @@ async function main() {
 
   try {
     // 1. Fresh Install vs mssql_schema.sql Parity
-    await asyncTest('PARITY-01: Fresh 001-009 migration chain matches 28-table mssql_schema.sql snapshot identically', async () => {
+    await asyncTest('PARITY-01: Fresh 001-010 migration chain matches 29-table mssql_schema.sql snapshot identically', async () => {
       await dropDatabaseIfExists(masterPool, PARITY_DB);
       await createEmptyDatabase(masterPool, UPGRADE_DB);
 
-      // Build DB1 strictly via migration runner (001..009)
+      // Build DB1 strictly via migration runner (001..010)
       const migResult = await init(PARITY_DB);
-      assert.strictEqual(migResult.totalTables, 28);
-      assert.strictEqual(migResult.appliedNow.length, 9);
+      assert.strictEqual(migResult.totalTables, 29);
+      assert.strictEqual(migResult.appliedNow.length, 10);
 
       // Build DB2 strictly via mssql_schema.sql snapshot
       const snapPool = await openTempPool(UPGRADE_DB);
@@ -245,11 +245,11 @@ async function main() {
           assert.deepStrictEqual(rulesB, rulesA, 'Seeded point_reward_rules must match identically');
           assert.strictEqual(rulesA.length, 6);
 
-          // Verify fresh DB recorded 9 non-null SHA-256 checksums, while snapshot recorded 9 NULL baseline entries
+          // Verify fresh DB recorded 10 non-null SHA-256 checksums, while snapshot recorded 10 NULL baseline entries
           const migRows = (await migPool.request().query('SELECT version, checksum FROM schema_migrations ORDER BY id')).recordset;
           const snapRows = (await snapPool.request().query('SELECT version, checksum FROM schema_migrations ORDER BY id')).recordset;
-          assert.strictEqual(migRows.length, 9);
-          assert.strictEqual(snapRows.length, 9);
+          assert.strictEqual(migRows.length, 10);
+          assert.strictEqual(snapRows.length, 10);
           assert.ok(migRows.every((r) => typeof r.checksum === 'string' && r.checksum.length === 64));
           assert.ok(snapRows.every((r) => r.checksum === null));
         } finally {
@@ -259,10 +259,10 @@ async function main() {
         await snapPool.close();
       }
 
-      // Running init() on snapshot-seeded DB skips 001..009 without re-applying or erroring
+      // Running init() on snapshot-seeded DB skips 001..010 without re-applying or erroring
       const postSnapInit = await init(UPGRADE_DB);
       assert.strictEqual(postSnapInit.appliedNow.length, 0);
-      assert.strictEqual(postSnapInit.legacyUnverified.length, 9);
+      assert.strictEqual(postSnapInit.legacyUnverified.length, 10);
     });
 
     // 2. Existing Pre-008 Upgrade Simulation (003 -> 004..009) & Data Preservation
@@ -323,10 +323,11 @@ async function main() {
         '006_vamos_club_expiration_and_tier_cycle',
         '007_vamos_club_true_free_shipping',
         '008_add_schema_migration_checksum',
-        '009_standardize_utc_timestamp_defaults'
+        '009_standardize_utc_timestamp_defaults',
+        '010_add_sepay_bank_transfer'
       ]);
 
-      // Verify data preservation, tracking states (001..007 NULL legacy/pre-008, 008-009 SHA-256), and final parity against PARITY_DB
+      // Verify data preservation, tracking states (001..007 NULL legacy/pre-008, 008-010 SHA-256), and final parity against PARITY_DB
       const postUpgPool = await openTempPool(UPGRADE_DB);
       const parityPool = await openTempPool(PARITY_DB);
       try {
@@ -335,7 +336,7 @@ async function main() {
         assert.strictEqual(Number(legacyOrder.shipping_discount_amount), 0);
 
         const rows = (await postUpgPool.request().query('SELECT version, checksum FROM schema_migrations ORDER BY id')).recordset;
-        assert.strictEqual(rows.length, 9);
+        assert.strictEqual(rows.length, 10);
         for (const r of rows.slice(0, 7)) {
           assert.strictEqual(r.checksum, null, `${r.version} executed before 008 must preserve NULL checksum`);
         }
@@ -345,10 +346,15 @@ async function main() {
         const expected009Hash = computeSha256(
           fs.readFileSync(path.resolve(__dirname, '../database/migrations/009_standardize_utc_timestamp_defaults.sql'))
         );
+        const expected010Hash = computeSha256(
+          fs.readFileSync(path.resolve(__dirname, '../database/migrations/010_add_sepay_bank_transfer.sql'))
+        );
         assert.strictEqual(rows[7].version, '008_add_schema_migration_checksum');
         assert.strictEqual(rows[7].checksum, expected008Hash);
         assert.strictEqual(rows[8].version, '009_standardize_utc_timestamp_defaults');
         assert.strictEqual(rows[8].checksum, expected009Hash);
+        assert.strictEqual(rows[9].version, '010_add_sepay_bank_transfer');
+        assert.strictEqual(rows[9].checksum, expected010Hash);
 
         const catPar = await fetchSchemaCatalog(parityPool);
         const catUpg = await fetchSchemaCatalog(postUpgPool);
@@ -373,8 +379,8 @@ async function main() {
         fs.copyFileSync(path.join(srcMigDir, f), path.join(tempMigDir, f));
       }
 
-      const mig010Path = path.join(tempMigDir, '010_temp_tx_rollback.sql');
-      fs.writeFileSync(mig010Path, [
+      const mig011Path = path.join(tempMigDir, '011_temp_tx_rollback.sql');
+      fs.writeFileSync(mig011Path, [
         'CREATE TABLE temp_mig_step1 (id INT PRIMARY KEY);',
         'GO',
         'CREATE TABLE temp_mig_step2 (id INT PRIMARY KEY, step1_id INT NOT NULL);',
@@ -394,7 +400,7 @@ async function main() {
             migrationsDir: tempMigDir,
             skipSeeds: true,
             _testFailHook: async (ctx) => {
-              if (ctx.version === '010_temp_tx_rollback' && ctx.stage === targetFailStage.stage && (targetFailStage.batchIndex === undefined || ctx.batchIndex === targetFailStage.batchIndex)) {
+              if (ctx.version === '011_temp_tx_rollback' && ctx.stage === targetFailStage.stage && (targetFailStage.batchIndex === undefined || ctx.batchIndex === targetFailStage.batchIndex)) {
                 throw new Error(`Injected failure at ${targetFailStage.stage}:${targetFailStage.batchIndex ?? 'track'}`);
               }
             }
@@ -407,7 +413,7 @@ async function main() {
           const checkRes = await checkPool.request().query(`
             SELECT OBJECT_ID('temp_mig_step1', 'U') AS t1,
                    OBJECT_ID('temp_mig_step2', 'U') AS t2,
-                   (SELECT COUNT(*) FROM schema_migrations WHERE version = '010_temp_tx_rollback') AS tracked
+                   (SELECT COUNT(*) FROM schema_migrations WHERE version = '011_temp_tx_rollback') AS tracked
           `);
           assert.strictEqual(checkRes.recordset[0].t1, null, 'Step 1 table must be rolled back');
           assert.strictEqual(checkRes.recordset[0].t2, null, 'Step 2 table must be rolled back');
@@ -417,12 +423,12 @@ async function main() {
         }
       }
 
-      // Retry cleanly without failure injection -> commits 010 + checksum
+      // Retry cleanly without failure injection -> commits 011 + checksum
       const okRes = await init(UPGRADE_DB, { migrationsDir: tempMigDir, skipSeeds: true });
-      assert.deepStrictEqual(okRes.appliedNow, ['010_temp_tx_rollback']);
+      assert.deepStrictEqual(okRes.appliedNow, ['011_temp_tx_rollback']);
 
-      // Tampering committed 010 file must trigger fail-closed checksum mismatch
-      fs.appendFileSync(mig010Path, '\n-- tampered\n', 'utf8');
+      // Tampering committed 011 file must trigger fail-closed checksum mismatch
+      fs.appendFileSync(mig011Path, '\n-- tampered\n', 'utf8');
       await assert.rejects(
         () => init(UPGRADE_DB, { migrationsDir: tempMigDir, skipSeeds: true }),
         /MIGRATION CHECKSUM MISMATCH/
@@ -444,9 +450,9 @@ async function main() {
       const res2 = settled[1].value;
 
       const totalApplied = res1.appliedNow.length + res2.appliedNow.length;
-      assert.strictEqual(totalApplied, 9, 'Across concurrent runners, exactly 9 migrations apply once total');
-      assert.strictEqual(res1.totalTables, 28);
-      assert.strictEqual(res2.totalTables, 28);
+      assert.strictEqual(totalApplied, 10, 'Across concurrent runners, exactly 10 migrations apply once total');
+      assert.strictEqual(res1.totalTables, 29);
+      assert.strictEqual(res2.totalTables, 29);
 
       // Hold exclusive session lock on UPGRADE_DB and verify second runner times out cleanly
       const lockHolderPool = await openTempPool(UPGRADE_DB);

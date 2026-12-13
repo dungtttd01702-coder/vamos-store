@@ -1,4 +1,5 @@
 const orderService = require('../services/order.service');
+const sepayService = require('../services/sepay.service');
 const { query } = require('../config/database');
 const { isValidFullName, isValidPhone } = require('../utils/validator');
 const { voucherLimiter } = require('../middlewares/rateLimit.middleware');
@@ -51,7 +52,7 @@ class CheckoutController {
       const defaultAddr = addresses.find(a => a.is_default) || (addresses.length > 0 ? addresses[0] : null);
 
       res.render('pages/checkout/index', {
-        title: 'Thanh Toán Đơn Hàng COD | VAMOS STORE',
+        title: 'Thanh Toán Đơn Hàng | VAMOS STORE',
         items,
         subtotal,
         shippingFee,
@@ -62,6 +63,7 @@ class CheckoutController {
           recipientName: defaultAddr ? defaultAddr.recipient_name : (user.full_name || ''),
           recipientPhone: defaultAddr ? (defaultAddr.phone || defaultAddr.phone_number) : (user.phone || ''),
           deliveryAddress: defaultAddr ? `${defaultAddr.detail_address || defaultAddr.address_line}, ${defaultAddr.ward}, ${defaultAddr.district}, ${defaultAddr.province}` : '',
+          paymentMethod: 'COD',
         },
       });
     } catch (error) {
@@ -90,7 +92,13 @@ class CheckoutController {
         full_address,
         customer_note,
         voucher_code,
+        payment_method,
       } = req.body;
+
+      const paymentMethod = payment_method ? String(payment_method).trim().toUpperCase() : 'COD';
+      if (!['COD', 'BANK_TRANSFER'].includes(paymentMethod)) {
+        throw new Error('Phương thức thanh toán không hợp lệ. Vui lòng chọn COD hoặc chuyển khoản ngân hàng.');
+      }
 
       // Construct address
       let deliveryAddress = full_address ? full_address.trim() : '';
@@ -100,7 +108,7 @@ class CheckoutController {
       }
 
       if (!recipient_name || !recipient_phone || !deliveryAddress) {
-        throw new Error('Vui lòng điền đầy đủ họ tên, số điện thoại và địa chỉ giao hàng nhận COD.');
+        throw new Error('Vui lòng điền đầy đủ họ tên, số điện thoại và địa chỉ giao hàng.');
       }
 
       if (!isValidFullName(recipient_name)) {
@@ -119,13 +127,14 @@ class CheckoutController {
       }
 
       // Execute transaction
-      const order = await orderService.createCodOrder({
+      const order = await orderService.createOrder({
         userId: user.id,
         recipientName: recipient_name.trim(),
         recipientPhone: recipient_phone.trim(),
         deliveryAddress: deliveryAddress.trim(),
         customerNote: customer_note ? customer_note.trim() : '',
         voucherCode: codeTrimmed,
+        paymentMethod,
       });
 
       // Clear session cart count & reset rate limiter on success
@@ -134,7 +143,10 @@ class CheckoutController {
       }
       req.session.cartCount = 0;
 
-      res.redirect(`/checkout/success/${order.id}`);
+      if (order.paymentMethod === 'BANK_TRANSFER') {
+        return res.redirect(`/checkout/payment/${order.id}`);
+      }
+      return res.redirect(`/checkout/success/${order.id}`);
     } catch (error) {
       if (req.body?.voucher_code && error.message && error.message.includes('Mã giảm giá')) {
         const clientKey = `${req.ip || '127.0.0.1'}_${req.session?.user?.id || 'guest'}`;
@@ -171,7 +183,7 @@ class CheckoutController {
         const addresses = addrRes.recordset || [];
 
         return res.render('pages/checkout/index', {
-          title: 'Thanh Toán Đơn Hàng COD | VAMOS STORE',
+          title: 'Thanh Toán Đơn Hàng | VAMOS STORE',
           items,
           subtotal,
           shippingFee,
@@ -184,6 +196,7 @@ class CheckoutController {
             deliveryAddress: req.body?.full_address || req.body?.detail_address || '',
             voucherCode: req.body?.voucher_code || '',
             customerNote: req.body?.customer_note || '',
+            paymentMethod: req.body?.payment_method === 'BANK_TRANSFER' ? 'BANK_TRANSFER' : 'COD',
           },
         });
       } catch (innerErr) {
@@ -243,6 +256,72 @@ class CheckoutController {
         success: false,
         message: error.message || 'Không thể áp dụng mã voucher này.',
       });
+    }
+  }
+
+  /**
+   * Bank Transfer (SePay VietQR) Payment Page
+   * GET /checkout/payment/:orderId
+   */
+  async getPayment(req, res, next) {
+    try {
+      const user = req.session?.user;
+      const orderId = Number.parseInt(req.params.orderId, 10);
+      if (!Number.isInteger(orderId) || orderId <= 0) {
+        const err = new Error('Không tìm thấy thông tin đơn hàng này.');
+        err.status = 404;
+        return next(err);
+      }
+
+      const order = await orderService.getOrderDetails(orderId, user ? user.id : null);
+      if (!order) {
+        const err = new Error('Không tìm thấy thông tin đơn hàng này.');
+        err.status = 404;
+        return next(err);
+      }
+
+      if (order.payment_method !== 'BANK_TRANSFER') {
+        return res.redirect(`/checkout/success/${order.id}`);
+      }
+
+      const nowRes = await query('SELECT SYSUTCDATETIME() AS db_now');
+      const dbNow = nowRes.recordset[0]?.db_now || new Date();
+      const payment = sepayService.buildPaymentInstructions(order, dbNow);
+      return res.render('pages/checkout/payment', {
+        title: `Thanh Toán Chuyển Khoản - #${order.order_code} | VAMOS STORE`,
+        order,
+        payment,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Read-only Payment Status Polling API (owner-only)
+   * GET /checkout/payment/:orderId/status
+   */
+  async getPaymentStatus(req, res) {
+    try {
+      const user = req.session?.user;
+      if (!user) {
+        return res.status(401).json({ success: false, message: 'Vui lòng đăng nhập để kiểm tra trạng thái thanh toán.' });
+      }
+
+      const orderId = Number.parseInt(req.params.orderId, 10);
+      if (!Number.isInteger(orderId) || orderId <= 0) {
+        return res.status(400).json({ success: false, message: 'Mã đơn hàng không hợp lệ.' });
+      }
+
+      const status = await sepayService.getPaymentStatus(orderId, user.id);
+      if (!status) {
+        return res.status(404).json({ success: false, message: 'Không tìm thấy đơn hàng.' });
+      }
+
+      res.set('Cache-Control', 'no-store');
+      return res.json({ success: true, data: status });
+    } catch (error) {
+      return res.status(500).json({ success: false, message: 'Không thể kiểm tra trạng thái thanh toán lúc này.' });
     }
   }
 

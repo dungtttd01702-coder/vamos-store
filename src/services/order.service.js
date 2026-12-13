@@ -1,5 +1,7 @@
 const { sql, getPool, query } = require('../config/database');
+const config = require('../config/app.config');
 const loyaltyService = require('./loyalty.service');
+const sepayService = require('./sepay.service');
 const { getVietnameseOrderDatePrefix } = require('../utils/dateTime');
 
 /**
@@ -193,9 +195,17 @@ class OrderService {
   }
 
   /**
-   * Create COD Order inside Atomic Transaction with Row Locks & Stock Deduction
+   * Create COD Order (backward-compatible entry point; behaviour unchanged).
    */
-  async createCodOrder({
+  async createCodOrder(args) {
+    return this.createOrder({ ...args, paymentMethod: 'COD' });
+  }
+
+  /**
+   * Create Order (COD or BANK_TRANSFER) inside one Atomic Transaction with Row Locks & Stock Deduction.
+   * BANK_TRANSFER orders start UNPAID/PENDING and carry a unique payment_code; PAID is set ONLY by the SePay webhook.
+   */
+  async createOrder({
     userId,
     recipientName,
     recipientPhone,
@@ -203,9 +213,13 @@ class OrderService {
     customerNote = '',
     voucherCode = null,
     shippingFeeOverride = undefined,
+    paymentMethod = 'COD',
   }) {
     if (!userId) {
       throw new Error('Yêu cầu định danh khách hàng (userId required).');
+    }
+    if (paymentMethod !== 'COD' && paymentMethod !== 'BANK_TRANSFER') {
+      throw new Error('Phương thức thanh toán không hợp lệ.');
     }
     if (!recipientName || !recipientPhone || !deliveryAddress) {
       throw new Error('Vui lòng cung cấp đầy đủ họ tên, số điện thoại và địa chỉ giao hàng.');
@@ -360,6 +374,9 @@ class OrderService {
       }
 
       // 5. Insert into orders table (Preserve recipient, address, product discount, and shipping discount snapshots)
+      const paymentCode = paymentMethod === 'BANK_TRANSFER'
+        ? await sepayService.generatePaymentCode(transaction)
+        : null;
       const orderReq = new sql.Request(transaction);
       orderReq.input('orderCode', orderCode);
       orderReq.input('userId', userId);
@@ -373,7 +390,8 @@ class OrderService {
       orderReq.input('total', totalAmount);
       orderReq.input('voucherId', voucherId);
       orderReq.input('vouchCode', appliedVoucherCode);
-      orderReq.input('payMethod', 'COD');
+      orderReq.input('payMethod', paymentMethod);
+      orderReq.input('payCode', paymentCode);
       orderReq.input('payStatus', 'UNPAID');
       orderReq.input('orderStatus', 'PENDING');
       orderReq.input('note', customerNote || '');
@@ -383,14 +401,14 @@ class OrderService {
           order_code, user_id, recipient_name_snapshot, recipient_phone_snapshot,
           delivery_address_snapshot, subtotal, discount_amount, shipping_fee,
           shipping_discount_amount, total_amount, voucher_id, voucher_code_snapshot, payment_method,
-          payment_status, order_status, customer_note
+          payment_code, payment_status, order_status, customer_note
         )
         OUTPUT INSERTED.id, INSERTED.order_code
         VALUES (
           @orderCode, @userId, @recName, @recPhone,
           @address, @subtotal, @discount, @shipFee,
           @shipDiscount, @total, @voucherId, @vouchCode, @payMethod,
-          @payStatus, @orderStatus, @note
+          @payCode, @payStatus, @orderStatus, @note
         )
       `);
 
@@ -447,7 +465,12 @@ class OrderService {
       const histReq = new sql.Request(transaction);
       histReq.input('orderId', orderId);
       histReq.input('userId', userId);
-      histReq.input('note', 'Khách hàng đặt hàng COD thành công qua website.');
+      histReq.input(
+        'note',
+        paymentMethod === 'BANK_TRANSFER'
+          ? `Khách hàng đặt hàng chuyển khoản SePay (mã thanh toán ${paymentCode}), chờ thanh toán.`
+          : 'Khách hàng đặt hàng COD thành công qua website.'
+      );
       await histReq.query(`
         INSERT INTO order_status_histories (order_id, changed_by, previous_status, new_status, note)
         VALUES (@orderId, @userId, NULL, 'PENDING', @note)
@@ -472,6 +495,8 @@ class OrderService {
         discountAmount,
         shippingDiscountAmount,
         totalAmount,
+        paymentMethod,
+        paymentCode,
       };
     } catch (err) {
       await transaction.rollback();
@@ -579,6 +604,15 @@ class OrderService {
   }
 
   /**
+   * Guard: a PAID BANK_TRANSFER order must not be cancelled (and its stock restored) without a refund process.
+   */
+  _assertNotPaidBankTransfer(order) {
+    if (order.payment_method === 'BANK_TRANSFER' && order.payment_status === 'PAID') {
+      throw new Error(`Đơn hàng #${order.order_code} đã được thanh toán chuyển khoản nên không thể hủy theo luồng thông thường. Vui lòng liên hệ bộ phận hỗ trợ để được hoàn tiền.`);
+    }
+  }
+
+  /**
    * Cancel Order by Customer (Allowed ONLY when order_status = 'PENDING')
    */
   async cancelOrder(orderId, userId, reason = '') {
@@ -592,7 +626,7 @@ class OrderService {
       orderReq.input('orderId', orderId);
       orderReq.input('userId', userId);
       const orderRes = await orderReq.query(`
-        SELECT id, order_code, order_status, payment_status
+        SELECT id, order_code, order_status, payment_status, payment_method
         FROM orders WITH (UPDLOCK, ROWLOCK)
         WHERE id = @orderId AND user_id = @userId
       `);
@@ -602,6 +636,9 @@ class OrderService {
       }
 
       const order = orderRes.recordset[0];
+
+      // Paid bank-transfer orders cannot be cancelled here: no refund workflow exists yet.
+      this._assertNotPaidBankTransfer(order);
 
       // Anti Double Restitution: Check if already CANCELLED
       if (order.order_status === 'CANCELLED') {
@@ -628,6 +665,149 @@ class OrderService {
       await transaction.rollback();
       throw err;
     }
+  }
+
+  /**
+   * Atomically expire a single overdue UNPAID BANK_TRANSFER order.
+   * Reuses _executeCancellation() inside a SQL transaction with UPDLOCK/ROWLOCK
+   * so stock, inventory_transactions, voucher_usages, vouchers.used_count,
+   * voucher_redemptions, and order_status_histories are restored exactly once.
+   * Uses order.user_id for changed_by / inventory user_id (FK-valid, no fake user ID)
+   * with explicit [SYSTEM] audit note.
+   */
+  async expireSingleBankTransferOrder(orderId, options = {}) {
+    const expireMinutes = Number.isInteger(options.expireMinutes) && options.expireMinutes >= 1
+      ? options.expireMinutes
+      : config.sepay.paymentExpireMinutes;
+    const pool = options.pool || await getPool();
+    const transaction = new sql.Transaction(pool);
+    await transaction.begin();
+
+    try {
+      const nowReq = new sql.Request(transaction);
+      const dbNow = options.nowUtc instanceof Date
+        ? options.nowUtc
+        : (await nowReq.query('SELECT SYSUTCDATETIME() AS db_now')).recordset[0].db_now;
+
+      const lockReq = new sql.Request(transaction);
+      lockReq.input('orderId', sql.Int, orderId);
+      const lockRes = await lockReq.query(`
+        SELECT id, order_code, user_id, payment_method, payment_status, order_status, created_at
+        FROM orders WITH (UPDLOCK, ROWLOCK)
+        WHERE id = @orderId
+      `);
+
+      if (lockRes.recordset.length === 0) {
+        await transaction.commit();
+        return { expired: false, skipped: true, reason: 'ORDER_NOT_FOUND' };
+      }
+
+      const order = lockRes.recordset[0];
+      if (order.payment_method !== 'BANK_TRANSFER') {
+        await transaction.commit();
+        return { expired: false, skipped: true, reason: 'NOT_BANK_TRANSFER' };
+      }
+      if (order.payment_status !== 'UNPAID') {
+        await transaction.commit();
+        return { expired: false, skipped: true, reason: 'ALREADY_PAID' };
+      }
+      if (order.order_status !== 'PENDING') {
+        await transaction.commit();
+        return { expired: false, skipped: true, reason: `STATUS_${order.order_status}` };
+      }
+
+      const createdAtMs = new Date(order.created_at).getTime();
+      const expiresAtMs = createdAtMs + expireMinutes * 60 * 1000;
+      const nowMs = new Date(dbNow).getTime();
+      if (nowMs < expiresAtMs) {
+        await transaction.commit();
+        return { expired: false, skipped: true, reason: 'NOT_YET_EXPIRED' };
+      }
+
+      await this._executeCancellation(transaction, {
+        orderId: order.id,
+        orderCode: order.order_code,
+        actorId: order.user_id,
+        previousStatus: order.order_status,
+        cancelReason: `[SYSTEM] Hoàn tồn kho do đơn chuyển khoản SePay hết hạn thanh toán (#${order.order_code})`,
+        note: `[SYSTEM] Tự động hủy đơn do quá thời hạn thanh toán chuyển khoản SePay (${expireMinutes} phút). Đã hoàn tồn kho và giải phóng voucher.`,
+      });
+
+      if (options.testHooks && typeof options.testHooks.beforeCommit === 'function') {
+        await options.testHooks.beforeCommit(order);
+      }
+
+      await transaction.commit();
+      return { expired: true, skipped: false, orderId: order.id, orderCode: order.order_code };
+    } catch (err) {
+      try {
+        await transaction.rollback();
+      } catch (_) {}
+      throw err;
+    }
+  }
+
+  /**
+   * Scan and expire all overdue UNPAID PENDING BANK_TRANSFER orders based strictly on DB timestamps.
+   */
+  async expireOverdueBankTransferOrders(options = {}) {
+    const expireMinutes = Number.isInteger(options.expireMinutes) && options.expireMinutes >= 1
+      ? options.expireMinutes
+      : config.sepay.paymentExpireMinutes;
+    const limit = Number.isInteger(options.limit) && options.limit >= 1 ? options.limit : 100;
+    const pool = options.pool || await getPool();
+
+    const nowReq = pool.request();
+    const dbNow = options.nowUtc instanceof Date
+      ? options.nowUtc
+      : (await nowReq.query('SELECT SYSUTCDATETIME() AS db_now')).recordset[0].db_now;
+
+    const scanReq = pool.request();
+    scanReq.input('limit', sql.Int, limit);
+    scanReq.input('expireMinutes', sql.Int, expireMinutes);
+    scanReq.input('dbNow', sql.DateTime2, new Date(dbNow));
+    const dueRes = await scanReq.query(`
+      SELECT TOP (@limit) id
+      FROM orders
+      WHERE payment_method = 'BANK_TRANSFER'
+        AND payment_status = 'UNPAID'
+        AND order_status = 'PENDING'
+        AND DATEADD(MINUTE, @expireMinutes, created_at) <= @dbNow
+      ORDER BY created_at ASC, id ASC
+    `);
+
+    let expiredCount = 0;
+    let skippedCount = 0;
+    const failed = [];
+    const expiredOrderIds = [];
+
+    for (const row of dueRes.recordset) {
+      try {
+        const res = await this.expireSingleBankTransferOrder(row.id, {
+          expireMinutes,
+          nowUtc: new Date(dbNow),
+          pool,
+          testHooks: options.testHooks,
+        });
+        if (res.expired) {
+          expiredCount++;
+          expiredOrderIds.push(row.id);
+        } else {
+          skippedCount++;
+        }
+      } catch (err) {
+        failed.push({ orderId: row.id, message: err.message });
+      }
+    }
+
+    return {
+      scannedCount: dueRes.recordset.length,
+      expiredCount,
+      skippedCount,
+      failedCount: failed.length,
+      expiredOrderIds,
+      failed,
+    };
   }
 
   /**
@@ -663,7 +843,7 @@ class OrderService {
       const orderReq = new sql.Request(transaction);
       orderReq.input('orderId', orderId);
       const orderRes = await orderReq.query(`
-        SELECT id, order_code, user_id, order_status, payment_status, subtotal, discount_amount, shipping_fee, shipping_discount_amount, total_amount
+        SELECT id, order_code, user_id, order_status, payment_status, payment_method, subtotal, discount_amount, shipping_fee, shipping_discount_amount, total_amount
         FROM orders WITH (UPDLOCK, ROWLOCK)
         WHERE id = @orderId
       `);
@@ -689,6 +869,7 @@ class OrderService {
 
       // 4. Handle CANCELLED (Restores inventory & logs audit)
       if (newStatus === 'CANCELLED') {
+        this._assertNotPaidBankTransfer(currentOrder);
         await this._executeCancellation(transaction, {
           orderId: currentOrder.id,
           orderCode: currentOrder.order_code,
@@ -702,9 +883,13 @@ class OrderService {
         return { id: orderId, oldStatus, newStatus: 'CANCELLED', paymentStatus: currentOrder.payment_status };
       }
 
-      // 5. COD Payment Rule: payment_status = 'PAID' ONLY when order_status = 'COMPLETED'
+      // 5. Payment Rule: COD => PAID only when COMPLETED. BANK_TRANSFER => PAID is set ONLY by the SePay webhook,
+      //    so an unpaid bank-transfer order can never be completed (and never counted as revenue).
       let newPaymentStatus = currentOrder.payment_status;
       if (newStatus === 'COMPLETED') {
+        if (currentOrder.payment_method === 'BANK_TRANSFER' && currentOrder.payment_status !== 'PAID') {
+          throw new Error(`Đơn hàng chuyển khoản #${currentOrder.order_code} chưa được thanh toán (UNPAID), không thể chuyển sang COMPLETED.`);
+        }
         newPaymentStatus = 'PAID';
 
         // 5b. VAMOS Club Loyalty: Award 3% purchase points on eligible merchandise amount (subtotal - discount)

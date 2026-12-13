@@ -29,10 +29,22 @@ block content
           span.font-bold.text-orange-600= order.order_status === 'PENDING' ? 'Chờ xác nhận (PENDING)' : order.order_status
         .flex.justify-between
           span.text-gray-500 Phương thức thanh toán:
-          span.font-bold.text-vamos-dark= 'COD (Thanh toán khi nhận hàng)'
+          if order.payment_method === 'BANK_TRANSFER'
+            span.font-bold.text-vamos-dark Chuyển khoản ngân hàng (SePay)
+          else
+            span.font-bold.text-vamos-dark COD (Thanh toán khi nhận hàng)
+        if order.payment_method === 'BANK_TRANSFER' && order.payment_code
+          .flex.justify-between
+            span.text-gray-500 Mã thanh toán:
+            span.font-black.text-vamos-red(style="font-family:'Space Grotesk',sans-serif")= order.payment_code
         .flex.justify-between
           span.text-gray-500 Trạng thái thanh toán:
-          span.font-bold.text-gray-600= order.payment_status === 'UNPAID' ? 'Chưa thanh toán (Trả khi nhận hàng)' : order.payment_status
+          if order.payment_status === 'PAID'
+            span.font-bold.text-emerald-600 Đã thanh toán (PAID)
+          else if order.payment_method === 'BANK_TRANSFER'
+            span.font-bold.text-amber-600 Chờ thanh toán chuyển khoản (UNPAID)
+          else
+            span.font-bold.text-gray-600 Chưa thanh toán (Trả khi nhận hàng)
 
       //- Delivery Info
       .border-t.border-gray-100.py-4.space-y-1.text-xs.mb-4
@@ -83,15 +95,29 @@ block content
               span Giảm phí vận chuyển (Voucher):
               span.font-bold= `-${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(order.shipping_discount_amount)}`
           .border-t.border-gray-100.pt-2.flex.justify-between.items-baseline.text-sm
-            span.font-bold.text-vamos-dark Tổng thanh toán COD:
+            span.font-bold.text-vamos-dark= order.payment_method === 'BANK_TRANSFER' ? 'Tổng thanh toán:' : 'Tổng thanh toán COD:'
             span.text-xl.font-black.text-vamos-red(style="font-family:'Space Grotesk',sans-serif")
               = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(order.total_amount)
 
       //- Reminders & CTA
-      .p-4.rounded-vamos-lg.bg-orange-50.border.border-orange-200.text-xs.text-orange-800.mb-6
-        p.font-bold 📌 Lưu ý nhận hàng:
-        p.mt-1
-          | Quý khách vui lòng để ý điện thoại khi nhân viên giao hàng liên hệ. Quý khách được quyền kiểm tra hàng trước khi thanh toán tiền mặt đúng với số tiền trên hóa đơn.
+      if order.payment_method === 'BANK_TRANSFER' && order.payment_status === 'PAID'
+        .p-4.rounded-vamos-lg.bg-emerald-50.border.border-emerald-200.text-xs.text-emerald-800.mb-6
+          p.font-bold ✓ Thanh toán chuyển khoản đã được xác nhận:
+          p.mt-1
+            | Hệ thống đã ghi nhận thanh toán cho đơn hàng của bạn. VAMOS STORE sẽ sớm xác nhận và giao hàng đến địa chỉ đã đăng ký.
+      else if order.payment_method === 'BANK_TRANSFER'
+        .p-4.rounded-vamos-lg.bg-amber-50.border.border-amber-200.text-xs.text-amber-900.mb-6
+          p.font-bold 📌 Đơn hàng đang chờ thanh toán chuyển khoản:
+          p.mt-1
+            | Vui lòng hoàn tất chuyển khoản theo mã QR SePay để hệ thống tự động xác nhận thanh toán cho đơn hàng.
+          if order.order_status !== 'CANCELLED'
+            a.inline-block.mt-3.px-4.py-2.bg-vamos-red.text-white.font-bold.rounded-lg.text-xs(href=`/checkout/payment/${order.id}`)
+              | Mở Lại Trang Mã QR Thanh Toán →
+      else
+        .p-4.rounded-vamos-lg.bg-orange-50.border.border-orange-200.text-xs.text-orange-800.mb-6
+          p.font-bold 📌 Lưu ý nhận hàng:
+          p.mt-1
+            | Quý khách vui lòng để ý điện thoại khi nhân viên giao hàng liên hệ. Quý khách được quyền kiểm tra hàng trước khi thanh toán tiền mặt đúng với số tiền trên hóa đơn.
 
       .flex.flex-col.gap-3(class="sm:flex-row")
         a.flex-1.btn-primary.text-xs.py-3.text-center(href="/account/orders")

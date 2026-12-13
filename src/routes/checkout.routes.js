@@ -7,6 +7,8 @@ const { requireCustomer } = require('../middlewares/auth.middleware');
 router.get('/', requireCustomer, checkoutController.getCheckout);
 router.post('/', requireCustomer, checkoutController.postCheckout);
 router.post('/apply-voucher', requireCustomer, checkoutController.postApplyVoucher);
+router.get('/payment/:orderId', requireCustomer, checkoutController.getPayment);
+router.get('/payment/:orderId/status', requireCustomer, checkoutController.getPaymentStatus);
 router.get('/success/:orderId', requireCustomer, checkoutController.getSuccess);
 
 module.exports = router;

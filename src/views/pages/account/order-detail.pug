@@ -44,13 +44,17 @@ block content
                 = `Đặt ngày: ${fmtVnDateTime(order.created_at)}`
 
             //- Status Badge & Cancel Button
-            .flex.items-center.gap-3
+            .flex.items-center.gap-3.flex-wrap
               if order.order_status === 'PENDING'
                 span.px-3.py-1.rounded-full.text-xs.font-bold.bg-orange-100.text-orange-700 Chờ xác nhận
-                form(action=`/account/orders/${order.id}/cancel` method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không? Tồn kho sẽ được tự động hoàn lại.')")
-                  input(type="hidden" name="_csrf" value=csrfToken)
-                  button.btn-outline-red.text-xs.py-2.px-4(type="submit")
-                    | Hủy Đơn Hàng
+                if order.payment_method === 'BANK_TRANSFER' && order.payment_status === 'UNPAID'
+                  a.btn-primary.text-xs.py-2.px-4(href=`/checkout/payment/${order.id}`)
+                    | Thanh Toán QR
+                if !(order.payment_method === 'BANK_TRANSFER' && order.payment_status === 'PAID')
+                  form(action=`/account/orders/${order.id}/cancel` method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không? Tồn kho sẽ được tự động hoàn lại.')")
+                    input(type="hidden" name="_csrf" value=csrfToken)
+                    button.btn-outline-red.text-xs.py-2.px-4(type="submit")
+                      | Hủy Đơn Hàng
               else if order.order_status === 'CONFIRMED'
                 span.px-3.py-1.rounded-full.text-xs.font-bold.bg-blue-100.text-blue-700 Đã xác nhận
               else if order.order_status === 'PROCESSING'
@@ -113,13 +117,24 @@ block content
             div
               h3.text-xs.font-bold.text-vamos-dark.uppercase.tracking-wider.mb-2 HÌNH THỨC THANH TOÁN
               .text-xs.text-gray-600.space-y-1
-                p.font-bold.text-vamos-dark COD – Tiền mặt khi nhận hàng
+                if order.payment_method === 'BANK_TRANSFER'
+                  p.font-bold.text-vamos-dark Chuyển khoản ngân hàng (SePay)
+                  if order.payment_code
+                    p
+                      span Mã thanh toán:&nbsp;
+                      span.font-bold.text-vamos-red(style="font-family:'Space Grotesk',sans-serif")= order.payment_code
+                else
+                  p.font-bold.text-vamos-dark COD – Tiền mặt khi nhận hàng
                 p
                   span Trạng thái:&nbsp;
-                  if order.payment_status === 'UNPAID'
-                    span.font-semibold.text-orange-600 Chưa thanh toán (Trả khi nhận hàng)
-                  else
+                  if order.payment_status === 'PAID'
                     span.font-semibold.text-green-600 Đã thanh toán
+                  else if order.payment_method === 'BANK_TRANSFER'
+                    span.font-semibold.text-orange-600 Chưa thanh toán (Chờ chuyển khoản)
+                  else
+                    span.font-semibold.text-orange-600 Chưa thanh toán (Trả khi nhận hàng)
+                if order.payment_method === 'BANK_TRANSFER' && order.payment_status === 'PAID'
+                  p.text-gray-400.italic Đơn chuyển khoản đã thanh toán cần liên hệ CSKH nếu cần hoàn tiền/hủy đơn.
 
           //- Ordered Items Table
           .py-6.border-b.border-gray-100
@@ -154,7 +169,7 @@ block content
                 span Giảm phí vận chuyển (Voucher):
                 span.font-bold= `-${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(order.shipping_discount_amount)}`
             .border-t.border-gray-200.pt-2.flex.justify-between.items-baseline.text-sm
-              span.font-bold.text-vamos-dark Tổng thanh toán COD:
+              span.font-bold.text-vamos-dark= order.payment_method === 'BANK_TRANSFER' ? 'Tổng thanh toán:' : 'Tổng thanh toán COD:'
               span.text-xl.font-black.text-vamos-red(style="font-family:'Space Grotesk',sans-serif")
                 = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(order.total_amount)
 

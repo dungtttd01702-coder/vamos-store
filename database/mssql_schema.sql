@@ -318,7 +318,7 @@ BEGIN
         total_amount DECIMAL(12, 0) NOT NULL CHECK (total_amount >= 0),
         voucher_id INT NULL,
         voucher_code_snapshot NVARCHAR(50) NULL,
-        payment_method NVARCHAR(20) NOT NULL DEFAULT 'COD' CHECK (payment_method IN ('COD')),
+        payment_method NVARCHAR(20) NOT NULL DEFAULT 'COD',
         payment_status NVARCHAR(20) NOT NULL DEFAULT 'UNPAID' CHECK (payment_status IN ('UNPAID', 'PAID')),
         order_status NVARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (order_status IN ('PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPING', 'COMPLETED', 'CANCELLED')),
         customer_note NVARCHAR(500) NULL,
@@ -326,11 +326,22 @@ BEGIN
         created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
         updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
         shipping_discount_amount DECIMAL(12, 0) NOT NULL CONSTRAINT df_orders_shipping_discount_amount DEFAULT 0,
+        payment_code NVARCHAR(32) NULL,
+        CONSTRAINT chk_orders_payment_method CHECK (payment_method IN ('COD', 'BANK_TRANSFER')),
+        CONSTRAINT chk_orders_payment_code_required CHECK (payment_method <> 'BANK_TRANSFER' OR payment_code IS NOT NULL),
         CONSTRAINT chk_orders_shipping_discount_non_negative CHECK (shipping_discount_amount >= 0),
         CONSTRAINT chk_orders_shipping_discount_cap CHECK (shipping_discount_amount <= shipping_fee),
         CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id),
         CONSTRAINT fk_orders_voucher FOREIGN KEY (voucher_id) REFERENCES vouchers(id) ON DELETE SET NULL
     );
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'uq_orders_payment_code' AND object_id = OBJECT_ID('orders'))
+BEGIN
+    CREATE UNIQUE NONCLUSTERED INDEX uq_orders_payment_code
+    ON orders (payment_code)
+    WHERE payment_code IS NOT NULL;
 END
 GO
 
@@ -728,6 +739,53 @@ END
 GO
 
 -- =============================================================================
+-- 27b. BẢNG sepay_transactions: Sổ đối soát giao dịch webhook SePay (Migration 010)
+-- =============================================================================
+IF OBJECT_ID('sepay_transactions', 'U') IS NULL
+BEGIN
+    CREATE TABLE sepay_transactions (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        sepay_transaction_id BIGINT NOT NULL,
+        order_id INT NULL,
+        gateway NVARCHAR(100) NULL,
+        account_number NVARCHAR(50) NULL,
+        payment_code NVARCHAR(64) NULL,
+        transfer_type NVARCHAR(10) NULL,
+        transfer_amount DECIMAL(15, 0) NULL,
+        reference_code NVARCHAR(100) NULL,
+        transaction_date DATETIME2 NULL,
+        raw_payload NVARCHAR(MAX) NOT NULL,
+        processing_status NVARCHAR(20) NOT NULL,
+        rejection_reason NVARCHAR(255) NULL,
+        created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT uq_sepay_transactions_txn_id UNIQUE (sepay_transaction_id),
+        CONSTRAINT chk_sepay_transactions_status CHECK (processing_status IN ('PROCESSED', 'REJECTED', 'IGNORED')),
+        CONSTRAINT fk_sepay_transactions_order FOREIGN KEY (order_id) REFERENCES orders(id)
+    );
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_sepay_transactions_order' AND object_id = OBJECT_ID('sepay_transactions'))
+BEGIN
+    CREATE NONCLUSTERED INDEX ix_sepay_transactions_order ON sepay_transactions (order_id);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_sepay_transactions_payment_code' AND object_id = OBJECT_ID('sepay_transactions'))
+BEGIN
+    CREATE NONCLUSTERED INDEX ix_sepay_transactions_payment_code ON sepay_transactions (payment_code);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'uq_sepay_transactions_order_processed' AND object_id = OBJECT_ID('sepay_transactions'))
+BEGIN
+    CREATE UNIQUE NONCLUSTERED INDEX uq_sepay_transactions_order_processed
+    ON sepay_transactions (order_id)
+    WHERE processing_status = 'PROCESSED';
+END
+GO
+
+-- =============================================================================
 -- 28. SEED DỮ LIỆU CHUẨN (POINT_REWARD_RULES & BASELINE SCHEMA_MIGRATIONS)
 -- =============================================================================
 IF NOT EXISTS (SELECT 1 FROM point_reward_rules)
@@ -756,6 +814,7 @@ GO
     UNION ALL SELECT '007_vamos_club_true_free_shipping', N'Baseline snapshot synced to 007_vamos_club_true_free_shipping.sql'
     UNION ALL SELECT '008_add_schema_migration_checksum', N'Baseline snapshot synced to 008_add_schema_migration_checksum.sql'
     UNION ALL SELECT '009_standardize_utc_timestamp_defaults', N'Baseline snapshot synced to 009_standardize_utc_timestamp_defaults.sql'
+    UNION ALL SELECT '010_add_sepay_bank_transfer', N'Baseline snapshot synced to 010_add_sepay_bank_transfer.sql'
 )
 INSERT INTO schema_migrations (version, description, checksum)
 SELECT sv.version, sv.description, NULL

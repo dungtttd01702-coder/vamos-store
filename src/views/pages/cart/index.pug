@@ -170,7 +170,7 @@ block content
                 button.bg-slate-900.text-white.px-4.rounded-lg.font-bold.text-xs.uppercase.tracking-wider.transition-colors.shrink-0(
                   class="py-2.5 hover:bg-slate-800"
                   type="button"
-                  onclick="window.showToast ? window.showToast('Mã voucher sẽ được tính tại bước thanh toán COD!', 'success') : null"
+                  onclick="window.showToast ? window.showToast('Mã voucher sẽ được tính tại bước thanh toán!', 'success') : null"
                 )
                   | ÁP DỤNG
 
@@ -181,7 +181,7 @@ block content
                 span.font-semibold.text-slate-800(style="font-family:'Space Grotesk',sans-serif")
                   = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(subtotal)
               .flex.justify-between.items-center.text-slate-600
-                span Phí vận chuyển COD:
+                span Phí vận chuyển:
                 if shippingFee === 0
                   span.text-emerald-700.font-bold.text-xs.bg-emerald-100.px-2.rounded(class="py-0.5") 0 ₫ (Miễn phí từ 500k)
                 else
@@ -192,29 +192,38 @@ block content
               .pt-4.border-t.border-slate-200.flex.justify-between.items-baseline
                 div
                   span.text-sm.font-bold.text-slate-900.block(style="font-family:'Space Grotesk',sans-serif") TỔNG CỘNG
-                  span.text-xs.text-slate-400 (Đã bao gồm VAT & COD)
+                  span.text-xs.text-slate-400 (Đã bao gồm phí vận chuyển)
                 .text-right
                   span.text-2xl.font-black.text-vamos-red.tracking-tight.block(style="font-family:'Space Grotesk',sans-serif")
                     = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(totalAmount)
 
-            //- Nút CTA Chính Nổi Bật (COD Only)
+            //- Nút CTA Chính Nổi Bật (Hỗ trợ COD & SePay QR)
             if isGuest
               a.w-full.btn-primary.text-xs.py-4.px-6.rounded-lg.font-bold.tracking-wider.uppercase.transition-all.shadow-vamos-cta.flex.items-center.justify-center.gap-2.text-center(
                 href="/auth/login?returnUrl=/checkout"
               )
-                span ĐĂNG NHẬP ĐỂ ĐẶT HÀNG (COD)
+                span ĐĂNG NHẬP ĐỂ TIẾP TỤC
                 span →
             else
               a.w-full.btn-primary.text-xs.py-4.px-6.rounded-lg.font-bold.tracking-wider.uppercase.transition-all.shadow-vamos-cta.flex.items-center.justify-center.gap-2.text-center(
                 href="/checkout"
               )
-                span TIẾN HÀNH ĐẶT HÀNG (COD)
+                span TIẾN HÀNH THANH TOÁN
                 span →
 
-            //- Cam kết Thanh toán COD
-            .flex.items-center.justify-center.gap-2.pt-1.text-slate-400.text-xs
-              span 💵
-              span Thanh toán tiền mặt khi nhận hàng (100% COD)
+            //- Phương thức thanh toán hỗ trợ
+            .p-3.rounded-xl.bg-slate-50.border.border-slate-200.space-y-2.text-xs
+              p.font-bold.text-slate-800(style="font-family:'Space Grotesk',sans-serif") Phương thức thanh toán hỗ trợ:
+              .flex.items-start.gap-2.text-slate-600
+                span 💵
+                span
+                  strong.text-slate-900 COD:
+                  |  Thanh toán khi nhận hàng.
+              .flex.items-start.gap-2.text-slate-600
+                span 🏦
+                span
+                  strong.text-slate-900 SePay:
+                  |  Chuyển khoản ngân hàng bằng mã QR.
 
             //- 3 Cam kết An Tâm (Stitch Design Handoff)
             .bg-slate-50.p-4.rounded-xl.space-y-3.border.border-slate-100.text-xs.text-slate-700
@@ -231,7 +240,7 @@ block content
               .flex.items-start(class="gap-2.5")
                 span.text-vamos-red.font-bold 📦
                 span
-                  strong Kiểm tra hàng trước khi nhận (COD)
+                  strong Đồng kiểm khi nhận hàng (quyền lợi riêng của COD)
                   | , hài lòng đúng mẫu mới thanh toán.
 
     else
