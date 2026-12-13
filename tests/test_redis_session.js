@@ -205,7 +205,7 @@ async function main() {
     throw new Error('REQUIRE_REAL_REDIS is enabled but REDIS_TEST_URL is not set. Refusing to skip real Redis tests.');
   }
 
-  function createSessionProbeApp(store, secret = 'ci_redis_session_probe_secret_32chars_min') {
+  function createSessionProbeApp(store, { secret = 'ci_redis_session_probe_secret_32chars_min', cookieMaxAgeMs = 60000 } = {}) {
     const app = express();
     app.use(express.json());
     app.use(session({
@@ -214,7 +214,7 @@ async function main() {
       store,
       resave: false,
       saveUninitialized: false,
-      cookie: { httpOnly: true, sameSite: 'lax', maxAge: 60000 },
+      cookie: { httpOnly: true, sameSite: 'lax', maxAge: cookieMaxAgeMs },
     }));
     app.post('/__probe/login', (req, res) => {
       req.session.user = { id: 9001, role: 'CUSTOMER', marker: req.body?.marker || 'ok' };
@@ -331,7 +331,8 @@ async function main() {
     await asyncTest('REDIS-LIVE-03: Session expires automatically via real Redis TTL', async () => {
       const rs = await createRedisSessionStore({ redisUrl: liveRedisUrl, prefix: testPrefix, ttlSeconds: 2 });
       try {
-        await withServer(createSessionProbeApp(rs.store), async (baseUrl) => {
+        // Sync cookie.maxAge with RedisStore ttl (connect-redis derives EX from sess.cookie.expires when maxAge is set)
+        await withServer(createSessionProbeApp(rs.store, { cookieMaxAgeMs: 2000 }), async (baseUrl) => {
           const r = await fetch(`${baseUrl}/__probe/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -340,9 +341,11 @@ async function main() {
           const data = await r.json();
           const cookie = (r.headers.get('set-cookie') || '').split(';')[0];
           const rawKey = `${testPrefix}${data.sid}`;
+          const ttlBefore = await rs.client.ttl(rawKey);
+          assert.ok(ttlBefore > 0 && ttlBefore <= 3, `Expected Redis TTL in (0..3]s, got ${ttlBefore}s`);
           assert.ok(await rs.client.get(rawKey), 'Session key must exist before TTL expiry');
 
-          await new Promise((resolve) => setTimeout(resolve, 2600));
+          await new Promise((resolve) => setTimeout(resolve, 3100));
 
           assert.strictEqual(await rs.client.get(rawKey), null, 'Session key must be expired by Redis TTL');
           const rAfter = await fetch(`${baseUrl}/__probe/me`, { headers: { Cookie: cookie } });
