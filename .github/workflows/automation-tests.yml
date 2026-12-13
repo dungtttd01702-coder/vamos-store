@@ -1,0 +1,73 @@
+name: VAMOS Store Advanced Testing CI/CD
+
+on:
+  push:
+    branches: [ "main", "assignment/advanced-testing" ]
+  pull_request:
+    branches: [ "main", "assignment/advanced-testing" ]
+  workflow_dispatch:
+    inputs:
+      test_scope:
+        description: 'Chọn phạm vi chạy kiểm thử'
+        required: true
+        default: 'all-unit'
+        type: choice
+        options:
+          - all-unit
+          - smoke
+
+jobs:
+  unit-and-smoke-tests:
+    name: Build & Run Unit Tests + Smoke Tests (Java 17 & Node.js)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 1. Checkout source code
+        uses: actions/checkout@v4
+
+      - name: 2. Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+          cache-dependency-path: |
+            01-UNIT-TESTING/pom.xml
+            02-SELENIUM-AUTOMATION/pom.xml
+
+      - name: 3. Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 4. Install Node dependencies & run native VAMOS unit tests
+        run: |
+          npm ci --ignore-scripts
+          node tests/test_validator.js
+          node tests/test_voucher_stock_unit.js
+
+      - name: 5. Run JUnit 5 Smoke Tests (01-UNIT-TESTING)
+        working-directory: 01-UNIT-TESTING
+        run: mvn test -Dgroups=smoke
+
+      - name: 6. Run Full JUnit 5 + Mockito Unit Test Suite (01-UNIT-TESTING)
+        if: ${{ github.event.inputs.test_scope != 'smoke' }}
+        working-directory: 01-UNIT-TESTING
+        run: mvn clean test
+
+      - name: 7. Compile Selenium Web UI Project (02-SELENIUM-AUTOMATION)
+        working-directory: 02-SELENIUM-AUTOMATION
+        run: mvn test-compile
+
+      - name: 8. Upload Surefire & Screenshot Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vamos-testing-reports
+          path: |
+            01-UNIT-TESTING/target/surefire-reports/
+            02-SELENIUM-AUTOMATION/target/surefire-reports/
+            02-SELENIUM-AUTOMATION/screenshots/
+          retention-days: 14

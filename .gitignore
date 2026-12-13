@@ -46,3 +46,5 @@ tmp/
 scratch/
 *.tmp
 audit_summary.json
+target/
+*.class
