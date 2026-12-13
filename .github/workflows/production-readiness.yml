@@ -1,0 +1,270 @@
+name: VAMOS STORE Production Readiness CI
+
+on:
+  push:
+    branches: [ main, 'assignment/**', 'feature/**' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # ============================================================================
+  # Job A: Real Redis Integration (NO mocks for Redis runtime behavior)
+  # ============================================================================
+  redis-integration:
+    name: Job A - Real Redis Session Integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run Real Redis Session Store Integration & Fail-Closed Suite
+        env:
+          NODE_ENV: test
+          SESSION_SECRET: ci-only-ephemeral-session-secret-not-for-prod-32chars
+          REDIS_TEST_URL: redis://127.0.0.1:6379
+          REQUIRE_REAL_REDIS: '1'
+        run: node tests/test_redis_session.js
+
+  # ============================================================================
+  # Job B: Real Docker Image Build & Security Inspection (No push, No deploy)
+  # ============================================================================
+  docker-build:
+    name: Job B - Docker Build & Image Hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Docker Buildx (BuildKit)
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Production Dockerfile (no push)
+        env:
+          DOCKER_BUILDKIT: '1'
+        run: docker build --no-cache -t vamos-store:ci-verify .
+
+      - name: Inspect built image metadata and hygiene
+        run: |
+          set -euo pipefail
+
+          # 1. Verify non-root user
+          IMG_USER=$(docker inspect --format '{{.Config.User}}' vamos-store:ci-verify)
+          echo "Image User: $IMG_USER"
+          test "$IMG_USER" = "node"
+
+          # 2. Verify HEALTHCHECK is configured
+          HC=$(docker inspect --format '{{json .Config.Healthcheck.Test}}' vamos-store:ci-verify)
+          echo "Healthcheck: $HC"
+          echo "$HC" | grep -q "/health/live"
+
+          # 3. Verify Node.js 24 runtime & compiled CSS inside image
+          docker run --rm --entrypoint node vamos-store:ci-verify -e "
+            const fs = require('fs');
+            if (!process.version.startsWith('v24.')) {
+              console.error('Expected Node v24.x, got', process.version);
+              process.exit(1);
+            }
+            if (!fs.existsSync('/app/src/public/css/style.css')) {
+              console.error('Missing compiled Tailwind CSS');
+              process.exit(1);
+            }
+            const forbidden = ['/app/.env', '/app/.env.production', '/app/.git', '/app/backups', '/app/report', '/app/tests'];
+            for (const p of forbidden) {
+              if (fs.existsSync(p)) {
+                console.error('FORBIDDEN artifact found in image:', p);
+                process.exit(1);
+              }
+            }
+            console.log('IMAGE_HYGIENE_PASS', process.version);
+          "
+
+  # ============================================================================
+  # Job C: Production Docker Compose Validation (Synthetic .env.ci only)
+  # ============================================================================
+  docker-compose:
+    name: Job C - Docker Compose Production Config Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Generate synthetic .env.ci and validate docker-compose.prod.yml
+        run: |
+          set -euo pipefail
+          cat << 'EOF' > .env.ci
+          NODE_ENV=production
+          PORT=3000
+          APP_NAME=VAMOS STORE
+          APP_URL=https://staging.example.com
+          TRUST_PROXY=1
+          HEALTH_READY_TIMEOUT_MS=2000
+          SESSION_SECRET=ci_synthetic_session_secret_value_32chars_minimum
+          REDIS_PASSWORD=ci_synthetic_redis_password_only
+          REDIS_CONNECT_TIMEOUT_MS=5000
+          DB_SERVER=sql.staging.internal
+          DB_PORT=1433
+          DB_USER=vamos_app_user
+          DB_PASSWORD=ci_synthetic_db_password_only
+          DB_NAME=vamos_store_prod_db
+          DB_ENCRYPT=true
+          DB_TRUST_SERVER_CERTIFICATE=false
+          SEPAY_BANK_CODE=MB
+          SEPAY_BANK_ACCOUNT=0000000000
+          SEPAY_ACCOUNT_NAME=CI TEST ACCOUNT
+          SEPAY_PAYMENT_PREFIX=VS
+          SEPAY_WEBHOOK_SECRET=ci_synthetic_webhook_secret_only
+          SEPAY_WEBHOOK_AUTH=hmac
+          SEPAY_PAYMENT_EXPIRE_MINUTES=15
+          EOF
+
+          docker compose -f docker-compose.prod.yml --env-file .env.ci config --format json > /tmp/compose-resolved.json
+
+          node -e "
+            const fs = require('fs');
+            const assert = require('assert');
+            const cfg = JSON.parse(fs.readFileSync('/tmp/compose-resolved.json', 'utf8'));
+            const raw = JSON.stringify(cfg);
+
+            // Services check
+            for (const svc of ['redis', 'app', 'sepay-expiration-worker', 'loyalty-worker']) {
+              assert.ok(cfg.services && cfg.services[svc], 'Missing service: ' + svc);
+            }
+
+            // Dependencies, networks, volumes
+            assert.strictEqual(cfg.services.app.depends_on.redis.condition, 'service_healthy');
+            assert.ok(cfg.networks && cfg.networks.vamos_internal, 'Missing network vamos_internal');
+            assert.ok(cfg.volumes && cfg.volumes.redis_data, 'Missing volume redis_data');
+
+            // Healthchecks
+            assert.ok(cfg.services.redis.healthcheck, 'Missing redis healthcheck');
+            assert.ok(cfg.services.app.healthcheck, 'Missing app healthcheck');
+            assert.ok(cfg.services['loyalty-worker'].healthcheck, 'Missing loyalty-worker healthcheck');
+
+            // Redis must NOT expose any port to host/Internet
+            assert.ok(!cfg.services.redis.ports || cfg.services.redis.ports.length === 0, 'Redis must NOT publish host ports');
+
+            // App must bind 127.0.0.1 only and disable in-process expiration
+            assert.ok(cfg.services.app.ports.every((p) => p.host_ip === '127.0.0.1'), 'App must bind 127.0.0.1 only');
+            assert.strictEqual(cfg.services.app.environment.SEPAY_IN_PROCESS_EXPIRATION, 'false');
+
+            // Zero SEPAY_TEST_* variables in production compose
+            assert.ok(!raw.includes('SEPAY_TEST_'), 'Production compose must not reference SEPAY_TEST_*');
+            console.log('COMPOSE_VALIDATION_PASS');
+          "
+          rm -f .env.ci /tmp/compose-resolved.json
+
+  # ============================================================================
+  # Job D: Full Functional, SePay, Hardening, Regression & Playwright E2E Suite
+  # ============================================================================
+  regression:
+    name: Job D - Hardening, SePay, Regression & Playwright E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      NODE_ENV: test
+      DB_SERVER: 127.0.0.1
+      DB_PORT: 1433
+      DB_USER: sa
+      DB_PASSWORD: ${{ secrets.CI_MSSQL_SA_PASSWORD }}
+      DB_TEST_NAME: vamos_store_test_db
+      ADMIN_DEFAULT_PASSWORD: ${{ secrets.ADMIN_DEFAULT_PASSWORD }}
+      SESSION_SECRET: ${{ secrets.CI_SESSION_SECRET }}
+      DB_ENCRYPT: 'false'
+      DB_TRUST_SERVER_CERTIFICATE: 'true'
+      SEPAY_TEST_WEBHOOK_AUTH: hmac
+      SEPAY_TEST_WEBHOOK_SECRET: ci_synthetic_sepay_test_hmac_secret_32chars
+      SEPAY_PAYMENT_PREFIX: VS
+      SEPAY_PAYMENT_EXPIRE_MINUTES: '15'
+
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: 'Y'
+          MSSQL_SA_PASSWORD: ${{ secrets.CI_MSSQL_SA_PASSWORD }}
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$MSSQL_SA_PASSWORD\" -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install Playwright Chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+
+      - name: 1. Production Hardening Suite
+        run: node tests/test_production_hardening.js
+
+      - name: 2. Build Tailwind CSS
+        run: npm run build:css
+
+      - name: 3. Validate Pug Templates
+        run: node tests/validate_pug.js
+
+      - name: 4. SePay Unit Tests
+        run: node tests/test_sepay_unit.js
+
+      - name: 5. Bootstrap Test Database & Migrations
+        run: node tests/setup_test_db.js
+
+      - name: 6. SePay Integration Tests
+        run: node tests/test_sepay_integration.js
+
+      - name: 7. SePay Payment Expiration Tests
+        run: node tests/test_sepay_expiration.js
+
+      - name: 8. Full Regression Suite
+        run: node tests/regression_suite.js
+
+      - name: 9. SePay Playwright E2E Tests
+        run: node tests/test_sepay_e2e_playwright.js

@@ -36,6 +36,12 @@
     "test:migrations:parity": "node tests/test_migration_schema_parity.js",
     "test:timezone:unit": "node tests/test_timezone_unit.js",
     "test:timezone": "node tests/test_timezone_integration.js",
+    "test:sepay:unit": "node tests/test_sepay_unit.js",
+    "test:sepay": "node tests/test_sepay_integration.js",
+    "test:sepay:e2e": "node tests/test_sepay_e2e_playwright.js",
+    "test:sepay:expiration": "node tests/test_sepay_expiration.js",
+    "sepay:expire": "node src/jobs/expireSePayOrders.js",
+    "sepay:expire:worker": "node src/workers/sepayExpirationWorker.js",
     "loyalty:process": "node src/jobs/processLoyaltyCycle.js",
     "loyalty:worker": "node src/workers/loyaltyWorker.js",
     "loyalty:backfill:dry": "node src/jobs/backfillLoyaltyHistory.js --dry-run",
@@ -61,6 +67,7 @@
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
+    "connect-redis": "^11.0.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
@@ -68,7 +75,8 @@
     "morgan": "^1.10.0",
     "mssql": "^12.7.14",
     "multer": "^2.5.0",
-    "pug": "^3.0.3"
+    "pug": "^3.0.3",
+    "redis": "^6.4.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
