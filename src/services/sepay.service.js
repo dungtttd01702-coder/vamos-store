@@ -275,9 +275,12 @@ class SepayService {
     const expected = config.sepay.webhookApiKey;
     if (!expected) return { ok: false, code: 'NOT_CONFIGURED' };
     const auth = headerValue(headers, 'authorization');
-    const match = typeof auth === 'string' ? auth.match(/^Apikey\s+(.+)$/i) : null;
-    if (!match) return { ok: false, code: 'MISSING_API_KEY' };
-    if (!safeEqualStrings(match[1].trim(), expected)) return { ok: false, code: 'BAD_API_KEY' };
+    if (typeof auth !== 'string') return { ok: false, code: 'MISSING_API_KEY' };
+    const trimmed = auth.trim();
+    if (!/^apikey\s/i.test(trimmed)) return { ok: false, code: 'MISSING_API_KEY' };
+    const providedKey = trimmed.slice(6).trim();
+    if (!providedKey) return { ok: false, code: 'MISSING_API_KEY' };
+    if (!safeEqualStrings(providedKey, expected)) return { ok: false, code: 'BAD_API_KEY' };
     return { ok: true, code: 'OK', method: 'apikey' };
   }
 

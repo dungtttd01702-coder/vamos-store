@@ -38,8 +38,8 @@ function withEnv(overrides, fn) {
   }
 }
 
-function main() {
-  const { test, assertSummary } = createSuiteRunner('VAMOS STORE - SEPAY UNIT TESTS');
+async function main() {
+  const { test, asyncTest, assertSummary } = createSuiteRunner('VAMOS STORE - SEPAY UNIT TESTS');
 
   const TEST_ENV = {
     NODE_ENV: 'development',
@@ -517,7 +517,78 @@ function main() {
     assert.throws(() => validateDatabaseConnection({ database: 'vamos_store_prod_db' }, 'test'), /BLOCKED|forbidden/i);
   });
 
+  test('UNIT-17: _verifyApiKey parses Authorization header in linear time without ReDoS backtracking', () => {
+    withEnv({ ...TEST_ENV, SEPAY_WEBHOOK_AUTH: 'apikey' }, () => {
+      const raw = Buffer.from('{"id":1}', 'utf8');
+      // Edge cases: extra spaces, missing key, wrong scheme
+      assert.strictEqual(sepayService.verifyWebhookSignature({ rawBody: raw, headers: { authorization: `  Apikey   ${TEST_ENV.SEPAY_WEBHOOK_API_KEY}  ` } }).ok, true);
+      assert.strictEqual(sepayService.verifyWebhookSignature({ rawBody: raw, headers: { authorization: 'Apikey    ' } }).code, 'MISSING_API_KEY');
+      assert.strictEqual(sepayService.verifyWebhookSignature({ rawBody: raw, headers: { authorization: 'ApikeyNoSpace' } }).code, 'MISSING_API_KEY');
+
+      // ReDoS-shaped input: 100k spaces + newline must finish in linear time (< 100ms)
+      const evilHeader = `Apikey${' '.repeat(100000)}\n`;
+      const t0 = Date.now();
+      const res = sepayService.verifyWebhookSignature({ rawBody: raw, headers: { authorization: evilHeader } });
+      const elapsed = Date.now() - t0;
+      assert.strictEqual(res.ok, false);
+      assert.strictEqual(res.code, 'MISSING_API_KEY');
+      assert.ok(elapsed < 100, `Expected linear-time API key check (<100ms), took ${elapsed}ms`);
+    });
+  });
+
+  await asyncTest('UNIT-18: SepayController sanitizes reconciliation logs against CRLF log injection', async () => {
+    const sepayController = require('../src/controllers/sepay.controller');
+    const origVerify = sepayService.verifyWebhookSignature;
+    const origValidate = sepayService.validateWebhookPayload;
+    const origProcess = sepayService.processIncomingTransaction;
+    const origWarn = console.warn;
+    const origInfo = console.info;
+    const warns = [];
+    const infos = [];
+
+    try {
+      sepayService.verifyWebhookSignature = () => ({ ok: true, code: 'OK', method: 'hmac' });
+      sepayService.validateWebhookPayload = () => ({ valid: true, data: { id: 987654 } });
+      sepayService.processIncomingTransaction = async () => ({
+        outcome: 'REJECTED',
+        reason: 'AMOUNT_MISMATCH\r\n[FAKE LOG LINE]',
+        orderId: null,
+      });
+      console.warn = (msg) => warns.push(String(msg));
+      console.info = (msg) => infos.push(String(msg));
+
+      let statusCode = 0;
+      const req = {
+        headers: { 'x-sepay-signature': 'sig', 'x-sepay-timestamp': '1700000000' },
+        body: Buffer.from('{"id":987654}', 'utf8'),
+      };
+      const res = {
+        status(code) { statusCode = code; return this; },
+        json() { return this; },
+      };
+
+      await sepayController.handleWebhook(req, res);
+      assert.strictEqual(statusCode, 200);
+      assert.strictEqual(warns.length, 1);
+      assert.ok(!/[\r\n]/.test(warns[0]), 'console.warn output must not contain CR/LF log injection characters');
+      assert.ok(warns[0].includes('987654'));
+      assert.strictEqual(infos.length, 1);
+      const parsed = JSON.parse(infos[0]);
+      assert.strictEqual(parsed.transactionId, 987654);
+      assert.ok(!/[\r\n]/.test(parsed.reason), 'Structured log reason must not contain CR/LF');
+    } finally {
+      sepayService.verifyWebhookSignature = origVerify;
+      sepayService.validateWebhookPayload = origValidate;
+      sepayService.processIncomingTransaction = origProcess;
+      console.warn = origWarn;
+      console.info = origInfo;
+    }
+  });
+
   assertSummary();
 }
 
-main();
+main().catch((err) => {
+  console.error('[FATAL SEPAY UNIT TEST]', err);
+  process.exit(1);
+});

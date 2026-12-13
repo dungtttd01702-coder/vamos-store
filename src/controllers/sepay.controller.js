@@ -61,17 +61,21 @@ class SepayController {
       return res.status(400).json({ success: false, message: 'Invalid payload' });
     }
 
+    const parsedId = Number.parseInt(String(validation.data.id), 10);
+    const safeTransactionId = Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : 0;
+
     try {
       const result = await sepayService.processIncomingTransaction(validation.data, rawText);
+      const safeReason = result.reason ? String(result.reason).replace(/[\r\n]/g, '') : null;
       if (result.outcome === 'REJECTED') {
-        console.warn(`[SePay Webhook]: transaction ${validation.data.id} logged for reconciliation (${result.reason})`);
+        console.warn(`[SePay Webhook]: transaction ${safeTransactionId} logged for reconciliation (${safeReason || 'UNKNOWN'})`);
       }
       logOutcome(200, {
         hmacValid,
         authMethod: auth.method,
-        transactionId: validation.data.id,
+        transactionId: safeTransactionId,
         outcome: result.outcome,
-        reason: result.reason || null,
+        reason: safeReason,
         orderId: result.orderId || null,
       });
       return res.status(200).json({ success: true });
@@ -80,7 +84,7 @@ class SepayController {
       logOutcome(500, {
         hmacValid,
         authMethod: auth.method,
-        transactionId: validation.data.id,
+        transactionId: safeTransactionId,
         outcome: 'INTERNAL_ERROR',
       });
       return res.status(500).json({ success: false, message: 'Internal error' });
