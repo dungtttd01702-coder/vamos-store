@@ -47,6 +47,40 @@ const ALLOWED_PROD_DATABASES = new Set([
   'vamos_store_production'
 ]);
 
+const DB_NAME_PATTERN = /^[a-z0-9_]+$/;
+const SYSTEM_DATABASES = new Set(['master', 'model', 'msdb', 'tempdb']);
+
+function resolveAllowedProdDatabases(envAllowlist = process.env.ALLOWED_PROD_DATABASES, prodDbEnv = process.env.DB_PROD_NAME) {
+  let result;
+  if (envAllowlist !== undefined) {
+    const raw = String(envAllowlist).trim();
+    if (!raw) {
+      throw new Error('[DATABASE GUARD REJECTED]: ALLOWED_PROD_DATABASES is configured but empty.');
+    }
+    const items = raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+    if (items.length === 0) {
+      throw new Error('[DATABASE GUARD REJECTED]: ALLOWED_PROD_DATABASES contains no valid database names.');
+    }
+    for (const item of items) {
+      if (!DB_NAME_PATTERN.test(item) || item.includes('test') || item === 'vamos_store_db' || SYSTEM_DATABASES.has(item)) {
+        throw new Error(`[DATABASE GUARD REJECTED]: Invalid or forbidden entry "${item}" in ALLOWED_PROD_DATABASES.`);
+      }
+    }
+    result = new Set(items);
+  } else {
+    result = new Set(ALLOWED_PROD_DATABASES);
+  }
+
+  if (prodDbEnv) {
+    const configured = String(prodDbEnv).trim().toLowerCase();
+    if (!DB_NAME_PATTERN.test(configured) || configured.includes('test') || configured === 'vamos_store_db' || SYSTEM_DATABASES.has(configured)) {
+      throw new Error(`[DATABASE GUARD REJECTED]: Invalid DB_PROD_NAME "${prodDbEnv}".`);
+    }
+    result.add(configured);
+  }
+  return result;
+}
+
 /**
  * Validate database connection target against current runtime environment
  * @param {object} dbConfig - Database configuration object containing database name
@@ -138,6 +172,13 @@ function validateDatabaseConnection(dbConfig, env, options = {}) {
           `ALLOW_PRODUCTION_INIT=true is required.`
         );
       }
+      const prodAllowlist = resolveAllowedProdDatabases();
+      if (!targetDb || !prodAllowlist.has(targetDb)) {
+        throw new Error(
+          `[DATABASE GUARD BLOCKED]: Admin master connection rejected in PRODUCTION environment. ` +
+          `Target database "${options.targetDatabase}" is not in ALLOWED_PROD_DATABASES.`
+        );
+      }
     }
 
     return true;
@@ -208,8 +249,14 @@ function validateDatabaseConnection(dbConfig, env, options = {}) {
     return true;
   }
 
-  // 6. Strict validation for PRODUCTION environment
+  // 6. Strict validation for PRODUCTION environment (HIGH-09: enforce ALLOWED_PROD_DATABASES)
   if (currentEnv === 'production') {
+    if (!DB_NAME_PATTERN.test(dbName)) {
+      throw new Error(
+        `[DATABASE GUARD REJECTED]: Database name "${rawDbName}" contains invalid characters in PRODUCTION environment.`
+      );
+    }
+
     if (dbName.includes('test') || dbName === 'vamos_store_db') {
       throw new Error(
         `[DATABASE GUARD REJECTED]: Cannot connect to test or development database "${rawDbName}" in PRODUCTION environment. ` +
@@ -219,7 +266,7 @@ function validateDatabaseConnection(dbConfig, env, options = {}) {
       );
     }
 
-    if (dbName === 'master' || dbName === 'model' || dbName === 'msdb' || dbName === 'tempdb') {
+    if (SYSTEM_DATABASES.has(dbName)) {
       throw new Error(
         `[DATABASE GUARD REJECTED]: Cannot connect to system database "${rawDbName}" in PRODUCTION environment. ` +
         `Environment: "production". ` +
@@ -227,7 +274,9 @@ function validateDatabaseConnection(dbConfig, env, options = {}) {
       );
     }
 
-    // Check configured production DB if set
+    const prodAllowlist = resolveAllowedProdDatabases();
+
+    // Check configured DB_PROD_NAME if set
     if (process.env.DB_PROD_NAME) {
       const prodDbConfigured = process.env.DB_PROD_NAME.trim().toLowerCase();
       if (dbName !== prodDbConfigured) {
@@ -236,6 +285,13 @@ function validateDatabaseConnection(dbConfig, env, options = {}) {
           `Environment: "production".`
         );
       }
+    }
+
+    if (!prodAllowlist.has(dbName)) {
+      throw new Error(
+        `[DATABASE GUARD REJECTED]: Database "${rawDbName}" is not in the approved production database allowlist (ALLOWED_PROD_DATABASES). ` +
+        `Environment: "production".`
+      );
     }
 
     return true;
@@ -249,6 +305,7 @@ function validateDatabaseConnection(dbConfig, env, options = {}) {
 
 module.exports = {
   validateDatabaseConnection,
+  resolveAllowedProdDatabases,
   VALID_ENVIRONMENTS,
   ALLOWED_TEST_DATABASES,
   BLOCKED_IN_TEST,

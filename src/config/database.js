@@ -3,47 +3,97 @@ const config = require('./app.config');
 const { validateDatabaseConnection } = require('./db-guard');
 
 let pool = null;
+let poolPromise = null;
 let isClosing = false;
 
 /**
- * Get or create the MSSQL Connection Pool
+ * Create a single-flight MSSQL pool manager (HIGH-10: prevents concurrent cold-start pool leaks
+ * and ensures no caller receives a pool before SELECT DB_NAME() verification completes).
+ */
+function createPoolManager({ connectFn = (cfg) => sql.connect(cfg), validateFn = validateDatabaseConnection, getDbConfig = () => config.db, getEnv = () => process.env.NODE_ENV } = {}) {
+  let activePool = null;
+  let initPromise = null;
+  let closing = false;
+
+  async function acquire() {
+    if (closing) {
+      throw new Error('[MSSQL Pool]: Cannot acquire connection, pool is closing.');
+    }
+    if (activePool) {
+      return activePool;
+    }
+    if (!initPromise) {
+      initPromise = (async () => {
+        const dbCfg = getDbConfig();
+        validateFn(dbCfg, getEnv());
+
+        let candidatePool = null;
+        try {
+          candidatePool = await connectFn(dbCfg);
+
+          // Defense-in-depth: Runtime verification that actual connected database matches expected target
+          const dbCheck = await candidatePool.request().query('SELECT DB_NAME() AS current_db');
+          const actualDb = dbCheck.recordset[0]?.current_db?.toLowerCase();
+          const expectedDb = dbCfg.database?.toLowerCase();
+          if (actualDb && expectedDb && actualDb !== expectedDb) {
+            await candidatePool.close();
+            throw new Error(
+              `[DATABASE GUARD BLOCKED]: Runtime database mismatch. Connected to "${actualDb}" but expected "${expectedDb}". Connection aborted.`
+            );
+          }
+
+          if (typeof candidatePool.on === 'function') {
+            candidatePool.on('error', (err) => {
+              console.error('[MSSQL Pool Internal Error]:', err.message);
+              activePool = null;
+              initPromise = null;
+            });
+          }
+
+          activePool = candidatePool;
+          return activePool;
+        } catch (err) {
+          if (candidatePool && activePool !== candidatePool) {
+            try { await candidatePool.close(); } catch (_) {}
+          }
+          activePool = null;
+          initPromise = null;
+          console.error('[MSSQL Pool Connect Error]:', err.message);
+          throw err;
+        }
+      })();
+    }
+    return initPromise;
+  }
+
+  async function close() {
+    closing = true;
+    const target = activePool;
+    activePool = null;
+    initPromise = null;
+    try {
+      if (target) {
+        await target.close();
+        console.log('[MSSQL Pool]: Connection pool closed gracefully.');
+      }
+    } catch (err) {
+      console.error('[MSSQL Pool Close Error]:', err.message);
+    } finally {
+      closing = false;
+    }
+  }
+
+  return { acquire, close };
+}
+
+const defaultManager = createPoolManager();
+
+/**
+ * Get or create the MSSQL Connection Pool (single-flight)
  * @returns {Promise<sql.ConnectionPool>}
  */
 async function getPool() {
-  if (isClosing) {
-    throw new Error('[MSSQL Pool]: Cannot acquire connection, pool is closing.');
-  }
-
-  if (!pool) {
-    // Enforce centralized database isolation guard before connecting
-    validateDatabaseConnection(config.db, process.env.NODE_ENV);
-
-    try {
-      pool = await sql.connect(config.db);
-
-      // Defense-in-depth: Runtime verification that actual connected database matches expected target
-      const dbCheck = await pool.request().query('SELECT DB_NAME() AS current_db');
-      const actualDb = dbCheck.recordset[0]?.current_db?.toLowerCase();
-      const expectedDb = config.db.database?.toLowerCase();
-      if (actualDb && expectedDb && actualDb !== expectedDb) {
-        await pool.close();
-        pool = null;
-        throw new Error(
-          `[DATABASE GUARD BLOCKED]: Runtime database mismatch. Connected to "${actualDb}" but expected "${expectedDb}". Connection aborted.`
-        );
-      }
-
-      pool.on('error', (err) => {
-        console.error('[MSSQL Pool Internal Error]:', err.message);
-        pool = null;
-      });
-    } catch (err) {
-      console.error('[MSSQL Pool Connect Error]:', err.message);
-      pool = null;
-      throw err;
-    }
-  }
-  return pool;
+  return defaultManager.acquire();
 }
 
 /**
@@ -51,18 +101,7 @@ async function getPool() {
  * @returns {Promise<void>}
  */
 async function closePool() {
-  if (pool) {
-    isClosing = true;
-    try {
-      await pool.close();
-      console.log('[MSSQL Pool]: Connection pool closed gracefully.');
-    } catch (err) {
-      console.error('[MSSQL Pool Close Error]:', err.message);
-    } finally {
-      pool = null;
-      isClosing = false;
-    }
-  }
+  return defaultManager.close();
 }
 
 /**
@@ -132,6 +171,7 @@ module.exports = {
   sql,
   getPool,
   closePool,
+  createPoolManager,
   testDbConnection,
   query,
   withTransaction,

@@ -391,3 +391,6 @@ jobs:
 
       - name: 11. Phase 2A Integration & Concurrency Suite (Loyalty Idempotency, Payment State, Deadlocks)
         run: node tests/test_remediation_phase2a.js
+
+      - name: 12. Phase 2B Security & Concurrency Suite (Cart RBAC, Auth Rate Limit, DB Guard, Pool Race)
+        run: node tests/test_remediation_phase2b.js
