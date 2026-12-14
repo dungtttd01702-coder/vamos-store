@@ -9,7 +9,7 @@ skinparam ClassBorderColor #1E3A5F
 skinparam ClassBackgroundColor #FFFFFF
 skinparam ClassHeaderBackgroundColor #FFF1F2
 
-title NHÓM 4: GIỎ HÀNG, WISHLIST, VOUCHER & ĐƠN HÀNG (8 BẢNG NGHIỆP VỤ)\nCác khối users, products, product_variants là bảng tham chiếu liên nhóm (không đếm vào 8 bảng Nhóm 4)
+title NHÓM 4: GIỎ HÀNG, WISHLIST, VOUCHER, ĐƠN HÀNG & THANH TOÁN SEPAY (9 BẢNG NGHIỆP VỤ)\nCác khối users, products, product_variants là bảng tham chiếu liên nhóm (không đếm vào 9 bảng Nhóm 4)
 
 entity "users (Tham chiếu Nhóm 1)" as users #F8FAFC {
   * **id** : INT <<PK>>
@@ -83,8 +83,9 @@ entity "orders" as orders {
   * total_amount : DECIMAL(12,0) <<CK >= 0>>
   voucher_id : INT <<FK -> vouchers.id, NULL>>
   voucher_code_snapshot : NVARCHAR(50) <<NULL>>
-  * payment_method : NVARCHAR(20) <<CK(COD)>>
+  * payment_method : NVARCHAR(20) <<CK(COD|BANK_TRANSFER)>>
   * payment_status : NVARCHAR(20) <<CK(UNPAID|PAID)>>
+  payment_code : NVARCHAR(32) <<Filtered UQ, NULL>>
   * order_status : NVARCHAR(20) <<CK(PENDING..CANCELLED)>>
   customer_note : NVARCHAR(500) <<NULL>>
   admin_note : NVARCHAR(500) <<NULL>>
@@ -128,6 +129,24 @@ entity "voucher_usages" as voucher_usages {
   UQ_voucher_user_usage (voucher_id, user_id)
 }
 
+entity "sepay_transactions" as sepay_transactions {
+  * **id** : INT <<PK, IDENTITY>>
+  --
+  * sepay_transaction_id : BIGINT <<UQ>>
+  order_id : INT <<FK -> orders.id, NULL>>
+  gateway : NVARCHAR(100) <<NULL>>
+  account_number : NVARCHAR(50) <<NULL>>
+  payment_code : NVARCHAR(64) <<NULL>>
+  transfer_type : NVARCHAR(10) <<NULL>>
+  transfer_amount : DECIMAL(15,0) <<NULL>>
+  reference_code : NVARCHAR(100) <<NULL>>
+  transaction_date : DATETIME2 <<NULL>>
+  * raw_payload : NVARCHAR(MAX)
+  * processing_status : NVARCHAR(20) <<CK(PROCESSED|REJECTED|IGNORED)>>
+  rejection_reason : NVARCHAR(255) <<NULL>>
+  * created_at : DATETIME2 <<SYSUTCDATETIME()>>
+}
+
 users ||--o| carts : "fk_carts_user (CASCADE)"
 carts ||--o{ cart_items : "fk_cart_items_cart (CASCADE)"
 product_variants ||--o{ cart_items : "fk_cart_items_variant (NO ACTION)"
@@ -144,4 +163,5 @@ users ||--o{ order_status_histories : "fk_order_hist_user (NO ACTION)"
 vouchers ||--o{ voucher_usages : "fk_vu_voucher (NO ACTION)"
 users ||--o{ voucher_usages : "fk_vu_user (NO ACTION)"
 orders ||--o{ voucher_usages : "fk_vu_order (CASCADE)"
+orders |o--o{ sepay_transactions : "fk_sepay_transactions_order (NO ACTION)"
 @enduml

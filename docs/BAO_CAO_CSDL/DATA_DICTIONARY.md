@@ -1,20 +1,25 @@
-# TỪ ĐIỂN DỮ LIỆU CHI TIẾT — CƠ SỞ DỮ LIỆU VAMOS STORE (28 BẢNG / 233 CỘT)
+# TỪ ĐIỂN DỮ LIỆU CHI TIẾT — CƠ SỞ DỮ LIỆU VAMOS STORE (29 BẢNG / 248 CỘT)
 
-> **Nguồn xác minh thực tế:** Truy xuất Read-Only trực tiếp từ catalog hệ thống `sys.tables`, `sys.columns`, `sys.key_constraints`, `sys.foreign_keys`, `sys.check_constraints`, `sys.indexes` trên **`vamos_store_test_db`** (**Microsoft SQL Server 2025 RTM 17.0.1000.7**, Collation `SQL_Latin1_General_CP1_CI_AS`) và đối chiếu 1:1 với `database/mssql_schema.sql` cùng Migrations `001`–`009`.
+> **Nguồn xác minh thực tế:** Truy xuất Read-Only trực tiếp từ catalog hệ thống `sys.tables`, `sys.columns`, `sys.key_constraints`, `sys.foreign_keys`, `sys.check_constraints`, `sys.indexes` trên **`vamos_store_db` & `vamos_store_test_db`** (**Microsoft SQL Server 2025 RTM**, Collation `SQL_Latin1_General_CP1_CI_AS`) và đối chiếu 1:1 với `database/mssql_schema.sql` cùng Migrations `001`–`010`.
 
 ## TỔNG QUAN THỐNG KÊ METADATA
 
-| Hạng mục | Giá trị đo thực tế (`vamos_store_test_db`) | Ghi chú kiểm toán |
-| :--- | :---: | :--- |
-| Tổng số bảng vật lý | **28** | Gồm 27 bảng nghiệp vụ + 1 bảng `schema_migrations` |
-| Tổng số cột | **233** | Chuẩn hóa Unicode `NVARCHAR` + thời gian UTC `DATETIME2` |
-| Khóa chính & Ràng buộc duy nhất (`PK` / `UQ`) | **47** | 28 `PRIMARY KEY` + 19 `UNIQUE CONSTRAINT` |
-| Khóa ngoại (`FOREIGN KEY`) | **36** | `13 CASCADE`, `21 NO ACTION`, `2 SET NULL`; `ON UPDATE`: `36/36 NO ACTION` |
-| Ràng buộc miền & logic (`CHECK`) | **58** | Kiểm soát trạng thái enum, giá bán, tồn kho, chu kỳ ví điểm |
-| Tổng số chỉ mục (`sys.indexes`) | **62** | 28 PK Clustered + 19 UQ Nonclustered + 6 Filtered + 9 Secondary/Unique |
-| Số Migration đã áp dụng | **9** | Từ `001_initial_schema` đến `009_standardize_utc_timestamp_defaults` (SHA-256 verified) |
+> **Thời điểm kiểm toán đối chiếu 2 môi trường:** `2026-12-13T13:56:02Z` — Cả `vamos_store_db` (dev) và `vamos_store_test_db` (test) khớp nhau **100%** (0 sai lệch bảng, cột, constraint, index và 10/10 SHA-256 checksum).
 
-## DANH MỤC 28 BẢNG THEO NHÓM NGHIỆP VỤ
+| Hạng mục | `vamos_store_db` | `vamos_store_test_db` | Ghi chú kiểm toán |
+| :--- | :---: | :---: | :--- |
+| Tổng số bảng vật lý | **29** | **29** | 28 bảng nghiệp vụ + 1 bảng `schema_migrations` |
+| Tổng số cột | **248** | **248** | Gồm **28** cột `IDENTITY` (`user_points_wallets` dùng `user_id` làm PK không identity), **0** cột `computed` |
+| Primary Keys (`PK`) | **29** | **29** | Mỗi bảng đúng 1 khóa chính |
+| Unique Constraints (`UQ`) | **20** | **20** | Ràng buộc `sys.key_constraints (type='UQ')` — tách biệt với Unique Index |
+| Standalone Unique Indexes | **6** | **6** | 5 Filtered (`uq_user_default_address`, `uq_orders_payment_code`, `uq_point_tx_idempotency`, `uq_product_primary_image`, `uq_sepay_transactions_order_processed`) + 1 Unfiltered (`uq_redemptions_voucher`) |
+| Non-Unique Secondary Indexes | **13** | **13** | Tổng Non-PK/UQ Indexes = **19** (`6 + 13`); tổng `sys.indexes` = **68** |
+| Foreign Keys (`FK`) | **37** | **37** | Bổ sung `fk_sepay_transactions_order` (`sepay_transactions.order_id -> orders.id`) ở Migration `010` |
+| CHECK Constraints | **60** | **60** | Kiểm soát enum trạng thái, `COD`/`BANK_TRANSFER`, `payment_code`, tồn kho, chu kỳ ví điểm |
+| Default Constraints | **80** | **80** | Chuẩn hóa thời gian `SYSUTCDATETIME()` |
+| Số Migration đã áp dụng | **10** | **10** | `001_initial_schema` → `010_add_sepay_bank_transfer` (10/10 SHA-256 khớp giữa 2 môi trường) |
+
+## DANH MỤC 29 BẢNG THEO NHÓM NGHIỆP VỤ
 
 | # | Tên bảng | Nhóm nghiệp vụ | Số cột | Số FK đi | Bản ghi seed trong `test_db` | Mục đích chính |
 | :-: | :--- | :--- | :-: | :-: | :-: | :--- |
@@ -35,7 +40,7 @@
 | 15 | [`wishlist_items`](#bảng-15-wishlist_items) | Giỏ hàng, Yêu thích, Khuyến mãi & Đơn hàng COD | 4 | 2 | 0 | Danh sách sản phẩm yêu thích của khách hàng (bổ sung ở Migration `004`), chặn trùng theo `(user_id, product_id)`. |
 | 16 | [`vouchers`](#bảng-16-vouchers) | Giỏ hàng, Yêu thích, Khuyến mãi & Đơn hàng COD | 13 | 0 | 3 | Mã giảm giá hỗ trợ 3 loại: `percentage`, `fixed_amount` và `free_shipping` (Migration `007`). |
 | 17 | [`voucher_usages`](#bảng-17-voucher_usages) | Giỏ hàng, Yêu thích, Khuyến mãi & Đơn hàng COD | 5 | 3 | 0 | Lịch sử dùng voucher gắn chặt `(voucher_id, user_id)` bằng `UNIQUE` constraint để chống dùng lặp 1 mã (Rule Q8). |
-| 18 | [`orders`](#bảng-18-orders) | Giỏ hàng, Yêu thích, Khuyến mãi & Đơn hàng COD | 20 | 2 | 0 | Đơn hàng COD và các cột lưu snapshot thông tin đơn hàng tại thời điểm đặt hàng (người nhận, địa chỉ, voucher, `shipping_discount_amount` Migration `007`). |
+| 18 | [`orders`](#bảng-18-orders) | Giỏ hàng, Yêu thích, Khuyến mãi & Đơn hàng | 21 | 2 | 0 | Đơn hàng hỗ trợ `COD` & `BANK_TRANSFER` (SePay), lưu snapshot thông tin đơn hàng, `shipping_discount_amount` (Mig 007) và `payment_code` (Mig 010). |
 | 19 | [`order_items`](#bảng-19-order_items) | Giỏ hàng, Yêu thích, Khuyến mãi & Đơn hàng COD | 10 | 2 | 0 | Chi tiết dòng hàng tại thời điểm đặt mua, lưu snapshot tên, SKU, size, màu, đơn giá để không bị thay đổi theo biến động catalog. |
 | 20 | [`order_status_histories`](#bảng-20-order_status_histories) | Giỏ hàng, Yêu thích, Khuyến mãi & Đơn hàng COD | 7 | 2 | 0 | Lịch sử chuyển trạng thái đơn hàng (`PENDING -> CONFIRMED -> PROCESSING -> SHIPPING -> COMPLETED/CANCELLED`). |
 | 21 | [`reviews`](#bảng-21-reviews) | Hệ thống Khách hàng Thân thiết VAMOS CLUB & Review-to-Earn | 11 | 3 | 0 | Đánh giá sản phẩm đã mua (`COMPLETED`), gắn duy nhất theo `(order_id, product_id)` (`uq_reviews_order_product`), cộng 100–300 điểm. |
@@ -45,7 +50,8 @@
 | 25 | [`loyalty_point_batches`](#bảng-25-loyalty_point_batches) | Hệ thống Khách hàng Thân thiết VAMOS CLUB & Review-to-Earn | 9 | 2 | 0 | Các lô điểm có hạn 365 ngày (Migration `006`), trừ điểm theo thứ tự hết hạn sớm nhất (FEFO). |
 | 26 | [`point_reward_rules`](#bảng-26-point_reward_rules) | Hệ thống Khách hàng Thân thiết VAMOS CLUB & Review-to-Earn | 16 | 1 | 6 | Danh mục quy tắc đổi quà (`VOUCHER`, `FREE_SHIPPING`, `PHYSICAL_GIFT`) có cấu hình điểm và tồn kho ưu đãi. |
 | 27 | [`voucher_redemptions`](#bảng-27-voucher_redemptions) | Hệ thống Khách hàng Thân thiết VAMOS CLUB & Review-to-Earn | 9 | 3 | 0 | Lịch sử khách hàng đổi điểm lấy mã voucher cá nhân (`AVAILABLE`, `USED`, `EXPIRED`, `REVOKED`). |
-| 28 | [`schema_migrations`](#bảng-28-schema_migrations) | Quản trị Phiên bản Schema | 5 | 0 | 9 | Nhật ký thực thi migration tuần tự (`001`–`009`) kèm SHA-256 `checksum` 64 ký tự (Migration `008`) chống sai lệch schema. |
+| 28 | [`schema_migrations`](#bảng-28-schema_migrations) | Quản trị Phiên bản Schema | 5 | 0 | 10 | Nhật ký thực thi migration tuần tự (`001`–`010`) kèm SHA-256 `checksum` 64 ký tự (Migration `008`) chống sai lệch schema. |
+| 29 | [`sepay_transactions`](#bảng-29-sepay_transactions) | Giỏ hàng, Yêu thích, Khuyến mãi & Đơn hàng (Thanh toán SePay) | 14 | 1 | 0 | Lưu nhật ký giao dịch Webhook nhận từ SePay (Migration `010`), đảm bảo idempotency (`UNIQUE sepay_transaction_id`) và đối soát giao dịch lệch/đến muộn. |
 
 ---
 
@@ -374,8 +380,8 @@
 
 ### Bảng 18: `orders`
 
-**Mô tả nghiệp vụ:** Đơn hàng COD và các cột lưu snapshot thông tin đơn hàng tại thời điểm đặt hàng (người nhận, địa chỉ, voucher, `shipping_discount_amount` Migration `007`).
-- **Thống kê:** `20` cột | `2` PK/UQ constraints | `2` FK | `9` CHECK | `2` Indexes | Seed hiện có trong `vamos_store_test_db`: `0` dòng.
+**Mô tả nghiệp vụ:** Đơn hàng hỗ trợ `COD` và `BANK_TRANSFER` (SePay), lưu snapshot thông tin đơn hàng tại thời điểm đặt hàng (người nhận, địa chỉ, voucher, `shipping_discount_amount` Migration `007`, `payment_code` Migration `010`).
+- **Thống kê:** `21` cột | `2` PK/UQ constraints | `2` FK | `10` CHECK | `3` Indexes (gồm filtered unique index `uq_orders_payment_code`).
 
 | # | Tên cột | Kiểu dữ liệu | Null | Ràng buộc & Khóa | Giá trị mặc định | Mô tả nghiệp vụ |
 | :-: | :--- | :--- | :-: | :--- | :--- | :--- |
@@ -391,7 +397,7 @@
 | 10 | `total_amount` | `DECIMAL(12,0)` | NOT NULL | — | — | Tổng thanh toán cuối cùng khách phải trả (`>= 0`). |
 | 11 | `voucher_id` | `INT` | NULL | **FK** -> `vouchers.id` (`ON DELETE SET_NULL`) | — | Khóa ngoại tùy chọn trỏ tới `vouchers.id` (`ON DELETE SET NULL`). |
 | 12 | `voucher_code_snapshot` | `NVARCHAR(50)` | NULL | — | — | Mã voucher lưu vết ngay cả khi voucher bị xóa hoặc đổi tên về sau. |
-| 13 | `payment_method` | `NVARCHAR(20)` | NOT NULL | — | `'COD'` | Phương thức thanh toán, hiện hệ thống ràng buộc cố định `COD`. |
+| 13 | `payment_method` | `NVARCHAR(20)` | NOT NULL | — | `'COD'` | Phương thức thanh toán: `COD` hoặc `BANK_TRANSFER` (Migration `010`). |
 | 14 | `payment_status` | `NVARCHAR(20)` | NOT NULL | — | `'UNPAID'` | Trạng thái thu tiền (`UNPAID`, `PAID`). |
 | 15 | `order_status` | `NVARCHAR(20)` | NOT NULL | — | `'PENDING'` | Trạng thái xử lý đơn (`PENDING`, `CONFIRMED`, `PROCESSING`, `SHIPPING`, `COMPLETED`, `CANCELLED`). |
 | 16 | `customer_note` | `NVARCHAR(500)` | NULL | — | — | Ghi chú của khách hàng khi đặt hàng. |
@@ -399,10 +405,12 @@
 | 18 | `created_at` | `DATETIME2` | NOT NULL | — | `sysutcdatetime()` | Thời điểm tạo đơn hàng (UTC). |
 | 19 | `updated_at` | `DATETIME2` | NOT NULL | — | `sysutcdatetime()` | Thời điểm cập nhật đơn hàng cuối cùng (UTC). |
 | 20 | `shipping_discount_amount` | `DECIMAL(12,0)` | NOT NULL | — | `0` | Số tiền hỗ trợ phí vận chuyển thực tế (Migration `007`, ràng buộc `<= shipping_fee`). |
+| 21 | `payment_code` | `NVARCHAR(32)` | NULL | **Filtered UQ** (`uq_orders_payment_code`) | — | Mã đối soát chuyển khoản SePay duy nhất dạng `VS` + 10 chữ số (bắt buộc `NOT NULL` khi `payment_method = 'BANK_TRANSFER'`, `NULL` với `COD`, Migration `010`). |
 
 **Chi tiết Ràng buộc & Chỉ mục bổ sung:**
-- **CHECK Constraints (9):** `([shipping_discount_amount]<=[shipping_fee])`; `([shipping_discount_amount]>=(0))`; `([discount_amount]>=(0))`; `([order_status]='CANCELLED' OR [order_status]='COMPLETED' OR [order_status]='SHIPPING' OR [order_status]='PROCESSING' OR [order_status]='CONFIRMED' OR [order_status]='PENDING')`; `([payment_method]='COD')`; `([payment_status]='PAID' OR [payment_status]='UNPAID')`; `([shipping_fee]>=(0))`; `([subtotal]>=(0))`; `([total_amount]>=(0))`
-- **Index `UQ__orders__99D12D3F0562CD27`:** `UNIQUE NONCLUSTERED` trên (`order_code`)
+- **CHECK Constraints (10):** `([shipping_discount_amount]<=[shipping_fee])`; `([shipping_discount_amount]>=(0))`; `([discount_amount]>=(0))`; `([order_status] IN ('PENDING','CONFIRMED','PROCESSING','SHIPPING','COMPLETED','CANCELLED'))`; `chk_orders_payment_method`: `([payment_method]='BANK_TRANSFER' OR [payment_method]='COD')`; `chk_orders_payment_code_required`: `([payment_method]<>'BANK_TRANSFER' OR [payment_code] IS NOT NULL)`; `([payment_status]='PAID' OR [payment_status]='UNPAID')`; `([shipping_fee]>=(0))`; `([subtotal]>=(0))`; `([total_amount]>=(0))`
+- **Index `UQ__orders__order_code`:** `UNIQUE NONCLUSTERED` trên (`order_code`)
+- **Index `uq_orders_payment_code`:** `UNIQUE NONCLUSTERED` trên (`payment_code`) `WHERE ([payment_code] IS NOT NULL)`
 
 ### Bảng 19: `order_items`
 
@@ -624,3 +632,56 @@
 **Chi tiết Ràng buộc & Chỉ mục bổ sung:**
 - **CHECK Constraints (1):** `([checksum] IS NULL OR len([checksum])=(64))`
 - **Index `UQ__schema_m__79B5C94D1804F623`:** `UNIQUE NONCLUSTERED` trên (`version`)
+
+---
+
+## Nhóm 7 — Thanh toán Chuyển khoản SePay & Đối soát (Migration `010`)
+
+### Bảng 29: `sepay_transactions`
+
+**Mô tả nghiệp vụ:** Lưu trữ toàn bộ giao dịch Webhook nhận từ SePay nhằm chống xử lý trùng lặp (idempotency), bảo vệ tính duy nhất của giao dịch thanh toán theo đơn hàng và lưu vết đầy đủ các giao dịch sai tiền, sai tài khoản, hoặc chuyển khoản đến muộn sau khi đơn hết hạn để Admin đối soát thủ công.
+- **Thống kê:** `14` cột | `2` PK/UQ constraints (`PK` + `uq_sepay_transactions_txn_id`) | `1` FK | `1` CHECK | `5` Indexes (bao gồm PK & filtered unique index).
+
+| # | Tên cột | Kiểu dữ liệu | Null | Ràng buộc & Khóa | Giá trị mặc định | Mô tả nghiệp vụ |
+| :-: | :--- | :--- | :-: | :--- | :--- | :--- |
+| 1 | `id` | `INT IDENTITY(1,1)` | NOT NULL | **PK** | — | Khóa chính tự tăng nội bộ của bản ghi giao dịch SePay. |
+| 2 | `sepay_transaction_id` | `BIGINT` | NOT NULL | **UQ** (`uq_sepay_transactions_txn_id`) | — | Mã giao dịch duy nhất từ SePay dùng làm khóa idempotency chống xử lý trùng khi SePay retry webhook. |
+| 3 | `order_id` | `INT` | NULL | **FK** -> `orders.id` (`ON DELETE NO_ACTION`) | — | Khóa ngoại tham chiếu `orders.id` nếu tìm thấy đơn khớp `payment_code`; `NULL` nếu giao dịch không khớp đơn nào. |
+| 4 | `gateway` | `NVARCHAR(100)` | NULL | — | — | Tên ngân hàng / cổng giao dịch (VD: `MBBank`). |
+| 5 | `account_number` | `NVARCHAR(50)` | NULL | — | — | Số tài khoản nhận tiền gửi trong payload webhook. |
+| 6 | `payment_code` | `NVARCHAR(64)` | NULL | — | — | Mã thanh toán trích xuất từ webhook để đối chiếu với `orders.payment_code`. |
+| 7 | `transfer_type` | `NVARCHAR(10)` | NULL | — | — | Chiều giao dịch (`in` = tiền vào, `out` = tiền ra). |
+| 8 | `transfer_amount` | `DECIMAL(15,0)` | NULL | — | — | Số tiền giao dịch ngân hàng (VND) dùng so khớp chính xác với `orders.total_amount`. |
+| 9 | `reference_code` | `NVARCHAR(100)` | NULL | — | — | Mã tham chiếu ngân hàng (FT code). |
+| 10 | `transaction_date` | `DATETIME2` | NULL | — | — | Thời điểm giao dịch ngân hàng (chuyển đổi từ UTC+7 về UTC). |
+| 11 | `raw_payload` | `NVARCHAR(MAX)` | NOT NULL | — | — | Nguyên văn JSON payload nhận từ SePay phục vụ kiểm toán/đối soát. |
+| 12 | `processing_status` | `NVARCHAR(20)` | NOT NULL | **CHECK** (`chk_sepay_transactions_status`) | — | Kết quả xử lý: `PROCESSED` (đã xác nhận `PAID`), `REJECTED` (từ chối/đối soát), `IGNORED` (bỏ qua, VD `transfer_type='out'`). |
+| 13 | `rejection_reason` | `NVARCHAR(255)` | NULL | — | — | Lý do từ chối/bỏ qua (`ACCOUNT_MISMATCH`, `ORDER_NOT_FOUND`, `AMOUNT_MISMATCH`, `ORDER_CANCELLED`, `ORDER_ALREADY_PAID`, `LATE_PAYMENT_MANUAL_REVIEW`, `TRANSFER_OUT`, ...). |
+| 14 | `created_at` | `DATETIME2` | NOT NULL | — | `sysutcdatetime()` | Thời điểm hệ thống tiếp nhận webhook (UTC). |
+
+**Chi tiết Ràng buộc & Chỉ mục bổ sung:**
+- **CHECK Constraints (1):** `chk_sepay_transactions_status`: `([processing_status]='IGNORED' OR [processing_status]='REJECTED' OR [processing_status]='PROCESSED')`
+- **Foreign Key (1):** `fk_sepay_transactions_order` (`order_id` -> `orders.id`, `ON DELETE NO ACTION`)
+- **Indexes:**
+  - `uq_sepay_transactions_txn_id`: `UNIQUE NONCLUSTERED` trên (`sepay_transaction_id`)
+  - `uq_sepay_transactions_order_processed`: `UNIQUE NONCLUSTERED` trên (`order_id`) `WHERE ([processing_status] = 'PROCESSED')` — đảm bảo mỗi đơn hàng tối đa chỉ có 1 giao dịch SePay thành công
+  - `ix_sepay_transactions_order`: `NONCLUSTERED` trên (`order_id`)
+  - `ix_sepay_transactions_payment_code`: `NONCLUSTERED` trên (`payment_code`)
+
+---
+
+## GIẢI THÍCH THIẾT KẾ THANH TOÁN SEPAY & HẾT HẠN ĐƠN
+
+1. **Sự khác nhau giữa `orders.order_code` và `orders.payment_code`:**
+   - `order_code` (VD: `VAM261213-1234`) là mã hiển thị đơn hàng cho mọi phương thức (`COD` & `BANK_TRANSFER`).
+   - `payment_code` (VD: `VS1234567890`) là mã đối soát ngân hàng ngắn gọn không dấu gạch ngang, chỉ sinh cho `BANK_TRANSFER` (`NULL` với `COD`), tuân theo tiền tố `SEPAY_PAYMENT_PREFIX` để SePay tự tách chính xác từ nội dung chuyển khoản.
+2. **Vai trò của `sepay_transaction_id` và Idempotency:**
+   - SePay có thể gửi lại cùng một webhook nhiều lần (retry) hoặc gửi đồng thời. Ràng buộc `UNIQUE (sepay_transaction_id)` giúp transaction đầu tiên chiếm quyền xử lý; mọi bản sao trùng ID sẽ gặp lỗi unique (`2601`/`2627`), được bắt gọn và trả `HTTP 200 {"success": true}` mà không cộng tiền hay ghi lịch sử hai lần.
+   - Filtered unique index `uq_sepay_transactions_order_processed` bảo vệ tầng thứ hai: không thể có 2 giao dịch khác nhau cùng đánh dấu `PROCESSED` cho cùng 1 `order_id`.
+3. **Quan hệ `orders` (1) : (0..N) `sepay_transactions`:**
+   - Một đơn `BANK_TRANSFER` có thể gắn với nhiều bản ghi trong `sepay_transactions` (ví dụ 1 lần chuyển thiếu tiền bị `REJECTED` + 1 lần chuyển đúng tiền được `PROCESSED`, hoặc 1 giao dịch đến muộn bị `LATE_PAYMENT_MANUAL_REVIEW`), và cũng có giao dịch `order_id = NULL` khi khách nhập sai mã thanh toán.
+4. **Cơ chế hết hạn đơn & Hoàn kho/Voucher:**
+   - Không cần thêm cột `expires_at` mới vào `orders` để tránh thay đổi schema không cần thiết: hạn thanh toán được tính nhất quán bằng `DATEADD(MINUTE, SEPAY_PAYMENT_EXPIRE_MINUTES, orders.created_at)` so với `SYSUTCDATETIME()` của SQL Server.
+   - Worker `src/jobs/expireSePayOrders.js` dùng `sp_getapplock` (`VAMOS_SEPAY_EXPIRATION_WORKER_LOCK`) chống chạy trùng đa tiến trình và khóa từng đơn bằng `WITH (UPDLOCK, ROWLOCK)`, gọi `orderService._executeCancellation()` hoàn tồn kho + ghi `inventory_transactions` + giải phóng `voucher_usages` / `vouchers.used_count` / `voucher_redemptions` đúng 1 lần.
+5. **Xử lý giao dịch đến muộn (Late Payment):**
+   - Giao dịch tiền thật gửi sau khi đơn hết hạn không bao giờ bị bỏ rơi: được lưu nguyên vẹn vào `sepay_transactions` (`processing_status = 'REJECTED'`, `rejection_reason = 'LATE_PAYMENT_MANUAL_REVIEW'`) kèm note `[SEPAY LATE PAYMENT]` trong `order_status_histories` để Admin đối soát thủ công.

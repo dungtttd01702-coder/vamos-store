@@ -10,8 +10,8 @@ Thư mục `docs/` lưu trữ toàn bộ tài liệu kỹ thuật, phân tích t
 - **Ngăn xếp công nghệ:**
   - **Backend:** Node.js (`>= 22.0.0`), Express `4.x`, `express-session`, `bcryptjs`, `multer`.
   - **Frontend:** Pug templates, Tailwind CSS, Vanilla JavaScript.
-  - **Database:** Microsoft SQL Server 2025 (`mssql` / `tedious`), Connection Pool Singleton (`max: 10`), `db-guard.js` bảo vệ cô lập môi trường, chuỗi `9` SQL Migrations (`001`–`009`).
-- **Kiến trúc ứng dụng:** Hybrid MVC (`routes -> middlewares -> controllers -> services / repositories -> SQL Server`), sử dụng `sql.Transaction` + `WITH (UPDLOCK, ROWLOCK)` cho đặt hàng COD và trừ tồn kho nguyên tử.
+  - **Database:** Microsoft SQL Server 2025 (`mssql` / `tedious`), Connection Pool Singleton (`max: 10`), `db-guard.js` bảo vệ cô lập môi trường, chuỗi `10` SQL Migrations (`001`–`010`), tổng **29 bảng / 248 cột / 37 FK / 60 CHECK**.
+- **Kiến trúc ứng dụng:** Hybrid MVC + Service Layer (`routes -> middlewares -> controllers -> services / repositories -> SQL Server`) kèm Background Workers (`loyaltyWorker`, `sepayExpirationWorker`), sử dụng `sql.Transaction` + `WITH (UPDLOCK, ROWLOCK)` cho COD, SePay `BANK_TRANSFER`, hết hạn thanh toán và trừ/hoàn tồn kho nguyên tử.
 
 ---
 
@@ -20,8 +20,10 @@ Thư mục `docs/` lưu trữ toàn bộ tài liệu kỹ thuật, phân tích t
 Khi có sự khác nhau về số lượng bảng, tên cột, hoặc công nghệ giữa các tài liệu lịch sử và tài liệu hiện hành, ưu tiên đối chiếu theo thứ tự sau:
 
 1. **Tài liệu hiện hành đã kiểm toán trực tiếp trên SQL Server 2025 (`Final`):**
-   - [`docs/BAO_CAO_CSDL/`](BAO_CAO_CSDL/README.md) (`28` bảng, `233` cột, `36` FK, `58` CHECK, `62` Indexes, `9` Migrations `001`–`009`).
+   - [`docs/SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md`](SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md) & [`docs/SEPAY_FINAL_ACCEPTANCE_REPORT.md`](SEPAY_FINAL_ACCEPTANCE_REPORT.md) (Thanh toán SePay `BANK_TRANSFER`, Webhook, Payment Expiration, Late Payment & nghiệm thu).
+   - [`docs/BAO_CAO_CSDL/`](BAO_CAO_CSDL/README.md) (`DATA_DICTIONARY.md` đã đồng bộ **29** bảng, **248** cột, **37** FK, **60** CHECK, **10** Migrations `001`–`010`; bản DOCX/PDF CSDL gốc lưu giữ tại mốc 28 bảng trước Migration 010).
    - [`docs/loyalty/`](loyalty/) và [`docs/qa/`](qa/) (các báo cáo triển khai & kiểm thử VAMOS CLUB mới nhất).
+   - [`docs/DOCUMENTATION_AUDIT_REPORT.md`](DOCUMENTATION_AUDIT_REPORT.md) (Báo cáo kiểm toán đồng bộ toàn bộ tài liệu).
 2. **Tài liệu thiết kế & phân tích tổng hợp (`Reference`):**
    - [`report/README.md`](../report/README.md) (`START HERE` cho toàn bộ báo cáo ASM & Phân tích Thiết kế)
    - [`report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf`](../report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf) (Báo cáo ASM chuẩn duy nhất)
@@ -35,8 +37,9 @@ Khi có sự khác nhau về số lượng bảng, tên cột, hoặc công ngh�
 
 | Nhóm tài liệu | Thư mục / Đường dẫn chính | Trạng thái | Mô tả nội dung |
 | :--- | :--- | :---: | :--- |
-| **Chỉ mục kiểm kê toàn bộ** | [`docs/DOCUMENTATION_INDEX.md`](DOCUMENTATION_INDEX.md) | `Final` | Danh sách kiểm kê chi tiết file, định dạng, trạng thái & ghi chú phiên bản |
-| **Báo cáo CSDL & ERD** | [`docs/BAO_CAO_CSDL/`](BAO_CAO_CSDL/README.md) | `Final` | Báo cáo CSDL hoàn chỉnh (`.md`, `.docx`, `.pdf` 57 trang), Từ điển dữ liệu 28 bảng/233 cột, 13 file `.puml`, 17 ảnh `H01`–`H17` |
+| **Chỉ mục kiểm kê toàn bộ** | [`docs/DOCUMENTATION_INDEX.md`](DOCUMENTATION_INDEX.md) | `Final` | Danh sách kiểm kê chi tiết 10 nhóm tài liệu, trạng thái & đường dẫn đã xác minh |
+| **SePay & Payment Expiration** | [`docs/SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md`](SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md) • [`docs/SEPAY_FINAL_ACCEPTANCE_REPORT.md`](SEPAY_FINAL_ACCEPTANCE_REPORT.md) | `Final` | Tài liệu kỹ thuật đầy đủ 15 bước, sơ đồ Sequence/Activity/State, API, Worker & báo cáo nghiệm thu |
+| **Báo cáo CSDL & ERD** | [`docs/BAO_CAO_CSDL/`](BAO_CAO_CSDL/README.md) | `Final` | Từ điển dữ liệu đồng bộ 29 bảng/248 cột (Mig 001–010), ERD PlantUML, cùng bộ báo cáo CSDL (`.md`, `.docx`, `.pdf`) |
 | **VAMOS CLUB & Loyalty** | [`docs/loyalty/`](loyalty/) | `Final` | Báo cáo thiết kế, audit & triển khai CSRF, Scheduler, Free Shipping, Review Display, Voucher Stock, Migration Checksum, Timezone UTC |
 | **Kiểm thử & QA** | [`docs/qa/`](qa/) | `Final` | Báo cáo kiểm toán validation cuối cùng (`VAMOS_FINAL_VALIDATION_AUDIT.md`) & kiểm thử Admin Login Phase 1 |
 | **Phân tích & Kiến trúc** | [`docs/analysis/`](analysis/), [`docs/architecture/`](architecture/), [`docs/audit/`](audit/) | `Reference` | Tài liệu phân tích nghiệp vụ, kiến trúc phân lớp và audit hệ thống |

@@ -1,8 +1,8 @@
 # PR #1 (DRAFT): VAMOS STORE — Consolidation, VAMOS CLUB, SePay Integration & Production Readiness
 
 > **Base:** `main` ← **Head:** `fix/master-repair-plan`  
-> **Trạng thái:** **DRAFT** *(Không merge trước khi hoàn tất review phạm vi và đối soát hạ tầng)*  
-> **Phạm vi:** 58 commits kể từ `main` (`b5c65d2`), bao gồm hoàn thiện ứng dụng, VAMOS CLUB, SePay, Redis Session Store, Production Hardening, Docker, CI/CD, database migrations (`001`–`010`) và bộ tài liệu ASM/CSDL.
+> **Trạng thái:** **DRAFT — READY FOR HUMAN REVIEW (NOT MERGED)**  
+> **Phạm vi:** 68 commits kể từ `main` (`b5c65d2`), bao gồm hoàn thiện ứng dụng, VAMOS CLUB, SePay, Redis Session Store, Production Hardening, Docker, CI/CD, database migrations (`001`–`010`), toàn bộ remediation bảo mật/concurrency (CRIT-01..02, HIGH-01..11, MEDIUM/LOW) và đồng bộ tài liệu dự án/CSDL/ERD.
 
 ---
 
@@ -13,7 +13,7 @@
 - Dọn dẹp tracking `.agents/` (commit `eb822ab`, bổ sung `.agents/` vào `.gitignore`).
 
 ### B. Thanh toán chuyển khoản SePay & Payment Expiration
-- **Database Schema & Migration `010_add_sepay_bank_transfer.sql`:** Mở rộng `orders.payment_method` (`COD`, `BANK_TRANSFER`), bổ sung `orders.payment_code` + unique filtered index `UX_orders_payment_code`, tạo bảng `sepay_transactions` với unique index trên `sepay_transaction_id`.
+- **Database Schema & Migration `010_add_sepay_bank_transfer.sql`:** Mở rộng `orders.payment_method` (`COD`, `BANK_TRANSFER`), bổ sung `orders.payment_code` (`NVARCHAR(32) NULL`) + unique filtered index `uq_orders_payment_code`, tạo bảng `sepay_transactions` với unique index trên `sepay_transaction_id`.
 - **Luồng thanh toán & Webhook (`/webhook/sepay`):** Giữ nguyên raw body trước `express.json()`/CSRF, xác thực **HMAC-SHA256** + replay window `±300s`, trích xuất `payment_code` từ `payload.code`/`payload.content`, xử lý idempotency ở cả tầng ứng dụng và DB, lưu đầy đủ giao dịch `REJECTED`/`LATE_PAYMENT` để đối soát thủ công.
 - **Tách biệt cấu hình TEST/LIVE và cơ chế fail-closed:** Khi `NODE_ENV=test`, ứng dụng chỉ sử dụng nhóm biến cấu hình `SEPAY_TEST_*`, không fallback sang cấu hình LIVE, fail-closed khi thiếu secret cấu hình, khóa tạo VietQR thật và hiển thị banner `TEST MODE – KHÔNG CHUYỂN TIỀN THẬT`.
 - **Payment Expiration (`src/jobs/expireSePayOrders.js`, `src/workers/sepayExpirationWorker.js`):** Hết hạn đơn `BANK_TRANSFER` chưa thanh toán sau `SEPAY_PAYMENT_EXPIRE_MINUTES` (mặc định 15 phút theo thời gian DB), dùng SQL transaction + `UPDLOCK` + `sp_getapplock`, hoàn kho & voucher đúng 1 lần, không ảnh hưởng đơn COD/`PAID`/`CANCELLED`.

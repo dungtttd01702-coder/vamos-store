@@ -1,7 +1,7 @@
 @startuml ERD_TOAN_HE_THONG_DAY_DU
 !theme plain
 title SƠ ĐỒ MỐI QUAN HỆ THỰC THỂ ĐẦY ĐỦ (PHYSICAL ERD) — VAMOS STORE (SQL Server 2025)
-caption Phiên bản đối chiếu Thực tế • 28 Thực thể • 233 Cột • 36 Khóa ngoại • 6 Phân hệ (Migrations 001–009)
+caption Phiên bản đối chiếu Thực tế • 29 Thực thể • 248 Cột • 37 Khóa ngoại • 6 Phân hệ (Migrations 001–010)
 
 skinparam linetype ortho
 skinparam roundcorner 6
@@ -166,7 +166,7 @@ package "3. Kho hàng & Nội dung Trang chủ (2 bảng)" #F0F9FF {
 
 }
 
-package "4. Giỏ hàng, Wishlist, Voucher & Đơn hàng COD (8 bảng)" #FFF1F2 {
+package "4. Giỏ hàng, Wishlist, Voucher, Đơn hàng & SePay (9 bảng)" #FFF1F2 {
   entity "carts" as carts {
     * id : INT <<PK, IDENTITY>>
     --
@@ -241,12 +241,31 @@ package "4. Giỏ hàng, Wishlist, Voucher & Đơn hàng COD (8 bảng)" #FFF1F2
       voucher_code_snapshot : NVARCHAR(50)
     * payment_method : NVARCHAR(20) <<DEFAULT 'COD'>>
     * payment_status : NVARCHAR(20) <<DEFAULT 'UNPAID'>>
+      payment_code : NVARCHAR(32) <<Filtered UQ>>
     * order_status : NVARCHAR(20) <<DEFAULT 'PENDING'>>
       customer_note : NVARCHAR(500)
       admin_note : NVARCHAR(500)
     * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
     * updated_at : DATETIME2 <<DEFAULT sysutcdatetime>>
     * shipping_discount_amount : DECIMAL(12,0) <<DEFAULT 0>>
+  }
+
+  entity "sepay_transactions" as sepay_transactions {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * sepay_transaction_id : BIGINT <<UQ>>
+      order_id : INT <<FK>>
+      gateway : NVARCHAR(100)
+      account_number : NVARCHAR(50)
+      payment_code : NVARCHAR(64)
+      transfer_type : NVARCHAR(10)
+      transfer_amount : DECIMAL(15,0)
+      reference_code : NVARCHAR(100)
+      transaction_date : DATETIME2
+    * raw_payload : NVARCHAR(MAX)
+    * processing_status : NVARCHAR(20)
+      rejection_reason : NVARCHAR(255)
+    * created_at : DATETIME2 <<DEFAULT sysutcdatetime>>
   }
 
   entity "order_items" as order_items {
@@ -397,7 +416,8 @@ package "6. Quản trị Schema (1 bảng)" #F1F5F9 {
 
 }
 
-' === 36 QUAN HỆ KHÓA NGOẠI (FOREIGN KEYS) ===
+' === 37 QUAN HỆ KHÓA NGOẠI (FOREIGN KEYS) ===
+orders |o--o{ sepay_transactions : order_id (0..1 : 0..N, NO_ACTION)
 users ||--o{ addresses : user_id (1 : 0..N, CASCADE)
 carts ||--o{ cart_items : cart_id (1 : 0..N, CASCADE)
 product_variants ||--o{ cart_items : variant_id (1 : 0..N, NO_ACTION)

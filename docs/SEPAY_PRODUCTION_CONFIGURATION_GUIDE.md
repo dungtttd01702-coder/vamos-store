@@ -18,7 +18,7 @@
 
 ### 1.2 HTTPS, HSTS & Cookie Session
 - `APP_URL` bắt buộc dùng `https://` (không dùng `http://`, không dùng `trycloudflare.com`, không dùng `localhost`).
-- **HSTS (`Strict-Transport-Security`):** Tự động bật khi `NODE_ENV=production` và request đi qua HTTPS (`max-age=31536000`). Chưa bật `includeSubDomains` hoặc `preload` cho đến khi xác minh toàn bộ subdomain đều hỗ trợ HTTPS.
+- **HSTS (`Strict-Transport-Security`):** Tự động bật khi `NODE_ENV=production` và request đi qua HTTPS (`max-age=15552000` — 180 ngày). Chưa bật `includeSubDomains` hoặc `preload` cho đến khi xác minh toàn bộ subdomain đều hỗ trợ HTTPS.
 - **Session Cookie (`vamos_sid`):**
   - `httpOnly: true` (chặn XSS đọc cookie)
   - `sameSite: 'lax'` (bảo vệ CSRF cơ bản đồng thời cho phép điều hướng hợp lệ)
@@ -34,7 +34,7 @@
 
 ### 1.4 CSRF, Security Headers & Rate Limiting
 - **CSRF:** Áp dụng cho toàn bộ route HTML/Form (bao gồm `multipart/form-data`). Route `/webhook/sepay` được miễn CSRF và bảo vệ bằng xác thực chữ ký HMAC-SHA256.
-- **Security Headers:** Giữ nguyên `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, cùng HSTS ở Production HTTPS.
+- **Security Headers:** Giữ nguyên `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, cùng HSTS (`max-age=15552000`) ở Production HTTPS.
 - **Rate Limiting:** Bật giới hạn tốc độ ở lớp Reverse Proxy (Nginx `limit_req_zone`) cho `/auth/login`, `/auth/register`, `/auth/forgot-password` và `/webhook/sepay` (với burst hợp lý cho retry của SePay).
 
 ### 1.5 Quản lý Secrets & Structured Logging
@@ -55,7 +55,7 @@
 - Áp dụng tuần tự đầy đủ 10 migration trong `database/migrations/` từ `001` đến `010_add_sepay_bank_transfer.sql`.
 - Xác minh sau migration:
   - 29 bảng vật lý (28 bảng nghiệp vụ + `schema_migrations`).
-  - Cột `orders.payment_code` (`NVARCHAR(50) NULL`) và unique filtered index `UX_orders_payment_code`.
+  - Cột `orders.payment_code` (`NVARCHAR(32) NULL`) và unique filtered index `uq_orders_payment_code`.
   - Bảng `sepay_transactions` với unique index trên `sepay_transaction_id` để bảo đảm idempotency ở tầng DB.
   - Ràng buộc `CHECK` của `orders.payment_method` gồm `('COD', 'BANK_TRANSFER')`.
 

@@ -2,9 +2,9 @@
 ## HỆ THỐNG THƯƠNG MẠI ĐIỆN TỬ BÁN GIÀY VAMOS STORE
 
 > **Dự án:** VAMOS STORE — Website Thương mại điện tử Bán giày chuyên nghiệp  
-> **Phiên bản tài liệu:** v2.1 (Kiểm toán toàn diện & Chuẩn hóa khớp 100% mã nguồn thực tế)  
-> **Cập nhật ngày:** 14/11/2026  
-> **Trạng thái:** Chính thức (Đã xác thực từng dòng code, middleware và cơ sở dữ liệu)  
+> **Phiên bản tài liệu:** v2.2 (Đồng bộ sau Migration `010`: SePay `BANK_TRANSFER`, Payment Expiration, Late Payment & VAMOS CLUB)  
+> **Cập nhật ngày:** 13/12/2026  
+> **Trạng thái:** Chính thức (Đối chiếu trực tiếp mã nguồn, middleware và cơ sở dữ liệu `29` bảng)  
 
 ---
 
@@ -53,7 +53,9 @@ Hệ thống được thiết kế và thực thi chuẩn xác với **03 Tác n
 | **Đăng ký & Đăng nhập** | `GET/POST /auth/login`, `/register` | Cho phép (200) | **302 Redirect** sang `/` | **302 Redirect** sang `/admin/dashboard` | `requireGuest` (`src/middlewares/auth.middleware.js:71-85`). |
 | **Xem & Sửa Giỏ hàng** | `GET/POST /cart/*` | Cho phép (200 - Session Cart) | Cho phép (200 - DB Cart) | **302 Redirect** sang `/admin/dashboard` | `cart.controller.js:34-39` (Admin bị chuyển hướng kèm flash warning). |
 | **Danh sách Yêu thích (API)** | `GET/POST/DELETE /api/wishlist/*` | **401 Unauthorized JSON** | Cho phép (200 JSON) | **403 Forbidden JSON** | `requireCustomer` (`src/middlewares/auth.middleware.js:96, 103`). |
-| **Đặt hàng thanh toán COD** | `GET/POST /checkout` | **302 Redirect** sang login | Cho phép (200) | **302 Redirect** sang `/admin/dashboard` | `requireCustomer` (`src/middlewares/auth.middleware.js:98, 108`). |
+| **Đặt hàng & Thanh toán (COD / SePay QR)** | `GET/POST /checkout`, `GET /checkout/payment/:orderId`, `GET /checkout/payment/:orderId/status` | **302 Redirect** sang login | Cho phép (200, owner-only cho payment) | **302 Redirect** sang `/admin/dashboard` | `requireCustomer` (`src/routes/checkout.routes.js`, `src/controllers/checkout.controller.js`). |
+| **Webhook SePay** | `POST /webhook/sepay` | Xác thực HMAC-SHA256 / API Key (No Session/CSRF) | — | — | `src/routes/webhook.routes.js` (`express.raw`) & `src/controllers/sepay.controller.js`. |
+| **VAMOS CLUB (Đổi thưởng & Đánh giá)** | `GET/POST /account/rewards/*`, `/account/reviews/*` | **302 Redirect** sang login | Cho phép (200) | **302 Redirect** sang `/admin/dashboard` | `requireCustomer` + `loyalty.service.js` & `review.service.js`. |
 | **Sổ địa chỉ & Hồ sơ cá nhân** | `GET/POST /account/profile`, `/addresses` | **302 Redirect** sang login | Cho phép (200) | **302 Redirect** sang `/admin/dashboard` | `requireCustomer` (`src/middlewares/auth.middleware.js:98, 108`). |
 | **Lịch sử đơn & Chi tiết đơn** | `GET /account/orders/*` | **302 Redirect** sang login | Cho phép (200) | **302 Redirect** sang `/admin/dashboard` | `requireCustomer` (`src/middlewares/auth.middleware.js:98, 108`). |
 | **Khách tự hủy đơn hàng** | `POST /account/orders/:id/cancel` | **302 Redirect** sang login | Cho phép (khi PENDING) | **302 Redirect** sang `/admin/dashboard` | `requireCustomer` (`src/middlewares/auth.middleware.js:98, 108`). |
@@ -92,7 +94,7 @@ Hệ thống được chuẩn hóa thành **16 Use Case chức năng** phân b�
 | **UC04** | Quản lý hồ sơ & sổ địa chỉ | Khách hàng (Customer) | - | Tài khoản & Xác thực | Cao (High) | **Implemented** |
 | **UC05** | Tìm kiếm & xem sản phẩm | Khách vãng lai, Customer | - | Mua sắm & Khách hàng | Cao (High) | **Implemented** |
 | **UC06** | Quản lý giỏ hàng | Khách vãng lai, Customer | - | Mua sắm & Khách hàng | Cao (High) | **Implemented** |
-| **UC07** | Đặt hàng COD | Khách hàng (Customer) | - | Quản lý Đơn hàng | Cốt lõi (Critical) | **Implemented** |
+| **UC07** | Đặt hàng & Thanh toán (`COD` & SePay `BANK_TRANSFER` + Payment Expiration) | Khách hàng (Customer) | SePay Webhook *(External)* | Quản lý Đơn hàng | Cốt lõi (Critical) | **Implemented** *(Webhook xác minh bằng Mock/Integration/E2E; SePay Dashboard Test Mode & Live: CHƯA XÁC NHẬN)* |
 | **UC08** | Tra cứu & theo dõi đơn hàng | Khách hàng (Customer) | - | Quản lý Đơn hàng | Cao (High) | **Implemented** |
 | **UC09** | Hủy đơn hàng tự phục vụ | Khách hàng (Customer) | - | Quản lý Đơn hàng | Cao (High) | **Implemented** |
 | **UC10** | Xử lý & cập nhật đơn hàng | Quản trị viên (Admin) | - | Quản trị & Vận hành | Cốt lõi (Critical) | **Implemented** |
@@ -102,6 +104,8 @@ Hệ thống được chuẩn hóa thành **16 Use Case chức năng** phân b�
 | **UC14** | Báo cáo doanh thu & KPI Dashboard | Quản trị viên (Admin) | - | Quản trị & Vận hành | Cao (High) | **Implemented** |
 | **UC15** | Quản lý danh sách yêu thích (Wishlist) | Khách hàng (Customer) | - | Mua sắm & Khách hàng | Trung bình (Medium) | **Implemented** |
 | **UC16** | Quản lý tài khoản khách hàng | Quản trị viên (Admin) | - | Quản trị & Vận hành | Cao (High) | **Implemented** |
+| **UC17** | VAMOS CLUB (Tích điểm mua hàng, Review-to-Earn, Đổi Voucher & Hạng thành viên) | Khách hàng (Customer) | Loyalty Worker | Khách hàng thân thiết | Cao (High) | **Implemented** |
+| **UC18** | Tự động hết hạn đơn `BANK_TRANSFER` & Đối soát giao dịch đến muộn | Hệ thống (`sepayExpirationWorker`) / Admin | SePay Webhook | Quản lý Đơn hàng & Vận hành | Cao (High) | **Implemented** *(Backend + Worker + DB đối soát; Admin xử lý thủ công giao dịch `LATE_PAYMENT_MANUAL_REVIEW`)* |
 
 ---
 
