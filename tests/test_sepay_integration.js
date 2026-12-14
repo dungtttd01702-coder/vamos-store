@@ -603,11 +603,13 @@ async function main() {
         /đã được thanh toán/i
       );
 
-      // Admin cannot mark UNPAID BANK_TRANSFER as COMPLETED
+      // Admin cannot advance UNPAID BANK_TRANSFER to CONFIRMED or COMPLETED (HIGH-04 strict guard)
       const unpaidOrder = await createBankOrder(custA.id, 1);
-      await orderService.updateOrderStatusByAdmin({ orderId: unpaidOrder.id, newStatus: 'CONFIRMED', adminUserId: adminUser.id, note: 'ok' });
-      await orderService.updateOrderStatusByAdmin({ orderId: unpaidOrder.id, newStatus: 'PROCESSING', adminUserId: adminUser.id, note: 'ok' });
-      await orderService.updateOrderStatusByAdmin({ orderId: unpaidOrder.id, newStatus: 'SHIPPING', adminUserId: adminUser.id, note: 'ok' });
+      await assert.rejects(
+        () => orderService.updateOrderStatusByAdmin({ orderId: unpaidOrder.id, newStatus: 'CONFIRMED', adminUserId: adminUser.id, note: 'try confirm' }),
+        /chưa được thanh toán/i
+      );
+      await query("UPDATE orders SET order_status = 'SHIPPING' WHERE id = @id", { id: unpaidOrder.id });
       await assert.rejects(
         () => orderService.updateOrderStatusByAdmin({ orderId: unpaidOrder.id, newStatus: 'COMPLETED', adminUserId: adminUser.id, note: 'try complete' }),
         /chưa được thanh toán/i
