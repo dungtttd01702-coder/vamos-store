@@ -1,44 +1,59 @@
 # DANH MỤC KỊCH BẢN KIỂM THỬ (TEST CASES SPECIFICATION) — VAMOS STORE
 
 > **Dự án:** VAMOS STORE (E-Commerce Platform)  
-> **Tổng số test cases:** 178 kịch bản tự động  
-> **Phiên bản:** v1.1 Production-Ready  
-> **Trạng thái:** 178/178 PASSED (100% Pass Rate)  
+> **Phiên bản:** v2.0 (Đồng bộ sau Migration `010`: SePay `BANK_TRANSFER`, Payment Expiration, Late Payment & VAMOS CLUB)  
+> **Cập nhật:** 13/12/2026  
+> **Ghi chú minh bạch:** Tất cả kết quả `PASS` dưới đây là kết quả chạy thực tế trên môi trường kiểm thử nội bộ (`vamos_store_test_db` + Mock Webhook + Playwright Chromium). **SePay Dashboard Test Mode, Live Webhook và Giao dịch ngân hàng thật** đang ở trạng thái **NOT VERIFIED (Chưa xác nhận)**.
 
 ---
 
-## 1. PHÂN BỐ CÁC BỘ KIỂM THỬ
+## 1. TỔNG HỢP CÁC BỘ KIỂM THỬ ĐÃ XÁC MINH
 
-| Bộ kiểm thử | File thực thi | Số lượng Test Cases | Mục tiêu kiểm thử | Trạng thái |
-|:---|:---|:---:|:---|:---:|
-| **Pug Views Validation** | `tests/validate_pug.js` | 35 | Biên dịch cú pháp toàn bộ 35 file giao diện Pug | **100% PASS** |
-| **Input Validator Tests** | `tests/validator.test.js` | 14 | Kiểm tra chuẩn hóa email, số điện thoại, định dạng | **100% PASS** |
-| **Auth Flow Tests** | `tests/test_auth_flow.js` | 10 | Đăng ký, đăng nhập, bảo mật session, redirect | **100% PASS** |
-| **Live Search Tests** | `tests/test_live_search.js` | 8 | Tìm kiếm real-time API, autocomplete, SKU prefix, XSS immune | **100% PASS** |
-| **Regression Suite 1-14** | `tests/regression_suite.js` | 103 | Nghiệp vụ CSDL, Đặt hàng COD, Concurrency, Restocking, Voucher Q8, Admin Lifecycle | **100% PASS** |
-| **Regression Suite 15 (Mới)** | `tests/regression_suite.js` | 8 | Giới hạn bán lẻ 10 đôi, chặn âm/thập phân, IDOR Order Isolation, SQLi Sort Whitelist | **100% PASS** |
-| **TỔNG CỘNG** | | **178** | **178/178 PASSED (0 FAIL, 0 SKIPPED)** | **100% PASS** |
+| Bộ kiểm thử | File thực thi | Kết quả thực tế | Phạm vi chính |
+| :--- | :--- | :---: | :--- |
+| **Pug Views Validation** | `tests/validate_pug.js` | **44/44 PASS** | Biên dịch cú pháp toàn bộ 44 Pug templates |
+| **SePay Unit Suite** | `tests/test_sepay_unit.js` | **7/7 PASS** | VietQR encoding, HMAC/API Key, ±300s replay, payload validation |
+| **SePay Integration Suite** | `tests/test_sepay_integration.js` | **16/16 PASS** | COD/BANK_TRANSFER, Mock Webhook, idempotency, concurrency, guards, regressions |
+| **SePay Payment Expiration Suite** | `tests/test_sepay_expiration.js` | **10/10 PASS (14 cases)** | Hết hạn 15p, hoàn kho/voucher 1 lần, multi-worker `sp_getapplock`, late payment, rollback, restart, QR polling |
+| **SePay Playwright E2E** | `tests/test_sepay_e2e_playwright.js` | **3/3 PASS** | Cart CTA, COD, BANK_TRANSFER, VietQR, Mock Webhook + Polling, Order Detail, 390/768/1440px, 0 console error |
+| **Migration Runner Unit** | `tests/test_migration_runner.js` | **12/12 PASS** | GO parser, migrations `001`–`010`, checksum & rollback |
+| **Migration Schema Parity** | `tests/test_migration_schema_parity.js` | **4/4 PASS** | Parity `001`–`010` vs `mssql_schema.sql` (29 bảng), upgrade, rollback, `sp_getapplock` |
+| **Voucher Stock Integration** | `tests/test_voucher_stock.js` | **9/9 PASS** | Tồn kho đổi thưởng voucher VAMOS CLUB |
+| **Free Shipping Integration** | `tests/test_free_shipping_integration.js` | **PASS (exit 0)** | Voucher `free_shipping` & `shipping_discount_amount` |
+| **Regression Suite (1–15)** | `tests/regression_suite.js` | **118/118 PASS** | COD, overselling concurrency, voucher Q8, restocking, RBAC, cart limits, IDOR, SQLi |
+| **Phase 7 Browser Matrix** | `tests/test_phase7_browser_matrix.js` | **11/11 PASS** | Guest / Customer / Admin E2E, Dark Mode, i18n |
 
 ---
 
-## 2. CHI TIẾT CÁC TEST CASES ĐẶC THÙ MỚI BỔ SUNG (v1.1)
+## 2. MA TRẬN BAO PHỦ 18 KỊCH BẢN NGHIỆP VỤ SEPAY & PAYMENT EXPIRATION
 
-### 2.1. Live Search & XSS Safety (`tests/test_live_search.js`)
-- **`SEARCH-01`:** Query rỗng $\rightarrow$ Trả về mảng rỗng `[]`.
-- **`SEARCH-02`:** Query "Sandal" $\rightarrow$ Khớp sản phẩm kèm ảnh, giá, slug.
-- **`SEARCH-03`:** Query mã SKU "VM-" $\rightarrow$ Khớp tiền tố mã sản phẩm.
-- **`SEARCH-04`:** Endpoint GET `/api/products/search?q=Sandal` $\rightarrow$ Trả về JSON 200.
-- **`SEARCH-05`:** Endpoint GET `/products/live-search?q=Sneaker` $\rightarrow$ Trả về JSON 200.
-- **`SEARCH-06`:** Payload `<script>alert("XSS")</script>` $\rightarrow$ Không gây lỗi server, trả về kết quả an toàn.
-- **`SEARCH-07`:** Wildcards SQL `'; DROP TABLE test; -- %_[]` $\rightarrow$ Xử lý an toàn qua tham số `@q`.
-- **`SEARCH-08`:** XSS query parameter $\rightarrow$ Trả về JSON đã được vệ sinh.
+| STT | Kịch bản kiểm thử | File & Mã Test thực thi | Trạng thái (Nội bộ) |
+| :-: | :--- | :--- | :---: |
+| 1 | Chọn thanh toán **COD** | `test_sepay_integration.js` (`TC01`), `test_sepay_e2e_playwright.js` (`E2E-02`) | **PASS** |
+| 2 | Chọn thanh toán **BANK_TRANSFER** | `test_sepay_integration.js` (`TC02`), `test_sepay_e2e_playwright.js` (`E2E-02`) | **PASS** |
+| 3 | Tạo mã thanh toán duy nhất (`payment_code`) | `test_sepay_integration.js` (`TC02`) | **PASS** |
+| 4 | Tạo VietQR đúng `acc`, `bank`, DB `amount`, `des` | `test_sepay_unit.js` (`UNIT-01/02`), `test_sepay_integration.js` (`TC03-04`) | **PASS** |
+| 5 | Webhook hợp lệ (tiền vào, đúng TK/mã/tiền) | `test_sepay_integration.js` (`TC05 & TC09`) *(Mock Webhook)* | **PASS** |
+| 6 | Webhook thiếu hoặc sai dữ liệu (`out`, sai TK/mã/tiền, payload sai) | `test_sepay_unit.js` (`UNIT-07`), `test_sepay_integration.js` (`TC10–TC13`, `TC16`) | **PASS** |
+| 7 | Webhook sai xác thực (sai HMAC, hết hạn timestamp, thiếu chữ ký, API Key sai) | `test_sepay_unit.js` (`UNIT-04..06`), `test_sepay_integration.js` (`TC06-08`) | **PASS** |
+| 8 | Giao dịch trùng `sepay_transaction_id` & 2 webhook đồng thời | `test_sepay_integration.js` (`TC14`, `TC15`, `TC18`) | **PASS** |
+| 9 | Thanh toán đúng hạn (đơn còn hạn không bị worker hủy) | `test_sepay_expiration.js` (`EXP-01`, `EXP-03`) | **PASS** |
+| 10 | Thanh toán đồng thời tại biên hết hạn (Webhook vs Expiration) | `test_sepay_expiration.js` (`EXP-09`) | **PASS** |
+| 11 | Đơn hàng đã hết hạn (tự hủy + không ảnh hưởng COD/PAID/CANCELLED) | `test_sepay_expiration.js` (`EXP-02`, `EXP-03`, `EXP-04`, `EXP-05`, `EXP-12`, `EXP-13`) | **PASS** |
+| 12 | Thanh toán đến muộn (`LATE_PAYMENT_MANUAL_REVIEW` + note Admin + replay) | `test_sepay_expiration.js` (`EXP-10/11`) | **PASS** |
+| 13 | Hủy đơn và hoàn tồn kho đúng 1 lần (`inventory_transactions`) | `test_sepay_integration.js` (`TC17`), `test_sepay_expiration.js` (`EXP-06`) | **PASS** |
+| 14 | Hủy đơn có voucher & giải phóng voucher đúng 1 lần | `test_sepay_integration.js` (`TC21-22`), `test_sepay_expiration.js` (`EXP-07`) | **PASS** |
+| 15 | Worker chạy nhiều instance đồng thời (`sp_getapplock`) | `test_sepay_expiration.js` (`EXP-08`) | **PASS** |
+| 16 | Khách hàng truy cập đơn hàng/trạng thái của tài khoản khác (chặn 404) | `test_sepay_integration.js` (`TC19`), `test_sepay_e2e_playwright.js` (`E2E-03`) | **PASS** |
+| 17 | Khách hàng xem trạng thái thanh toán & Polling sau khi PAID / hết hạn | `test_sepay_integration.js` (`TC19`), `test_sepay_e2e_playwright.js` (`E2E-02`), `test_sepay_expiration.js` (`EXP-14`) | **PASS** |
+| 18 | Responsive giỏ hàng, checkout & trang QR (Desktop 1440px, Tablet 768px, Mobile 390px) | `test_sepay_e2e_playwright.js` (`E2E-01`, `E2E-02`) | **PASS** |
 
-### 2.2. Suite 15: Giới hạn số lượng bán lẻ & Bảo mật (`tests/regression_suite.js`)
-- **`LIMIT-01`:** Gửi số lượng âm (`-5`) vào giỏ hàng $\rightarrow$ Validator và Controller từ chối với HTTP 400.
-- **`LIMIT-02`:** Gửi số thập phân (`3.5`) vào giỏ hàng $\rightarrow$ Validator và Controller từ chối với HTTP 400.
-- **`LIMIT-03`:** Gửi chuỗi không phải số (`"abc"`) $\rightarrow$ Validator và Controller từ chối với HTTP 400.
-- **`LIMIT-04`:** Gửi số lượng mua sỉ > 10 đôi (`99`) $\rightarrow$ Bị chặn kèm thông báo hotline `1900 2126`.
-- **`LIMIT-05`:** Đặt hàng COD nếu giỏ hàng chứa dòng sản phẩm > 10 đôi $\rightarrow$ Transaction ném ngoại lệ và rollback ở CSDL.
-- **`IDOR-01`:** Khách hàng A cố tình truy cập đơn hàng của Khách hàng B qua URL $\rightarrow$ Trả về `null` (HTTP 404).
-- **`IDOR-02`:** Khách hàng B xem đơn hàng chính chủ $\rightarrow$ Hiển thị đầy đủ thông tin đơn hàng.
-- **`SEC-SQLI-01`:** Truyền tham số sắp xếp độc hại `'; DROP TABLE users; --` $\rightarrow$ Tự động fallback về sắp xếp mặc định hợp lệ.
+---
+
+## 3. HẠNG MỤC CHƯA XÁC NHẬN (OUTSIDE AUTOMATED LOCAL SUITE)
+
+| STT | Hạng mục | Trạng thái | Lý do |
+| :-: | :--- | :---: | :--- |
+| 1 | SePay Dashboard Test Mode (từ máy chủ SePay thật) | **NOT VERIFIED** | Cần phiên đăng nhập SePay Dashboard & public HTTPS tunnel |
+| 2 | Live Webhook từ SePay trên domain production | **NOT VERIFIED** | Chưa triển khai production HTTPS |
+| 3 | Giao dịch chuyển khoản ngân hàng thực tế | **NOT VERIFIED** | Không dùng tiền thật trong kiểm thử tự động |

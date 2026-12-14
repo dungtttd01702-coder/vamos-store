@@ -1,0 +1,25 @@
+@startuml THEORY_DB_DBMS_ERD
+!theme plain
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #0F2942
+
+title MÔ HÌNH TƯƠNG TÁC ỨNG DỤNG - DBMS VÀ 3 MỨC TRỪU TƯỢNG ERD (VAMOS STORE)
+
+rectangle "1. Tầng Ứng dụng\n(Express Controller / Service / Repository)" as APP #EFF6FF
+rectangle "2. Hệ quản trị CSDL (DBMS)\nMicrosoft SQL Server 2025\n(Query Optimizer, Lock Manager, ACID Engine)" as DBMS #0F2942
+database "3. Dữ liệu vật lý (28 Bảng)\nusers, products, product_variants, orders..." as DB #ECFDF5
+
+APP -right-> DBMS : "T-SQL + @param qua giao thức TDS (TCP/1433)"
+DBMS -right-> DB : "Quản lý lưu trữ, Index, FK, CHECK"
+
+package "3 Mức độ Thiết kế ERD" #F8FAFC {
+  rectangle "Mức 1: Conceptual ERD\n(Thực thể & Quan hệ nghiệp vụ)\nVD: Users — Orders — Products" as L1 #EFF6FF
+  rectangle "Mức 2: Logical ERD\n(PK, FK, Chuẩn hóa, Tách N:M)\nVD: wishlist_items, product_variants" as L2 #F0F9FF
+  rectangle "Mức 3: Physical ERD\n(INT IDENTITY, NVARCHAR, DECIMAL,\nFiltered Index, CHECK, ON DELETE)" as L3 #FEFCE8
+  L1 -down-> L2
+  L2 -down-> L3
+}
+@enduml

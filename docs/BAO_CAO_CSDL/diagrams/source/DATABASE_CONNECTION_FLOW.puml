@@ -1,0 +1,64 @@
+@startuml DATABASE_CONNECTION_FLOW
+!theme plain
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+
+title LUỒNG KHỞI TẠO, KẾT NỐI, TRUY VẤN & ĐÓNG POOL CSDL — VAMOS STORE
+
+actor "Hệ thống / Client" as Caller
+participant "server.js / Controller / Service" as App
+participant "app.config.js\n(dotenv)" as Config
+participant "db-guard.js" as Guard
+participant "database.js\n(Singleton Pool)" as Db
+participant "mssql / tedious\nConnectionPool" as Pool
+database "SQL Server 2025\n(127.0.0.1:1433)" as SQL
+
+== 1. Nạp cấu hình & Khởi động ứng dụng ==
+App -> Config : require('dotenv').config() & đọc config.db\n(server, port, user, password, database theo NODE_ENV)
+Caller -> App : Khởi động server.js -> testDbConnection()
+
+== 2. Khởi tạo Pool & Bảo vệ môi trường (getPool) ==
+App -> Db : getPool()
+alt pool chưa tồn tại
+  Db -> Guard : validateDatabaseConnection(config.db, NODE_ENV)
+  alt Sai NODE_ENV hoặc DB không nằm trong allowlist
+    Guard --> Db : throw [DATABASE GUARD REJECTED]
+    Db --> App : Fail-closed (chặn kết nối chéo môi trường)
+  else Hợp lệ (vd: test -> vamos_store_test_db)
+    Db -> Pool : sql.connect(config.db)\n(timeout: 15s, max: 10, min: 0, idle: 30s)
+    Pool -> SQL : Mở kết nối TDS & xác thực
+    Db -> SQL : SELECT DB_NAME() AS current_db
+    alt current_db != config.db.database
+      Db -> Pool : pool.close() & throw [DATABASE GUARD BLOCKED]
+    else Khớp database mục tiêu
+      Db --> App : Trả về singleton pool
+    end
+  end
+else pool đã sẵn sàng
+  Db --> App : Tái sử dụng singleton pool hiện có
+end
+
+== 3. Thực thi truy vấn (query) hoặc Giao dịch (Transaction) ==
+alt Truy vấn đơn (query)
+  App -> Db : query(sqlStr, params)
+  Db -> Pool : currentPool.request() + request.input(key, val)
+  Pool -> SQL : Thực thi SQL với Parameterized @param
+  SQL --> App : recordset / rowsAffected
+else Giao dịch nguyên tử (OrderService / Cart / Admin / Review)
+  App -> Pool : transaction = new sql.Transaction(pool) -> begin()
+  Pool -> SQL : BEGIN TRANSACTION + WITH (UPDLOCK, ROWLOCK)
+  alt Thành công toàn bộ bước
+    App -> Pool : transaction.commit()
+    Pool -> SQL : COMMIT
+  else Có lỗi hoặc vi phạm ràng buộc
+    App -> Pool : transaction.rollback()
+    Pool -> SQL : ROLLBACK (hoàn nguyên dữ liệu)
+  end
+end
+
+== 4. Đóng ứng dụng an toàn (Graceful Shutdown) ==
+Caller -> App : SIGTERM / SIGINT
+App -> Db : server.close() -> closePool()
+Db -> Pool : pool.close() & reset pool = null
+@enduml

@@ -4,7 +4,7 @@ block content
   //- ── TOP ANNOUNCEMENT MICRO-BAR ──
   aside.bg-slate-900.text-white.px-4.py-2.text-center.text-xs.flex.items-center.justify-center.gap-2
     span.inline-block.w-2.h-2.rounded-full.bg-vamos-red.animate-pulse
-    span TRẢI NGHIỆM ĐỒNG KIỂM COD 100%: NHẬN HÀNG HÀI LÒNG MỚI THANH TOÁN • ĐỔI TRẢ MIỄN PHÍ 7 NGÀY TẬN NƠI
+    span HỖ TRỢ THANH TOÁN COD (ĐỒNG KIỂM 100%) &amp; CHUYỂN KHOẢN VIETQR SEPAY • ĐỔI TRẢ MIỄN PHÍ 7 NGÀY TẬN NƠI
 
   //- ── DISTRACTION-FREE CHECKOUT SUB-HEADER ──
   section.w-full.bg-white.border-b.border-slate-200.py-4
@@ -17,7 +17,7 @@ block content
         span.w-6.h-px.bg-slate-300
         .flex.items-center.gap-2.text-vamos-red.text-xs
           span.w-6.h-6.rounded-full.bg-vamos-red.text-white.flex.items-center.justify-center.text-xs.font-bold.shadow-sm 2
-          span.font-bold Thông tin &amp; Thanh toán COD
+          span.font-bold Thông tin &amp; Thanh toán
         span.w-6.h-px.bg-slate-300
         .flex.items-center.gap-2.text-slate-400.text-xs
           span.w-6.h-6.rounded-full.bg-slate-100.text-slate-400.flex.items-center.justify-center.text-xs.font-bold 3
@@ -26,7 +26,7 @@ block content
       //- Support & Security Badges
       .flex.items-center.gap-4.text-right
         .hidden.flex-col.items-end(class="sm:flex")
-          span.text-xs.text-slate-500 Hỗ trợ đặt hàng COD 24/7
+          span.text-xs.text-slate-500 Hỗ trợ đặt hàng 24/7
           a.font-bold.text-slate-900.text-xs(class="hover:text-vamos-red transition-colors" href="tel:19002126") Hotline: 1900 2126
         .flex.items-center.gap-1.px-3.py-1.bg-emerald-50.text-emerald-800.rounded-full.border.border-emerald-200
           span.text-xs 🔒
@@ -59,7 +59,7 @@ block content
             .flex.items-center.justify-between.border-b.border-slate-100.pb-4
               h2.text-base.font-bold.text-slate-900.flex.items-center.gap-2(style="font-family:'Space Grotesk',sans-serif")
                 span 📍
-                | THÔNG TIN NHẬN HÀNG (COD)
+                | THÔNG TIN NHẬN HÀNG
               span.text-xs.text-slate-500 * Bắt buộc điền
 
             //- Sổ địa chỉ đã lưu (nếu khách hàng có)
@@ -102,7 +102,7 @@ block content
                   name="recipient_phone"
                   value=(formData && formData.recipientPhone ? formData.recipientPhone : '')
                   placeholder="Ví dụ: 0918888234"
-                  pattern="(0|\\+84)[3|5|7|8|9][0-9]{8}"
+                  pattern="(0|\\+84)[35789][0-9]{8}"
                   title="Số điện thoại Việt Nam 10 chữ số"
                   required
                 )
@@ -142,37 +142,78 @@ block content
                     .flex.items-center.gap-2
                       span.text-xs.font-bold.text-slate-900 Giao hàng tiêu chuẩn toàn quốc
                       span.px-2.rounded.text-xs.font-bold.bg-emerald-100.text-emerald-800(class="py-0.5") TIẾT KIỆM
-                    p.text-xs.text-slate-500(class="mt-0.5") Dự kiến nhận hàng: 2 - 3 ngày làm việc (Đồng kiểm COD)
+                    p.text-xs.text-slate-500(class="mt-0.5") Dự kiến nhận hàng: 2 - 3 ngày làm việc (Áp dụng đồng kiểm cho đơn COD)
                 if shippingFee === 0
                   span.text-xs.font-bold.text-emerald-700 Miễn phí (0 ₫)
                 else
                   span.text-xs.font-bold.text-slate-900(style="font-family:'Space Grotesk',sans-serif") 30.000 ₫
 
-          //- Khung Phương thức thanh toán (COD Ưu tiên số 1)
+          //- Khung Phương thức thanh toán (COD & Chuyển khoản ngân hàng SePay)
+          - const selectedMethod = (formData && formData.paymentMethod === 'BANK_TRANSFER') ? 'BANK_TRANSFER' : 'COD'
           .bg-white.p-6.rounded-xl.border.border-slate-200.shadow-sm.flex.flex-col.gap-4(class="sm:p-8")
             h2.text-base.font-bold.text-slate-900.flex.items-center.gap-2.border-b.border-slate-100.pb-4(style="font-family:'Space Grotesk',sans-serif")
               span 🛡️
               | PHƯƠNG THỨC THANH TOÁN AN TOÀN
             
             .space-y-4
-              //- Option 1: COD (Thanh toán khi nhận hàng - Selected)
-              .rounded-xl.border-2.border-vamos-red.bg-red-50.overflow-hidden.transition-all.shadow-xs
-                label.flex.items-center.justify-between.p-4.cursor-pointer
+              //- Option 1: COD (Thanh toán khi nhận hàng)
+              #payment-card-cod.rounded-xl.border-2.overflow-hidden.transition-all.shadow-xs(
+                class=selectedMethod === 'COD' ? 'border-vamos-red bg-red-50' : 'border-slate-200 bg-white'
+              )
+                label.flex.items-center.justify-between.p-4.cursor-pointer(for="payment_method_cod")
                   .flex.items-center.gap-3
-                    input.text-vamos-red(type="radio" name="payment_method" value="COD" checked required)
+                    input#payment_method_cod.text-vamos-red(
+                      type="radio"
+                      name="payment_method"
+                      value="COD"
+                      checked=selectedMethod === 'COD'
+                      onchange="syncPaymentMethodUI()"
+                      required
+                    )
                     .flex.items-center.gap-2
                       span.text-xl 💵
                       div
                         span.text-xs.font-bold.text-slate-900 Thanh toán tiền mặt khi nhận hàng (COD)
                         span.ml-2.px-2.rounded-full.text-xs.font-bold.bg-vamos-red.text-white(class="py-0.5") KHUYÊN DÙNG
-                  span.text-emerald-600.font-bold.text-base ✓
-                //- COD Security Callout (Stitch Design Handoff)
-                .px-5.py-3.bg-red-100.border-t.border-red-200.flex.items-start.gap-3
+                  span#payment-check-cod.text-emerald-600.font-bold.text-base(class=selectedMethod === 'COD' ? '' : 'hidden') ✓
+                //- COD Security Callout
+                #payment-detail-cod.px-5.py-3.bg-red-100.border-t.border-red-200.flex.items-start.gap-3(
+                  class=selectedMethod === 'COD' ? '' : 'hidden'
+                )
                   span.text-vamos-red.font-bold 📋
                   .space-y-1
                     p.text-xs.font-bold.text-slate-900 100% Yên tâm với chính sách Đồng kiểm VAMOS:
                     p.text-xs.text-slate-700.leading-relaxed
                       | Quý khách được quyền mở hộp kiểm tra đúng mẫu, đúng size, thử form vừa chân trước khi thanh toán tiền mặt cho nhân viên giao hàng. Không vừa ý được trả lại ngay, miễn phí đổi size trong 7 ngày.
+
+              //- Option 2: BANK_TRANSFER (Chuyển khoản ngân hàng qua SePay VietQR)
+              #payment-card-bank.rounded-xl.border-2.overflow-hidden.transition-all.shadow-xs(
+                class=selectedMethod === 'BANK_TRANSFER' ? 'border-vamos-red bg-red-50' : 'border-slate-200 bg-white'
+              )
+                label.flex.items-center.justify-between.p-4.cursor-pointer(for="payment_method_bank")
+                  .flex.items-center.gap-3
+                    input#payment_method_bank.text-vamos-red(
+                      type="radio"
+                      name="payment_method"
+                      value="BANK_TRANSFER"
+                      checked=selectedMethod === 'BANK_TRANSFER'
+                      onchange="syncPaymentMethodUI()"
+                      required
+                    )
+                    .flex.items-center.gap-2
+                      span.text-xl 🏦
+                      div
+                        span.text-xs.font-bold.text-slate-900 Chuyển khoản ngân hàng qua SePay (VietQR 24/7)
+                        span.ml-2.px-2.rounded-full.text-xs.font-bold.bg-slate-900.text-white(class="py-0.5") TỰ ĐỘNG
+                  span#payment-check-bank.text-emerald-600.font-bold.text-base(class=selectedMethod === 'BANK_TRANSFER' ? '' : 'hidden') ✓
+                #payment-detail-bank.px-5.py-3.bg-red-100.border-t.border-red-200.flex.items-start.gap-3(
+                  class=selectedMethod === 'BANK_TRANSFER' ? '' : 'hidden'
+                )
+                  span.text-vamos-red.font-bold 📱
+                  .space-y-1
+                    p.text-xs.font-bold.text-slate-900 Quét mã VietQR — Xác nhận thanh toán tự động:
+                    p.text-xs.text-slate-700.leading-relaxed
+                      | Sau khi nhấn đặt hàng, hệ thống sẽ tạo mã QR chứa sẵn số tiền và nội dung chuyển khoản duy nhất. Thanh toán được đối soát tự động 24/7 qua SePay trong vài giây.
 
         //- ── CỘT PHẢI: TÓM TẮT ĐƠN HÀNG & CHỐT ĐƠN (4-5 cols) ──
         aside.flex.flex-col.gap-6.sticky.top-28(class="lg:col-span-5 xl:col-span-4")
@@ -189,10 +230,7 @@ block content
               each item in items
                 .py-3.flex.gap-3.items-center
                   .w-16.h-16.rounded-lg.bg-slate-50.border.border-slate-200.flex.items-center.justify-center.overflow-hidden.shrink-0.p-1
-                    if item.image_url
-                      img.w-full.h-full.object-contain.mix-blend-multiply(src=item.image_url alt=item.product_name)
-                    else
-                      span.text-xs.text-slate-400 VAMOS
+                    img.w-full.h-full.object-contain.mix-blend-multiply(src=(item.image_url || '/images/placeholder-shoe.png') alt=item.product_name onerror="this.onerror=null;this.src='/images/placeholder-shoe.png'")
                   .flex-grow.min-w-0
                     h4.text-xs.font-bold.text-slate-900.truncate= item.product_name
                     p.text-xs.text-slate-500= `Màu: ${item.color_name} | Size: ${item.size_name}`
@@ -211,43 +249,51 @@ block content
                   value=(formData && formData.voucherCode ? formData.voucherCode : '')
                   placeholder="Nhập mã: VAMOS100"
                   type="text"
+                  oninput="resetCheckoutVoucherPreview()"
                 )
-                button.bg-slate-900.text-white.px-4.rounded-lg.font-bold.text-xs.uppercase.tracking-wider.transition-colors.shrink-0(
+                button#btn-apply-voucher.bg-slate-900.text-white.px-4.rounded-lg.font-bold.text-xs.uppercase.tracking-wider.transition-colors.shrink-0(
                   class="py-2.5 hover:bg-slate-800"
                   type="button"
-                  onclick="window.showToast ? window.showToast('Mã voucher đang được áp dụng trực tiếp cho đơn hàng!', 'success') : null"
+                  onclick="applyCheckoutVoucher()"
                 )
                   | Áp Dụng
+              #checkout-voucher-feedback.hidden.text-xs.font-semibold.px-3.py-2.rounded-lg
 
             //- Chi tiết bảng giá
             .space-y-2.border-t.border-slate-100.pt-4.text-xs
               .flex.justify-between.text-slate-600
-                span Tạm tính (#{items.length} sản phẩm):
-                span.font-semibold.text-slate-900(style="font-family:'Space Grotesk',sans-serif")
+                span Tạm tính sản phẩm (#{items.length} sản phẩm):
+                span#checkout-subtotal.font-semibold.text-slate-900(style="font-family:'Space Grotesk',sans-serif")
                   = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(subtotal)
+              #checkout-discount-row.hidden.justify-between.text-vamos-red
+                span Giảm giá sản phẩm (Voucher):
+                span#checkout-discount-amount.font-bold 0 ₫
               .flex.justify-between.text-slate-600
                 span Phí vận chuyển toàn quốc:
                 if shippingFee === 0
-                  span.font-bold.text-emerald-700 Miễn phí (0 ₫)
+                  span#checkout-shipping-fee.font-bold.text-emerald-700 Miễn phí (0 ₫)
                 else
-                  span.font-semibold.text-slate-900(style="font-family:'Space Grotesk',sans-serif")
+                  span#checkout-shipping-fee.font-semibold.text-slate-900(style="font-family:'Space Grotesk',sans-serif")
                     = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(shippingFee)
+              #checkout-shipping-discount-row.hidden.justify-between.text-emerald-700
+                span Giảm phí vận chuyển (Voucher):
+                span#checkout-shipping-discount-amount.font-bold 0 ₫
               
               //- Tổng cộng thanh toán
               .border-t.border-slate-200.pt-4.mt-2.flex.items-baseline.justify-between
                 div
-                  span.text-sm.font-bold.text-slate-900.block(style="font-family:'Space Grotesk',sans-serif") TỔNG CỘNG COD
+                  span#checkout-total-label.text-sm.font-bold.text-slate-900.block(style="font-family:'Space Grotesk',sans-serif")= selectedMethod === 'BANK_TRANSFER' ? 'TỔNG CỘNG CHUYỂN KHOẢN' : 'TỔNG CỘNG COD'
                   span.text-xs.text-slate-400.block Đã bao gồm thuế VAT &amp; phí đồng kiểm
-                span.text-2xl.font-black.text-vamos-red.tracking-tight(style="font-family:'Space Grotesk',sans-serif")
+                span#checkout-total-amount.text-2xl.font-black.text-vamos-red.tracking-tight(style="font-family:'Space Grotesk',sans-serif")
                   = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(totalAmount)
 
-            //- Nút Chốt Đơn lớn COD
+            //- Nút Chốt Đơn
             .space-y-3.pt-2
               button#btn-submit-order.w-full.py-4.px-6.bg-vamos-red.text-white.rounded-lg.font-bold.text-xs.uppercase.tracking-wide.shadow-vamos-cta.transition-all.flex.items-center.justify-center.gap-2(
                 class="hover:bg-red-700 active:scale-[0.99]"
                 type="submit"
               )
-                span XÁC NHẬN ĐẶT HÀNG (COD)
+                span#btn-submit-order-text= selectedMethod === 'BANK_TRANSFER' ? 'TIẾP TỤC THANH TOÁN QR (SEPAY)' : 'XÁC NHẬN ĐẶT HÀNG (COD)'
                 span →
               p.text-xs.text-center.text-slate-400.leading-relaxed
                 | Nhấn xác nhận đồng nghĩa với việc bạn đồng ý với Điều khoản dịch vụ và Chính sách đổi trả 7 ngày của VAMOS STORE.
@@ -273,3 +319,134 @@ block content
               span ⏱️
               span Khóa giữ sản phẩm trong giỏ:
             span.font-bold.text-slate-900(style="font-family:'Space Grotesk',sans-serif") 14:52
+
+  script.
+    var CHECKOUT_BASE_TOTAL = #{Number(totalAmount || 0)};
+
+    function syncPaymentMethodUI() {
+      var bankRadio = document.getElementById('payment_method_bank');
+      var isBank = !!(bankRadio && bankRadio.checked);
+      var codCard = document.getElementById('payment-card-cod');
+      var bankCard = document.getElementById('payment-card-bank');
+      var codCheck = document.getElementById('payment-check-cod');
+      var bankCheck = document.getElementById('payment-check-bank');
+      var codDetail = document.getElementById('payment-detail-cod');
+      var bankDetail = document.getElementById('payment-detail-bank');
+      var totalLabel = document.getElementById('checkout-total-label');
+      var btnText = document.getElementById('btn-submit-order-text');
+
+      if (codCard && bankCard) {
+        codCard.className = 'rounded-xl border-2 overflow-hidden transition-all shadow-xs ' + (isBank ? 'border-slate-200 bg-white' : 'border-vamos-red bg-red-50');
+        bankCard.className = 'rounded-xl border-2 overflow-hidden transition-all shadow-xs ' + (isBank ? 'border-vamos-red bg-red-50' : 'border-slate-200 bg-white');
+      }
+      if (codCheck) codCheck.classList.toggle('hidden', isBank);
+      if (bankCheck) bankCheck.classList.toggle('hidden', !isBank);
+      if (codDetail) codDetail.classList.toggle('hidden', isBank);
+      if (bankDetail) bankDetail.classList.toggle('hidden', !isBank);
+      if (totalLabel) totalLabel.innerText = isBank ? 'TỔNG CỘNG CHUYỂN KHOẢN' : 'TỔNG CỘNG COD';
+      if (btnText) btnText.innerText = isBank ? 'TIẾP TỤC THANH TOÁN QR (SEPAY)' : 'XÁC NHẬN ĐẶT HÀNG (COD)';
+    }
+
+    function formatCheckoutVnd(val) {
+      return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(val || 0));
+    }
+
+    function setVoucherFeedback(message, isSuccess) {
+      var box = document.getElementById('checkout-voucher-feedback');
+      if (!box) return;
+      if (!message) {
+        box.className = 'hidden text-xs font-semibold px-3 py-2.rounded-lg';
+        box.innerText = '';
+        return;
+      }
+      box.innerText = message;
+      box.className = isSuccess
+        ? 'text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700'
+        : 'text-xs font-semibold px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-red-700';
+    }
+
+    function resetCheckoutVoucherPreview() {
+      var dRow = document.getElementById('checkout-discount-row');
+      var sRow = document.getElementById('checkout-shipping-discount-row');
+      var totalEl = document.getElementById('checkout-total-amount');
+      if (dRow) {
+        dRow.classList.add('hidden');
+        dRow.classList.remove('flex');
+      }
+      if (sRow) {
+        sRow.classList.add('hidden');
+        sRow.classList.remove('flex');
+      }
+      if (totalEl) totalEl.innerText = formatCheckoutVnd(CHECKOUT_BASE_TOTAL);
+      setVoucherFeedback('', false);
+    }
+
+    function applyCheckoutVoucher() {
+      var input = document.getElementById('checkout_voucher_code');
+      var btn = document.getElementById('btn-apply-voucher');
+      var code = input ? input.value.trim() : '';
+      if (!code) {
+        resetCheckoutVoucherPreview();
+        setVoucherFeedback('Vui lòng nhập mã voucher muốn áp dụng.', false);
+        return;
+      }
+
+      var csrfToken = window.CSRF_TOKEN || '#{csrfToken}';
+      if (btn) btn.disabled = true;
+
+      fetch('/checkout/apply-voucher', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-CSRF-Token': csrfToken
+        },
+        body: JSON.stringify({ voucher_code: code, _csrf: csrfToken })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(json) {
+        if (!json.success || !json.data) {
+          resetCheckoutVoucherPreview();
+          setVoucherFeedback(json.message || 'Mã voucher không hợp lệ.', false);
+          return;
+        }
+        var data = json.data;
+        var dRow = document.getElementById('checkout-discount-row');
+        var dVal = document.getElementById('checkout-discount-amount');
+        var sRow = document.getElementById('checkout-shipping-discount-row');
+        var sVal = document.getElementById('checkout-shipping-discount-amount');
+        var totalEl = document.getElementById('checkout-total-amount');
+
+        if (dRow && dVal) {
+          if (Number(data.discountAmount || 0) > 0) {
+            dVal.innerText = '-' + formatCheckoutVnd(data.discountAmount);
+            dRow.classList.remove('hidden');
+            dRow.classList.add('flex');
+          } else {
+            dRow.classList.add('hidden');
+            dRow.classList.remove('flex');
+          }
+        }
+        if (sRow && sVal) {
+          if (Number(data.shippingDiscountAmount || 0) > 0) {
+            sVal.innerText = '-' + formatCheckoutVnd(data.shippingDiscountAmount);
+            sRow.classList.remove('hidden');
+            sRow.classList.add('flex');
+          } else {
+            sRow.classList.add('hidden');
+            sRow.classList.remove('flex');
+          }
+        }
+        if (totalEl) {
+          totalEl.innerText = formatCheckoutVnd(data.totalAmount);
+        }
+        setVoucherFeedback(json.message, true);
+      })
+      .catch(function() {
+        resetCheckoutVoucherPreview();
+        setVoucherFeedback('Không thể kiểm tra voucher lúc này. Vui lòng thử lại.', false);
+      })
+      .finally(function() {
+        if (btn) btn.disabled = false;
+      });
+    }

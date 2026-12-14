@@ -2,7 +2,7 @@
 
 > **Hệ thống:** VAMOS STORE  
 > **Thương hiệu:** VAMOS  
-> **Quy chuẩn:** Đã chuẩn hóa danh mục 14 Use Cases theo chuẩn thực hành Business Analysis (Thinhnotes), loại bỏ hoàn toàn các Use Case kỹ thuật vụn vặt và chồng chéo chức năng.
+> **Lưu ý đồng bộ (13/12/2026):** Đây là danh mục 14 Use Case lõi phiên bản v1.1 (giai đoạn đầu). Bản danh mục hiện hành đã mở rộng lên **18 Use Cases** (bổ sung `UC15` Wishlist, `UC16` Quản lý khách hàng, `UC07` hỗ trợ `COD` + SePay `BANK_TRANSFER`, `UC17` VAMOS CLUB, `UC18` Hết hạn thanh toán & Đối soát đến muộn, đồng thời đánh dấu rõ `UC03: Designed Only / Not Implemented`) tại [`docs/analysis/usecase/USE_CASE_OVERVIEW.md`](usecase/USE_CASE_OVERVIEW.md).
 
 ---
 

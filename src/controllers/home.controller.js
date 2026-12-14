@@ -28,7 +28,7 @@ async function index(req, res, next) {
         salePrice: p.sale_price || p.base_price,
         hasDiscount: Boolean(p.sale_price && p.sale_price < p.base_price),
         discountPercent,
-        imageUrl: p.image_url || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
+        imageUrl: p.image_url || '/images/placeholder-shoe.png',
         isNew: true,
       };
     };
@@ -36,13 +36,12 @@ async function index(req, res, next) {
     const formattedLatest = latestProducts.map(formatProduct);
     const formattedFlashSale = flashSaleProducts.map(formatProduct);
 
-    // Fallback banner if none in DB
+    // Fallback banner if none in DB (only fields backed by banners table schema)
     const bannerList = banners.length > 0 ? banners : [
       {
         id: 1,
         title: 'MOVE YOUR WAY - BỘ SƯU TẬP 2026',
-        subtitle: 'Thoải mái trong từng bước chân, định hình phong cách đường phố cùng VAMOS',
-        image_url: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=1600&q=80',
+        image_url: '/images/placeholders/placeholder-banner.svg',
         link_url: '/products',
       }
     ];
@@ -59,7 +58,49 @@ async function index(req, res, next) {
   }
 }
 
+/**
+ * Controller to switch language (vi / en) via cookie
+ */
+function setLocale(req, res) {
+  const lang = (req.params.lang || '').toLowerCase();
+  const targetLocale = (lang === 'en') ? 'en' : 'vi';
+
+  // Set persistent cookie (1 year)
+  res.cookie('vamos_locale', targetLocale, {
+    maxAge: 365 * 24 * 60 * 60 * 1000,
+    httpOnly: false,
+    sameSite: 'lax',
+    path: '/',
+  });
+
+  // Support JSON/AJAX requests
+  if (req.xhr || req.headers.accept?.includes('application/json')) {
+    return res.json({ success: true, locale: targetLocale });
+  }
+
+  // Safe redirect to referrer preventing open redirect
+  const ref = req.get('Referrer');
+  let redirectUrl = '/';
+  if (ref) {
+    try {
+      if (!ref.startsWith('http://') && !ref.startsWith('https://')) {
+        redirectUrl = ref.startsWith('/') && !ref.startsWith('//') ? ref : '/';
+      } else {
+        const parsed = new URL(ref);
+        if (parsed.hostname === req.hostname) {
+          redirectUrl = parsed.pathname + parsed.search;
+        }
+      }
+    } catch {
+      redirectUrl = '/';
+    }
+  }
+
+  return res.redirect(redirectUrl);
+}
+
 module.exports = {
   index,
+  setLocale,
 };
 

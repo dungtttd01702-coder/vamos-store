@@ -5,9 +5,26 @@
 
 const crypto = require('crypto');
 
+function safeTokenEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 function csrfMiddleware(req, res, next) {
+  const safeMethods = ['GET', 'HEAD', 'OPTIONS'];
+  const isSafeMethod = safeMethods.includes(req.method);
+  const bypassInTest = process.env.NODE_ENV === 'test' && !req._testCsrfEnforce;
+
   if (!req.session) {
-    return next();
+    if (isSafeMethod || bypassInTest) {
+      return next();
+    }
+    const err = new Error('Phiên làm việc không khả dụng để xác thực bảo mật (CSRF fail-closed). Vui lòng thử lại.');
+    err.status = 403;
+    return next(err);
   }
 
   // 1. Ensure session has a persistent CSRF token
@@ -19,20 +36,19 @@ function csrfMiddleware(req, res, next) {
   res.locals.csrfToken = req.session.csrfToken;
 
   // 3. Read-only HTTP methods are exempt from CSRF checks
-  const safeMethods = ['GET', 'HEAD', 'OPTIONS'];
-  if (safeMethods.includes(req.method)) {
+  if (isSafeMethod) {
     return next();
   }
 
   // 4. In test environment, bypass CSRF verification unless explicitly testing CSRF enforcement
-  if (process.env.NODE_ENV === 'test' && !req._testCsrfEnforce) {
+  if (bypassInTest) {
     return next();
   }
 
-  // 5. Verify submitted token from form body or header
+  // 5. Verify submitted token from form body or header using constant-time comparison
   const submittedToken = req.body?._csrf || req.headers['x-csrf-token'] || req.headers['csrf-token'];
 
-  if (!submittedToken || submittedToken !== req.session.csrfToken) {
+  if (!safeTokenEqual(submittedToken, req.session.csrfToken)) {
     const err = new Error('Phiên bảo mật của biểu mẫu đã hết hạn hoặc không hợp lệ (CSRF verification failed). Vui lòng tải lại trang và thử lại.');
     err.status = 403;
     return next(err);

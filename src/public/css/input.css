@@ -7,8 +7,11 @@
 @layer base {
   html { scroll-behavior: smooth; }
   body {
-    @apply bg-white text-vamos-dark antialiased;
+    @apply bg-white text-vamos-dark antialiased transition-colors duration-200;
     font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  }
+  .dark body {
+    @apply bg-slate-950 text-slate-100;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Space Grotesk', sans-serif;
@@ -40,6 +43,22 @@
     @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg
            border-2 border-vamos-red text-vamos-red font-bold text-sm uppercase tracking-wider
            hover:bg-vamos-red hover:text-white transition-all duration-200;
+  }
+  .btn-outline-test {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg
+           border border-vamos-border bg-vamos-bg-light text-vamos-dark font-semibold tracking-wide
+           hover:border-vamos-dark hover:bg-slate-100 transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-vamos-dark focus:ring-offset-2
+           dark:border-slate-600 dark:bg-slate-800/70 dark:text-slate-100
+           dark:hover:bg-slate-700 dark:hover:border-slate-400 dark:focus:ring-slate-300 dark:focus:ring-offset-slate-900;
+  }
+  .btn-outline-admin-test {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg
+           border border-amber-300 bg-amber-50/70 text-amber-900 font-semibold tracking-wide
+           hover:border-amber-500 hover:bg-amber-100 transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2
+           dark:border-amber-500/50 dark:bg-amber-950/40 dark:text-amber-200
+           dark:hover:bg-amber-900/50 dark:hover:border-amber-400 dark:focus:ring-amber-400 dark:focus:ring-offset-slate-900;
   }
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg
@@ -133,6 +152,33 @@
   .price-no-sale {
     font-family: 'Space Grotesk', sans-serif;
     @apply text-lg font-bold text-vamos-dark;
+  }
+
+  /* ═══ DARK MODE COMPONENT ADAPTATIONS ═══ */
+  .dark .product-card {
+    @apply bg-slate-900 border-slate-800 text-slate-100 hover:border-red-900/60;
+  }
+  .dark .product-card-img,
+  .dark .mix-blend-multiply {
+    mix-blend-mode: normal;
+  }
+  .dark .form-input {
+    @apply bg-slate-900 border-slate-700 text-slate-100 placeholder-slate-500 focus:ring-red-500;
+  }
+  .dark .form-label {
+    @apply text-slate-200;
+  }
+  .dark .price-no-sale {
+    @apply text-slate-100;
+  }
+  .dark .section-title {
+    @apply text-slate-100;
+  }
+  .dark .size-box {
+    @apply bg-slate-900 border-slate-700 text-slate-200 hover:border-red-500 hover:text-red-400;
+  }
+  .dark .size-box.out-of-stock {
+    @apply bg-slate-950 text-slate-600 border-slate-800;
   }
 
   /* ═══ ANNOUNCEMENT TICKER ═══ */

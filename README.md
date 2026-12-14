@@ -1,274 +1,214 @@
-# 👟 VAMOS STORE — Website Thương Mại Điện Tử Giày Dép Hiện Đại
+# VAMOS STORE — Website Thương Mại Điện Tử Giày Dép
 
-> **Dự án phần mềm thương mại điện tử chuyên ngành — VAMOS STORE v1.1**  
-> Nền tảng bán lẻ giày sneaker, thể thao và phụ kiện với kiến trúc phân tầng MVC chuẩn mực, giao diện hiện đại (Modern Kinetic UI - Dark Charcoal & Vibrant Coral), hệ thống lưu trữ Microsoft SQL Server 2025 với cơ chế khóa dòng cấp CSDL `WITH (UPDLOCK, ROWLOCK)` chống overselling tuyệt đối.
-
-[![Test Suite](https://img.shields.io/badge/tests-201%20passed-brightgreen.svg)]()
-[![Database](https://img.shields.io/badge/database-MSSQL%202025-blue.svg)]()
-[![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-green.svg)]()
-[![License](https://img.shields.io/badge/version-v1.1.0-orange.svg)]()
+> **VAMOS STORE** (`MOVE YOUR WAY.`) — Nền tảng thương mại điện tử bán lẻ giày thể thao & phụ kiện xây dựng trên **Node.js (CommonJS)**, **Express 4**, **Pug 3 (SSR)**, **Tailwind CSS**, và **Microsoft SQL Server (`mssql`)** theo kiến trúc **Hybrid MVC + Service Layer**.
 
 ---
 
-## 📌 Mục Lục
+## Mục Lục
 
-- [Giới Thiệu](#-giới-thiệu)
-- [Công Nghệ Sử Dụng (Tech Stack)](#-công-nghệ-sử-dụng-tech-stack)
-- [Kiến Trúc Dự Án (Architecture)](#-kiến-trúc-dự-án-architecture)
-- [Tính Năng Chính Theo Phân Hệ](#-tính-năng-chính-theo-phân-hệ)
-- [Cấu Trúc Thư Mục](#-cấu-trúc-thư-mục)
-- [Hướng Dẫn Cài Đặt & Khởi Chạy](#-hướng-dẫn-cài-đặt--khởi-chạy)
-- [Tài Khoản Thử Nghiệm (Demo Accounts)](#-tài-khoản-thử-nghiệm-demo-accounts)
-- [Hệ Thống Kiểm Thử Tự Động (201 Tests)](#-hệ-thống-kiểm-thử-tự-động-201-tests)
-- [Tài Liệu Kỹ Thuật Đầy Đủ](#-tài-liệu-kỹ-thuật-đầy-đủ)
-- [Bản Quyền](#-bản-quyền)
-
----
-
-## 📖 Giới Thiệu
-
-**VAMOS STORE** là giải pháp website thương mại điện tử toàn diện dành cho thương hiệu giày dép VAMOS ("MOVE YOUR WAY."), tập trung vào phong cách tối giản, tốc độ vượt trội và quy trình quản lý bán hàng chuẩn mực:
-
-- **Thanh toán COD & Giao dịch ACID:** Áp dụng phương thức COD (Cash on Delivery). Giao dịch đặt hàng, kiểm tra số lượng và trừ tồn kho chạy hoàn toàn trong Transaction bảo mật.
-- **Quản lý kho Concurrency-Safe:** Sử dụng gợi ý khóa dòng T-SQL `WITH (UPDLOCK, ROWLOCK)` trong SQL Server, loại bỏ hoàn toàn tình trạng bán vượt quá tồn kho (Overselling) khi nhiều khách cùng thanh toán biến thể cuối cùng.
-- **Snapshot dữ liệu bất biến:** Lưu trữ bản chụp giá bán, tên sản phẩm, SKU, kích cỡ và màu sắc trong `order_items` tại thời điểm mua, bảo vệ vĩnh viễn doanh thu và lịch sử đơn hàng cũ khi Admin thay đổi giá bán (Q10).
-- **Giỏ hàng khách vãng lai & Tự động gộp (Q2):** Cho phép khách chưa đăng nhập thêm hàng vào Session (`guestCart`). Tự động gộp vào CSDL khi đăng nhập/đăng ký.
-- **Voucher độc quyền khách hàng (Q8):** Quản lý qua bảng `voucher_usages`, mỗi khách chỉ được dùng 1 voucher đúng 1 lần; tự động hoàn trả quota khi đơn bị hủy.
-- **Vô hiệu hóa phiên tức thì khi khóa tài khoản:** Khóa tài khoản khách hàng lập tức hủy Session trên máy chủ và xóa cookie ở request tiếp theo.
-- **Thiết kế thương hiệu nhất quán:** Bảng màu 60-30-10: Dark Charcoal (`#151515`), Pure White (`#FFFFFF`), Light Gray (`#F8F9FA`) và Vibrant Coral (`#E94B35`).
+- [1. Tổng Quan Dự Án](#1-tổng-quan-dự-án)
+- [2. Tính Năng Chính](#2-tính-năng-chính)
+- [3. Công Nghệ Sử Dụng](#3-công-nghệ-sử-dụng)
+- [4. Kiến Trúc Hệ Thống](#4-kiến-trúc-hệ-thống)
+- [5. Cài Đặt & Cấu Hình Môi Trường](#5-cài-đặt--cấu-hình-môi-trường)
+- [6. Thiết Lập Cơ Sở Dữ Liệu & Migration](#6-thiết-lập-cơ-sở-dữ-liệu--migration)
+- [7. Khởi Chạy Ứng Dụng & Background Workers](#7-khởi-chạy-ứng-dụng--background-workers)
+- [8. Kiểm Thử Tự Động](#8-kiểm-thử-tự-động)
+- [9. Triển Khai (Deployment)](#9-triển-khai-deployment)
+- [10. Tài Liệu Dự Án](#10-tài-liệu-dự-án)
 
 ---
 
-## 🛠 Công Nghệ Sử Dụng (Tech Stack)
+## 1. Tổng Quan Dự Án
 
-| Thành phần | Công nghệ / Thư viện | Phiên bản | Vai trò kỹ thuật |
-| :--- | :--- | :---: | :--- |
-| **Runtime** | Node.js (LTS) | v22.x / v24.x | Môi trường thực thi JavaScript phía máy chủ (hỗ trợ Promise.withResolvers) |
-| **Framework** | Express.js | v4.19.x | Định tuyến HTTP, Middleware pipeline, RESTful API |
-| **Template Engine** | Pug (Jade) | v3.0.x | Server-Side Rendering (SSR) hiệu năng cao, zero layout shift |
-| **Styling** | Tailwind CSS (JIT) | v3.4.x | Utility-first CSS biên dịch tối ưu theo Brand Design System |
-| **Database** | Microsoft SQL Server | 2022 / 2025 | Hệ quản trị cơ sở dữ liệu quan hệ (T-SQL, 19 Bảng thực thể) |
-| **DB Driver** | `mssql` (Tedious) | v10.x | Connection pooling, Prepared statements, T-SQL Transaction |
-| **Authentication** | `bcryptjs` + `express-session` | v2.4.x / v1.18.x | Băm mật khẩu một chiều (salt=10), quản lý phiên làm việc bảo mật |
-| **An ninh mạng** | OWASP Top 10 Standards | 2021 | Chống SQLi, Session Fixation, CSRF, IDOR, brute-force |
+VAMOS STORE phục vụ đầy đủ 3 nhóm tác nhân (**Guest**, **Customer**, **Admin**) với các nguyên tắc kỹ thuật cốt lõi:
+
+- **Thanh toán đa phương thức:** Hỗ trợ cả **COD** (Thanh toán khi nhận hàng — đồng kiểm 100%) và **BANK_TRANSFER (SePay VietQR)** với xác nhận thanh toán tự động qua Webhook, tự động hết hạn đơn chưa thanh toán sau thời gian cấu hình (`SEPAY_PAYMENT_EXPIRE_MINUTES`, mặc định 15 phút), và đối soát giao dịch đến muộn.
+- **Toàn vẹn tồn kho & chống overselling:** Trừ kho và hoàn kho trong SQL Transaction với gợi ý khóa dòng `WITH (UPDLOCK, ROWLOCK)` và bảng kiểm toán `inventory_transactions`.
+- **Snapshot đơn hàng bất biến:** Lưu snapshot sản phẩm, giá, màu, size, SKU và địa chỉ giao nhận tại thời điểm đặt hàng.
+- **VAMOS CLUB (Loyalty & Review-to-Earn):** Tích điểm khi đơn `COMPLETED + PAID`, thưởng đánh giá sản phẩm, chu kỳ nâng/duy trì hạng 12 tháng (Soft Landing), hết hạn lô điểm sau 365 ngày, đổi điểm lấy voucher giảm tiền hoặc `free_shipping`.
+- **Bảo mật theo OWASP Top 10:** Parameterized queries 100%, `bcryptjs`, session regeneration chống Session Fixation, anti-CSRF token (hỗ trợ cả multipart upload), rate limiting, cô lập phân quyền Customer/Admin, và xác thực Webhook bằng HMAC-SHA256 (`crypto.timingSafeEqual` + chống replay ±300s) hoặc API Key (fail-closed).
 
 ---
 
-## 🏛 Kiến Trúc Dự Án (Architecture)
+## 2. Tính Năng Chính
 
-Dự án áp dụng mô hình phân tầng **Layered MVC + Repository Pattern** chuyên sâu:
+### Khách vãng lai (Guest) & Khách hàng (Customer)
+- **Trang chủ & Danh mục (`/`, `/products`, `/products/:slug`):** Lọc đa tiêu chí, tìm kiếm realtime (`/api/search`), chọn biến thể Size/Màu, xem đánh giá sản phẩm.
+- **Giỏ hàng (`/cart`):** Hỗ trợ giỏ hàng Guest trong session và tự động gộp vào DB khi đăng nhập, giới hạn bán lẻ tối đa 10 đôi/sản phẩm, thanh tiến độ miễn phí vận chuyển từ 500.000đ.
+- **Thanh toán (`/checkout`):** Hỗ trợ áp dụng voucher (preview AJAX read-only + xác thực nguyên tử khi đặt hàng) và 2 phương thức thanh toán:
+  - **COD:** Tạo đơn `PENDING` + `UNPAID`, chuyển tới `/checkout/success/:orderId`.
+  - **BANK_TRANSFER (SePay):** Tạo đơn `PENDING` + `UNPAID` kèm `payment_code` duy nhất (`VS` + 10 chữ số), chuyển tới trang VietQR `/checkout/payment/:orderId` có đồng hồ đếm ngược, nút sao chép, nút kiểm tra trạng thái thủ công và auto-polling `GET /checkout/payment/:orderId/status`.
+- **Đơn hàng & Tài khoản (`/account/orders`, `/account/profile`, `/account/addresses`, `/account/wishlist`):** Theo dõi tiến trình 5 bước, hủy đơn khi còn `PENDING` (chặn hủy đơn `BANK_TRANSFER` đã `PAID` nếu chưa có quy trình hoàn tiền), tự động hoàn kho và giải phóng voucher.
+- **VAMOS CLUB (`/account/rewards`, `/account/reviews`):** Ví điểm, lịch sử điểm, đổi điểm lấy voucher, đánh giá sản phẩm nhận điểm thưởng.
+
+### Quản trị viên (Admin Portal — `/admin/*`)
+- **Dashboard (`/admin/dashboard`):** Thống kê đơn hàng và doanh thu thực tế (chỉ tính `order_status = 'COMPLETED' AND payment_status = 'PAID'`).
+- **Quản lý đơn hàng (`/admin/orders`):** Chuyển trạng thái theo State Machine (`PENDING → CONFIRMED → PROCESSING → SHIPPING → COMPLETED` hoặc `CANCELLED`). Chặn đánh dấu `COMPLETED` với đơn `BANK_TRANSFER` còn `UNPAID` và chặn hủy đơn `BANK_TRANSFER` đã `PAID`.
+- **Quản lý sản phẩm, biến thể SKU, tồn kho & thẻ kho (`/admin/products`, `/admin/inventory`):** Điều chỉnh tồn kho có nhật ký kiểm toán.
+- **Quản lý Voucher, Danh mục, Thương hiệu, Khách hàng, Banner, Đánh giá.**
+
+---
+
+## 3. Công Nghệ Sử Dụng
+
+| Thành phần | Công nghệ | Phiên bản |
+| :--- | :--- | :--- |
+| Runtime | Node.js (CommonJS) | `>= 22.0.0` |
+| Web Framework | Express.js | `4.21.x` |
+| View Engine | Pug (SSR) | `3.0.x` (44 templates) |
+| Styling | Tailwind CSS | `3.4.x` (Kinetic Modern) |
+| Database | Microsoft SQL Server | SQL Server 2022 / 2025 (**29 bảng**, **248 cột**, **10 migrations**) |
+| SQL Driver | `mssql` | `12.7.x` |
+| Auth & Security | `bcryptjs`, `express-session`, custom CSRF & rate limiter | — |
+| Payment Gateway | SePay (VietQR + Webhook HMAC-SHA256 / API Key) | — |
+| E2E Testing | Playwright (`@playwright/test`) | `1.65.x` |
+
+---
+
+## 4. Kiến Trúc Hệ Thống
+
+Hệ thống vận hành theo mô hình **Hybrid MVC + Service Layer** kèm các **Background Workers** độc lập:
 
 ```text
-Browser (Desktop / Mobile Client)
-      │  HTTP Requests / Responses
-      ▼
-Express Router (src/routes/)
-      │  Middleware Pipeline: auth.middleware (requireAuth, requireAdmin, requireGuest, real-time lock check)
-      ▼
-Controllers (src/controllers/)
-      │  Trích xuất dữ liệu, kiểm tra hợp lệ, điều phối luồng
-      ▼
-Services (src/services/)
-      │  Logic nghiệp vụ: Transaction, Concurrency Locking (UPDLOCK/ROWLOCK), Restocking
-      ▼
-Repositories (src/repositories/)
-      │  Truy xuất dữ liệu: 100% Prepared Statements qua Connection Pool
-      ▼
-Database (Microsoft SQL Server 2022/2025)
-      │  19 Bảng thực thể quan hệ, Constraints, Triggers, Migrations
-      ▼
-Views (src/views/pages/)
-      │  Pug SSR Templates kết hợp Tailwind CSS trả về HTML tĩnh
+Client (Browser / Mobile)                  SePay Webhook Server
+        │                                           │
+        ▼                                           ▼
+  src/app.js ──► POST /webhook/sepay (express.raw, trước JSON/Session/CSRF)
+        │                                           │
+        ▼                                           ▼
+  Middlewares (CORS, JSON, Session, CSRF, Auth)  sepay.controller.js
+        │                                           │
+        ▼                                           ▼
+  Routes (src/routes/) ──► Controllers (src/controllers/)
+                                  │
+                                  ▼
+                  Services (src/services/ — order, sepay, loyalty, ...)
+                                  │
+                                  ▼
+             Microsoft SQL Server (29 bảng, UPDLOCK/ROWLOCK, sp_getapplock)
+                                  ▲
+                                  │
+         Background Workers (src/workers/ & src/jobs/: loyaltyWorker, sepayExpirationWorker)
 ```
 
 ---
 
-## ✨ Tính Năng Chính Theo Phân Hệ
+## 5. Cài Đặt & Cấu Hình Môi Trường
 
-### 1. Dành cho Khách Vãng Lai & Khách Hàng (Guest & Customer)
-- **Trang chủ (`/`):** Slider banner chuyển động, danh mục nổi bật, sản phẩm mới nhất, sản phẩm bán chạy.
-- **Khám phá sản phẩm (`/products`):** Bộ lọc đa tiêu chí (danh mục, giới tính, khoảng giá, size, màu sắc), thanh tìm kiếm nhanh, sắp xếp giá tăng/giảm, phân trang.
-- **Chi tiết sản phẩm (`/products/:slug`):** Bộ sưu tập ảnh phóng to, chọn size & màu sắc thời gian thực, hiển thị tồn kho từng biến thể, mô tả chi tiết.
-- **Giỏ hàng linh hoạt (`/cart`):** Lưu trữ trong Session đối với Guest, lưu trong CSDL đối với Customer; tự động gộp giỏ hàng khi đăng nhập (Q2); banner nhắc nhở đăng nhập để đặt hàng.
-- **Thanh toán COD an toàn (`/checkout`):** Sổ địa chỉ nhận hàng, áp dụng mã voucher (giới hạn 1 lần/user), tóm tắt đơn hàng, chống bấm double submit.
-- **Quản lý đơn hàng (`/orders`, `/orders/:id`):** Tra cứu lịch sử mua sắm, xem snapshot thông tin mặt hàng và giá cứng, theo dõi timeline trạng thái, tự hủy đơn khi trạng thái còn `PENDING` (hệ thống tự động hoàn tồn kho và hoàn quota voucher).
-- **Tài khoản cá nhân:** Đăng ký thành viên, đăng nhập an toàn (chống Session Fixation), đổi mật khẩu, khôi phục mật khẩu qua token email.
+### Yêu cầu
+- Node.js `>= 22.0.0` và npm.
+- Microsoft SQL Server (local hoặc Docker).
 
-### 2. Dành cho Quản Trị Viên (Admin Portal)
-- **Bảng điều khiển trung tâm (`/admin/dashboard`):** Thống kê số lượng đơn theo 6 trạng thái, tổng doanh thu thực tế từ đơn `COMPLETED`, top 5 sản phẩm bán chạy nhất, danh sách đơn cần xử lý gấp.
-- **Quản lý đơn hàng (`/admin/orders`, `/admin/orders/:id`):** Lọc theo trạng thái, chuyển tiếp trạng thái theo State Machine tuần tự (`PENDING` $\rightarrow$ `CONFIRMED` $\rightarrow$ `PROCESSING` $\rightarrow$ `SHIPPING` $\rightarrow$ `COMPLETED`), hủy đơn nội bộ kèm lý do bắt buộc (tự động hoàn kho).
-- **Quản lý sản phẩm (`/admin/products`, `/admin/products/create`, `/admin/products/:id/edit`):** Danh sách sản phẩm, tạo mới sản phẩm cha kèm bộ biến thể động (Size x Màu x SKU x Tồn kho ban đầu), bật/tắt hiển thị.
-- **Quản lý tồn kho (`/admin/inventory`):** Quản lý tồn kho theo biến thể chi tiết, badge cảnh báo sắp hết hàng (`<= 5 đôi`), form điều chỉnh tăng/giảm tồn kho trực tiếp.
-- **Nhật ký kiểm toán kho (`/admin/inventory/history`):** Xem lịch sử toàn bộ biến động kho: thời gian, mã SKU, số lượng cũ, mới, chênh lệch, lý do và người thực hiện.
-- **Quản lý danh mục & Thương hiệu (`/admin/categories`):** Thêm mới danh mục, cấu hình slug chuẩn SEO, bật/tắt hiển thị, thêm thương hiệu / bộ sưu tập.
-- **Quản lý Voucher (`/admin/vouchers`, `/admin/vouchers/create`):** Tạo mới mã giảm giá (% hoặc số tiền), giá trị đơn tối thiểu, thời hạn, bật/tắt hiệu lực, giới hạn 1 lần/khách hàng.
-- **Quản lý khách hàng (`/admin/customers`, `/admin/customers/:id`):** Xem danh sách khách hàng, lịch sử mua sắm chi tiết, nút khóa/mở khóa tài khoản với hiệu lực vô hiệu hóa session tức thì (chặn Admin tự khóa chính mình).
-- **Quản lý Banners (`/admin/banners`):** Danh sách banner slider trang chủ, thêm mới banner, bật/tắt hiển thị.
-
----
-
-## 📂 Cấu Trúc Thư Mục
-
-```text
-vamos-store/
-├── database/                   # Quản lý CSDL Microsoft SQL Server
-│   ├── migrations/             # 3 bản migration phiên bản phi hủy diệt
-│   │   ├── 001_core_indexes.sql
-│   │   ├── 002_fix_order_cascade.sql
-│   │   └── 003_voucher_customer_usage.sql
-│   ├── seeds/                  # Kịch bản nạp dữ liệu mẫu
-│   ├── mssql_schema.sql        # Cấu trúc 19 bảng thực thể chuẩn hóa T-SQL
-│   └── run_migrations.js       # Script tự động thực thi migrations
-├── docs/                       # Tài liệu kỹ thuật chi tiết
-│   ├── analysis/               # Phạm vi, Actors, 14 UCs, Business Rules, Q1-Q10
-│   ├── architecture/           # Kiến trúc hệ thống, cấu trúc thư mục, bảo mật OWASP
-│   ├── database/               # Thiết kế database, từ điển dữ liệu, ràng buộc & index
-│   ├── diagrams/               # Sơ đồ PlantUML (Use Case, Activity, ERD 19 bảng)
-│   ├── testing/                # Kế hoạch, kịch bản (162 test cases) và báo cáo test
-│   └── ui/                     # Design system (60-30-10) và đặc tả 35 màn hình
-├── src/                        # Mã nguồn ứng dụng chính
-│   ├── config/                 # Cấu hình CSDL và session
-│   ├── controllers/            # Điều phối HTTP (Admin, Auth, Cart, Checkout, Order, Product)
-│   ├── middlewares/            # Middleware kiểm soát quyền và an ninh
-│   ├── repositories/           # Tầng truy xuất CSDL (Prepared Statements)
-│   ├── routes/                 # Định tuyến URL
-│   ├── services/               # Nghiệp vụ Transaction & Concurrency Locking
-│   ├── views/                  # 35 Pug templates (SSR)
-│   └── public/                 # Static assets (Tailwind CSS, Vanilla JS, Images)
-├── tests/                      # Bộ kiểm thử tự động toàn diện
-│   ├── validate_pug.js         # Kiểm thử biên dịch 35 file Pug
-│   ├── validator.test.js       # 14 kiểm thử chuẩn hóa input
-│   ├── test_auth_flow.js       # 10 kiểm thử luồng đăng nhập & session
-│   └── regression_suite.js     # 103 kiểm thử hồi quy CSDL & nghiệp vụ
-├── CHANGELOG_v1.1.md           # Nhật ký thay đổi phiên bản v1.1
-├── PROJECT_REVIEW.md           # Báo cáo đánh giá tổng thể toàn bộ dự án
-├── README.md                   # Hướng dẫn cài đặt và vận hành
-└── server.js                   # Điểm khởi động ứng dụng
-```
-
----
-
-## 🚀 Hướng Dẫn Cài Đặt & Khởi Chạy
-
-### 1. Yêu Cầu Môi Trường
-- [Node.js](https://nodejs.org/) phiên bản LTS (v22.x hoặc v24.x trở lên, đáp ứng yêu cầu Tedious MSSQL Driver).
-- [Microsoft SQL Server](https://www.microsoft.com/en-us/sql-server) (bản 2019, 2022 hoặc 2025) và SQL Server Management Studio (SSMS).
-- [Git](https://git-scm.com/).
-
-### 2. Cài Đặt Thư Viện
-Mở terminal trong thư mục dự án:
+### Bước 1: Cài đặt dependencies
 ```bash
 npm install
 ```
 
-### 3. Cấu Hình Biến Môi Trường (.env)
-Tạo file `.env` từ file mẫu `.env.example`:
+### Bước 2: Tạo file `.env`
+Sao chép từ [.env.example](.env.example) và điền giá trị thực tế (tuyệt đối không commit `.env`):
 ```bash
 cp .env.example .env
 ```
-Chỉnh sửa thông số kết nối SQL Server trong `.env`:
-```env
-PORT=3000
-NODE_ENV=development
-APP_NAME="VAMOS STORE"
-APP_URL=http://localhost:3000
 
-SESSION_SECRET=vamos_store_super_secure_session_secret_key_2026
+Các nhóm biến môi trường chính:
+- **Ứng dụng & Session:** `PORT`, `NODE_ENV`, `APP_NAME`, `APP_URL`, `SESSION_SECRET`
+- **SQL Server:** `DB_SERVER`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE`
+- **Admin bootstrap:** `ADMIN_DEFAULT_PASSWORD`
+- **SePay Bank Transfer:** `SEPAY_BANK_CODE`, `SEPAY_BANK_ACCOUNT`, `SEPAY_ACCOUNT_NAME` *(hoặc `SEPAY_BANK_ACCOUNT_NAME`)*, `SEPAY_PAYMENT_PREFIX`, `SEPAY_WEBHOOK_SECRET`, `SEPAY_WEBHOOK_API_KEY`, `SEPAY_WEBHOOK_AUTH` (`hmac` | `apikey` | `either`), `SEPAY_PAYMENT_EXPIRE_MINUTES` (mặc định `15`)
+- **Workers (tùy chọn):** `SEPAY_IN_PROCESS_EXPIRATION` (`false` nếu chạy worker riêng), `SEPAY_EXPIRATION_POLL_MS` (mặc định `60000`)
 
-DB_TYPE=mssql
-DB_SERVER=127.0.0.1
-DB_PORT=1433
-DB_USER=sa
-DB_PASSWORD=your_strong_password
-DB_NAME=vamos_store_db
-DB_ENCRYPT=false
-DB_TRUST_SERVER_CERTIFICATE=true
-```
+---
 
-### 4. Khởi Tạo Cơ Sở Dữ Liệu & Migrations
-Chạy script migration tự động để tạo 19 bảng thực thể và áp dụng các bản vá bảo toàn dữ liệu:
+## 6. Thiết Lập Cơ Sở Dữ Liệu & Migration
+
+Hệ thống sử dụng migration runner phi hủy diệt (`database/init_mssql.js`) có khóa phân tán `sp_getapplock` và kiểm tra checksum SHA-256 (`schema_migrations`, từ `001` đến `010`):
+
 ```bash
+# 1. Tạo database (nếu chưa có), chạy migrations 001..010 và seed dữ liệu nền
 node database/init_mssql.js
-```
-Nạp dữ liệu mẫu (sản phẩm, biến thể, tài khoản, voucher, banner):
-```bash
+
+# 2. Nạp sản phẩm & voucher mẫu (tùy chọn cho môi trường dev)
 node database/seed_products.js
 node database/seed_vouchers.js
 ```
 
-### 5. Biên Dịch CSS & Khởi Chạy Ứng Dụng
-Biên dịch Tailwind CSS:
+Khởi tạo database kiểm thử cô lập (`vamos_store_test_db`):
+```bash
+node tests/setup_test_db.js
+```
+
+---
+
+## 7. Khởi Chạy Ứng Dụng & Background Workers
+
+### Biên dịch CSS & chạy Web Server
 ```bash
 npm run build:css
+npm start          # hoặc: npm run dev
 ```
-Khởi chạy ứng dụng ở chế độ phát triển:
+
+Mặc định khi chạy `node server.js` ở môi trường không phải `test`, worker hết hạn đơn SePay sẽ tự chạy nhẹ in-process (đồng bộ an toàn nhiều tiến trình bằng `sp_getapplock`).
+
+### Chạy Background Jobs / Workers độc lập (khuyến nghị cho Production)
 ```bash
-npm run dev
-# Hoặc chạy trực tiếp:
-node server.js
+# Chạy 1 lượt quét hết hạn đơn BANK_TRANSFER (CLI / Cron)
+npm run sepay:expire
+
+# Chạy worker thường trực quét hết hạn đơn BANK_TRANSFER (đặt SEPAY_IN_PROCESS_EXPIRATION=false trên web)
+npm run sepay:expire:worker
+
+# Chạy 1 lượt xử lý chu kỳ điểm VAMOS CLUB
+npm run loyalty:process
+
+# Chạy worker thường trực VAMOS CLUB
+npm run loyalty:worker
 ```
-Mở trình duyệt truy cập: **`http://localhost:3000`**
 
 ---
 
-## 👥 Tài Khoản Thử Nghiệm (Demo Accounts)
+## 8. Kiểm Thử Tự Động
 
-| Vai trò | Email đăng nhập | Mật khẩu | Quyền hạn và phạm vi truy cập |
-| :--- | :--- | :---: | :--- |
-| **Quản trị viên (Admin)** | `admin@vamos.vn` | `123456` | Toàn quyền Quản trị: Dashboard, Đơn hàng, Sản phẩm, Tồn kho, Voucher, Khách hàng, Banners |
-| **Khách hàng mẫu (Customer)** | `khachhang@vamos.vn` | `123456` | Đặt hàng COD, giỏ hàng, áp dụng voucher, theo dõi và hủy đơn cá nhân |
-
----
-
-## 🧪 Hệ Thống Kiểm Thử Tự Động (201 Tests)
-
-Dự án sở hữu bộ kiểm thử tự động gồm **201 bài test**, chạy trên cơ sở dữ liệu kiểm thử riêng biệt `vamos_store_test_db`:
+Tất cả integration test tự động chạy cô lập trên `vamos_store_test_db` nhờ `tests/test_bootstrap.js` và `src/config/db-guard.js` (tuyệt đối không chạm database dev/production):
 
 ```bash
-# Chạy toàn bộ 201 bài kiểm thử (100% Pass):
-npm run test:all
-```
+# Kiểm tra cú pháp 44 Pug templates
+npm run test:pug
 
-Hoặc chạy từng bộ kiểm thử độc lập:
-```bash
-# 1. Kiểm thử biên dịch cú pháp 36 file Pug:
-node tests/validate_pug.js
+# Kiểm thử SePay (Unit, Integration, Payment Expiration 14 cases, Playwright E2E)
+npm run test:sepay:unit
+npm run test:sepay
+npm run test:sepay:expiration
+npm run test:sepay:e2e
 
-# 2. Kiểm thử chuẩn hóa dữ liệu Input (Email, SĐT, Giỏ hàng 1-10 đôi):
-node tests/validator.test.js
+# Kiểm thử Migration Runner & Schema Parity (001..010 vs mssql_schema.sql)
+npm run test:migrations:unit
+npm run test:migrations:parity
 
-# 3. Khởi tạo & Seed CSDL kiểm thử (Idempotent):
-node tests/setup_test_db.js
-
-# 4. Kiểm thử luồng Đăng nhập, Session, Flash, Redirect:
-node tests/test_auth_flow.js
-
-# 5. Kiểm thử tìm kiếm Real-time Live Search & XSS Safety:
-node tests/test_live_search.js
-
-# 6. Kiểm thử 118 ca hồi quy nghiệp vụ, Concurrency, Giới hạn bán lẻ 10 đôi, Error Handling, IDOR:
-node tests/regression_suite.js
+# Kiểm thử Voucher/Stock, Free Shipping, Regression & Browser Matrix
+npm run test:voucher-stock
+npm run test:free-shipping
+npm test
+npm run test:browser
 ```
 
 ---
 
-## 📑 Tài Liệu Kỹ Thuật Đầy Đủ
+## 9. Triển Khai (Deployment)
 
-- **Báo cáo kiểm toán kỹ thuật:** [`docs/PROJECT_AUDIT.md`](docs/PROJECT_AUDIT.md)
-- **Báo cáo kiểm toán bảo mật:** [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md)
-- **Báo cáo kết quả kiểm thử toàn diện:** [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)
-- **Đặc tả kịch bản kiểm thử:** [`docs/TEST_CASES.md`](docs/TEST_CASES.md)
-- **Đánh giá tổng thể dự án:** [`PROJECT_REVIEW.md`](PROJECT_REVIEW.md)
-- **Nhật ký thay đổi v1.1:** [`CHANGELOG_v1.1.md`](CHANGELOG_v1.1.md)
-- **Báo cáo nâng cấp tổng kết:** [`docs/FINAL_UPGRADE_REPORT.md`](docs/FINAL_UPGRADE_REPORT.md)
-- **Đặc tả yêu cầu & Phân tích nghiệp vụ:** [`docs/analysis/`](docs/analysis/)
-- **Kiến trúc hệ thống & Thiết kế bảo mật:** [`docs/architecture/`](docs/architecture/)
-- **Thiết kế cơ sở dữ liệu & Data Dictionary:** [`docs/database/`](docs/database/)
-- **Hệ thống thiết kế UI & Wireframes:** [`docs/ui/`](docs/ui/)
+1. Sao lưu database production trước khi triển khai.
+2. Cấu hình biến môi trường production (`NODE_ENV=production`, `SESSION_SECRET` tối thiểu 32 ký tự, thông tin SQL Server, biến `SEPAY_*`).
+3. Chạy `npm run build:css` và `node database/init_mssql.js` để áp dụng migration `001`–`010`.
+4. Khởi chạy web server (`node server.js`) sau reverse proxy HTTPS và cấu hình Webhook URL `https://<domain>/webhook/sepay` trên SePay Dashboard.
+5. Xem hướng dẫn chi tiết & checklist trước production tại [docs/SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md](docs/SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md) và [docs/SEPAY_FINAL_ACCEPTANCE_REPORT.md](docs/SEPAY_FINAL_ACCEPTANCE_REPORT.md).
 
 ---
 
-## 📄 Bản Quyền & Giấy Phép
+## 10. Tài Liệu Dự Án
 
-Dự án được xây dựng và phát triển độc lập theo định hướng phong cách thương hiệu VAMOS.  
-Bản quyền thuộc về **VAMOS STORE Team © 2026**.
+- **Chỉ mục toàn bộ tài liệu:** [docs/DOCUMENTATION_INDEX.md](docs/DOCUMENTATION_INDEX.md)
+- **Tổng quan thư mục tài liệu:** [docs/README.md](docs/README.md)
+- **Hướng dẫn kỹ thuật SePay & Payment Expiration:** [docs/SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md](docs/SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md)
+- **Báo cáo nghiệm thu SePay:** [docs/SEPAY_FINAL_ACCEPTANCE_REPORT.md](docs/SEPAY_FINAL_ACCEPTANCE_REPORT.md)
+- **Từ điển dữ liệu (29 bảng / 248 cột):** [docs/BAO_CAO_CSDL/DATA_DICTIONARY.md](docs/BAO_CAO_CSDL/DATA_DICTIONARY.md)
+- **Báo cáo kiểm toán đồng bộ tài liệu:** [docs/DOCUMENTATION_AUDIT_REPORT.md](docs/DOCUMENTATION_AUDIT_REPORT.md)

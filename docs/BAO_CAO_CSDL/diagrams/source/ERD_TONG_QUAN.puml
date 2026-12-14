@@ -1,0 +1,225 @@
+@startuml ERD_TONG_QUAN
+!theme plain
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #0F2942
+skinparam ClassBorderColor #1E3A5F
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #EFF6FF
+
+title SƠ ĐỒ ERD TỔNG QUAN HỆ THỐNG VAMOS STORE (6 NHÓM — 28 BẢNG THỰC TẾ)\nMicrosoft SQL Server 2025 RTM (27 Bảng Nghiệp vụ + 1 Bảng Quản trị Phiên bản Schema)
+
+package "Nhóm 1. Tài khoản, Phân quyền & Địa chỉ (3 bảng)" #EFF6FF {
+  entity "users" as users {
+    * id : INT <<PK, IDENTITY>>
+    --
+    email : NVARCHAR(150) <<UQ>>
+    role : NVARCHAR(20)
+    status : NVARCHAR(20)
+  }
+  entity "addresses" as addresses {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * user_id : INT <<FK>>
+    is_default : BIT <<Filtered UQ=1>>
+  }
+  entity "password_reset_tokens" as password_reset_tokens {
+    * id : INT <<PK, IDENTITY>>
+    --
+    * user_id : INT <<FK>>
+    token_hash : NVARCHAR(255) <<UQ>>
+    note "Chưa nối route runtime"
+  }
+}
+
+package "Nhóm 2. Danh mục & Sản phẩm (7 bảng)" #ECFDF5 {
+  entity "categories" as categories {
+    * id : INT <<PK>>
+    slug : NVARCHAR(120) <<UQ>>
+  }
+  entity "brands" as brands {
+    * id : INT <<PK>>
+    slug : NVARCHAR(120) <<UQ>>
+  }
+  entity "sizes" as sizes {
+    * id : INT <<PK>>
+    size_name : NVARCHAR(20) <<UQ>>
+  }
+  entity "colors" as colors {
+    * id : INT <<PK>>
+    color_name : NVARCHAR(50) <<UQ>>
+  }
+  entity "products" as products {
+    * id : INT <<PK>>
+    --
+    * category_id : INT <<FK>>
+    brand_id : INT <<FK, NULL>>
+    product_code : NVARCHAR(50) <<UQ>>
+    slug : NVARCHAR(255) <<UQ>>
+  }
+  entity "product_images" as product_images {
+    * id : INT <<PK>>
+    * product_id : INT <<FK>>
+    is_primary : BIT <<Filtered UQ=1>>
+  }
+  entity "product_variants" as product_variants {
+    * id : INT <<PK>>
+    --
+    * product_id : INT <<FK>>
+    * size_id : INT <<FK>>
+    * color_id : INT <<FK>>
+    sku : NVARCHAR(100) <<UQ>>
+    stock_quantity : INT
+  }
+}
+
+package "Nhóm 3. Kho hàng & Nội dung Trang chủ (2 bảng)" #F0F9FF {
+  entity "inventory_transactions" as inventory_transactions {
+    * id : INT <<PK>>
+    * variant_id : INT <<FK>>
+    * user_id : INT <<FK>>
+    change_quantity : INT
+  }
+  entity "banners" as banners {
+    * id : INT <<PK>>
+    title : NVARCHAR(150)
+    display_order : INT
+  }
+}
+
+package "Nhóm 4. Giỏ hàng, Wishlist, Voucher & Đơn hàng (8 bảng)" #FFF1F2 {
+  entity "carts" as carts {
+    * id : INT <<PK>>
+    * user_id : INT <<FK, UQ>>
+  }
+  entity "cart_items" as cart_items {
+    * id : INT <<PK>>
+    * cart_id : INT <<FK>>
+    * variant_id : INT <<FK>>
+    quantity : INT
+  }
+  entity "wishlist_items" as wishlist_items {
+    * id : INT <<PK>>
+    * user_id : INT <<FK>>
+    * product_id : INT <<FK>>
+  }
+  entity "vouchers" as vouchers {
+    * id : INT <<PK>>
+    code : NVARCHAR(50) <<UQ>>
+    discount_type : NVARCHAR(20)
+  }
+  entity "voucher_usages" as voucher_usages {
+    * id : INT <<PK>>
+    * voucher_id : INT <<FK>>
+    * user_id : INT <<FK>>
+    * order_id : INT <<FK>>
+  }
+  entity "orders" as orders {
+    * id : INT <<PK>>
+    order_code : NVARCHAR(50) <<UQ>>
+    * user_id : INT <<FK>>
+    voucher_id : INT <<FK, NULL>>
+    shipping_discount_amount : DECIMAL(12,0)
+    total_amount : DECIMAL(12,0)
+  }
+  entity "order_items" as order_items {
+    * id : INT <<PK>>
+    * order_id : INT <<FK>>
+    * product_variant_id : INT <<FK>>
+    quantity : INT
+  }
+  entity "order_status_histories" as order_status_histories {
+    * id : INT <<PK>>
+    * order_id : INT <<FK>>
+    * changed_by : INT <<FK>>
+  }
+}
+
+package "Nhóm 5. VAMOS CLUB, Loyalty & Review-to-Earn (7 bảng)" #FEFCE8 {
+  entity "reviews" as reviews {
+    * id : INT <<PK>>
+    * user_id : INT <<FK>>
+    * order_id : INT <<FK>>
+    * product_id : INT <<FK>>
+  }
+  entity "review_media" as review_media {
+    * id : INT <<PK>>
+    * review_id : INT <<FK>>
+  }
+  entity "user_points_wallets" as user_points_wallets {
+    * user_id : INT <<PK, FK>>
+    tier_code : NVARCHAR(20)
+    cycle_number : INT
+  }
+  entity "point_transactions" as point_transactions {
+    * id : INT <<PK>>
+    * user_id : INT <<FK>>
+    idempotency_key : NVARCHAR(100) <<Filtered UQ>>
+  }
+  entity "loyalty_point_batches" as loyalty_point_batches {
+    * id : INT <<PK>>
+    * user_id : INT <<FK>>
+    * transaction_id : INT <<FK, UQ>>
+  }
+  entity "point_reward_rules" as point_reward_rules {
+    * id : INT <<PK>>
+    target_product_id : INT <<FK, NULL>>
+  }
+  entity "voucher_redemptions" as voucher_redemptions {
+    * id : INT <<PK>>
+    * user_id : INT <<FK>>
+    * reward_rule_id : INT <<FK>>
+    * voucher_id : INT <<FK, UQ>>
+  }
+}
+
+package "Nhóm 6. Quản trị phiên bản schema (1 bảng)" #F1F5F9 {
+  entity "schema_migrations" as schema_migrations {
+    * id : INT <<PK>>
+    version : VARCHAR(50) <<UQ>>
+    checksum : VARCHAR(64)
+  }
+}
+
+users ||--o{ addresses
+users ||--o{ password_reset_tokens
+users ||--o| carts
+users ||--o{ wishlist_items
+users ||--o{ orders
+users ||--o{ order_status_histories
+users ||--o{ voucher_usages
+users ||--o{ inventory_transactions
+users ||--o| user_points_wallets
+users ||--o{ point_transactions
+users ||--o{ loyalty_point_batches
+users ||--o{ reviews
+users ||--o{ voucher_redemptions
+
+categories ||--o{ products
+brands |o--o{ products
+products ||--o{ product_images
+products ||--o{ product_variants
+products ||--o{ wishlist_items
+products ||--o{ reviews
+products |o--o{ point_reward_rules
+sizes ||--o{ product_variants
+colors ||--o{ product_variants
+product_variants ||--o{ inventory_transactions
+product_variants ||--o{ cart_items
+product_variants ||--o{ order_items
+
+carts ||--o{ cart_items
+orders ||--o{ order_items
+orders ||--o{ order_status_histories
+orders ||--o{ voucher_usages
+orders ||--o{ reviews
+vouchers |o--o{ orders
+vouchers ||--o{ voucher_usages
+vouchers ||--o| voucher_redemptions
+point_reward_rules ||--o{ voucher_redemptions
+reviews ||--o{ review_media
+point_transactions ||--o| loyalty_point_batches
+@enduml

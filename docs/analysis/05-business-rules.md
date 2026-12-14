@@ -118,7 +118,7 @@ Một mã giảm giá chỉ được chấp nhận khi thỏa mãn toàn bộ c�
   - Hệ thống tự động gộp (`mergeGuestCart`) toàn bộ các mặt hàng từ `req.session.guestCart` vào giỏ hàng trong cơ sở dữ liệu (`carts` & `cart_items`) của tài khoản đó.
   - Nếu sản phẩm đã tồn tại trong giỏ hàng CSDL, hệ thống cộng dồn số lượng nhưng không vượt quá tồn kho khả dụng hiện tại.
   - Sau khi gộp thành công, hệ thống xóa sạch dữ liệu `req.session.guestCart`.
-- Tiến hành thanh toán COD bắt buộc người dùng phải đăng nhập tài khoản Customer.
+- Tiến hành thanh toán (`COD` hoặc `BANK_TRANSFER`) bắt buộc người dùng phải đăng nhập tài khoản Customer.
 
 ---
 
@@ -142,3 +142,43 @@ Một mã giảm giá chỉ được chấp nhận khi thỏa mãn toàn bộ c�
 - Tuyệt đối không tin tưởng bất kỳ thông tin quyền hạn (`role`) hay `user_id` nào gửi lên từ phía Client.
 - Quyền hạn được xác thực nghiêm ngặt dựa trên Session phía máy chủ (`req.session.user`) và đối soát trong CSDL qua các middleware `requireAuth` và `requireAdmin`.
 - Chuẩn hóa nghiêm ngặt 3 Human Actors: `Guest`, `Customer`, `Admin`. Khách hàng (`Customer`) bị chặn truy cập tuyệt đối vào tất cả các route tiền tố `/admin/*`. Admin không thể tự khóa tài khoản của chính mình.
+
+---
+
+## 6. QUY TẮC THANH TOÁN SEPAY, HẾT HẠN ĐƠN & THANH TOÁN ĐẾN MUỘN (Migration `010`)
+
+### BR-PAY-01: Hỗ trợ hai phương thức thanh toán (`COD` & `BANK_TRANSFER`)
+- `orders.payment_method` chấp nhận đúng hai giá trị: `COD` và `BANK_TRANSFER`.
+- `COD`: `payment_code = NULL`, `payment_status = 'UNPAID'` khi tạo, tự động chuyển `PAID` khi Admin hoàn tất giao hàng (`COMPLETED`). Chính sách đồng kiểm là quyền lợi riêng của đơn `COD`.
+- `BANK_TRANSFER` (SePay VietQR): bắt buộc có `payment_code` duy nhất dạng `<SEPAY_PAYMENT_PREFIX><10 chữ số>` (`uq_orders_payment_code`), khởi tạo `order_status = 'PENDING'` và `payment_status = 'UNPAID'`.
+
+### BR-PAY-02: Bảo vệ chống hủy đơn đã thanh toán & chống hoàn tất đơn chưa thanh toán
+- Khách hàng và Admin **không** được hủy đơn `BANK_TRANSFER` đã ở trạng thái `PAID` theo luồng hủy thông thường (phải qua quy trình hoàn tiền).
+- Admin **không** được chuyển đơn `BANK_TRANSFER` còn `UNPAID` sang `COMPLETED`.
+- Báo cáo doanh thu và tích điểm VAMOS CLUB chỉ ghi nhận đơn đạt đồng thời `order_status = 'COMPLETED' AND payment_status = 'PAID'`.
+
+### BR-PAY-03: Hết hạn thanh toán đơn `BANK_TRANSFER` dựa trên Database
+- Thời hạn thanh toán mặc định là `15` phút, cấu hình tập trung qua `SEPAY_PAYMENT_EXPIRE_MINUTES` (`config.sepay.paymentExpireMinutes`).
+- Nguồn chân lý là `DATEADD(MINUTE, expireMinutes, orders.created_at) <= SYSUTCDATETIME()` trên SQL Server; đồng hồ đếm ngược trên trình duyệt chỉ để hiển thị.
+- Khi quá hạn, background job (`src/jobs/expireSePayOrders.js` với `sp_getapplock`) và `orderService.expireSingleBankTransferOrder()` (`UPDLOCK, ROWLOCK`) tự động hủy đơn (`CANCELLED`), hoàn kho đúng 1 lần (`inventory_transactions`), giải phóng voucher (`voucher_usages`, `vouchers.used_count`, `voucher_redemptions`) và ghi lịch sử với `changed_by = order.user_id` + ghi chú `[SYSTEM]`.
+
+### BR-PAY-04: Xử lý giao dịch đến muộn (Late Payment)
+- Giao dịch chuyển khoản gửi về sau khi đơn đã hết hạn **không** tự động đánh dấu `PAID`, **không** tự tạo đơn mới và **không** tự hoàn tiền.
+- Hệ thống lưu toàn bộ payload vào `sepay_transactions` với `processing_status = 'REJECTED'`, `rejection_reason = 'LATE_PAYMENT_MANUAL_REVIEW'` và ghi chú `[SEPAY LATE PAYMENT] ... CẦN ADMIN XỬ LÝ THỦ CÔNG` trong `order_status_histories`.
+
+---
+
+## 7. QUY TẮC VAMOS CLUB & LOYALTY (Migrations `005`–`007`)
+
+### BR-LOY-01: Hạng thành viên & Chu kỳ xét hạng 12 tháng (Soft Landing)
+- 4 hạng thành viên (`user_points_wallets.tier_code`): `MEMBER`, `SILVER`, `GOLD`, `VIP`.
+- Chu kỳ xét hạng kéo dài 12 tháng kể từ `cycle_anchor_at`; khi chuyển chu kỳ áp dụng cơ chế hạ tối đa 1 bậc (Soft Landing) qua worker `src/workers/loyaltyWorker.js`.
+
+### BR-LOY-02: Tích điểm mua hàng, Review-to-Earn & Hết hạn điểm 365 ngày
+- Tích điểm mua hàng chỉ cấp khi đơn đạt `COMPLETED` + `PAID` (chống cộng trùng bằng `point_transactions.idempotency_key`).
+- Review-to-Earn: chỉ đánh giá sản phẩm trong đơn `COMPLETED`, tối đa 1 đánh giá / `(order_id, product_id)` (`100` điểm chữ, `200` kèm ảnh, `300` kèm ảnh+video).
+- Các lô điểm (`loyalty_point_batches`) hết hạn sau 365 ngày và trừ điểm theo thứ tự hết hạn sớm nhất (FEFO).
+
+### BR-LOY-03: Đổi điểm lấy Voucher & Miễn phí vận chuyển (`free_shipping`)
+- Khách hàng đổi điểm từ `point_reward_rules` tạo voucher cá nhân (`voucher_redemptions`, trừ kho ưu đãi nguyên tử).
+- Voucher `free_shipping` giảm tối đa bằng `orders.shipping_fee` (`shipping_discount_amount <= shipping_fee`) và không ảnh hưởng giá hàng hóa.

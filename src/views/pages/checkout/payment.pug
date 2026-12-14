@@ -1,0 +1,359 @@
+extends ../../layouts/main
+
+block content
+  - const isPaid = order.payment_status === 'PAID'
+  - const isCancelled = order.order_status === 'CANCELLED'
+  - const isExpired = !isPaid && (Boolean(payment.expired) || isCancelled)
+  - const formattedAmount = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(payment.amount)
+  - const expiresAtDisplay = typeof fmtVnDateTime === 'function' ? fmtVnDateTime(payment.expiresAt) : payment.expiresAt
+  - const initMin = String(Math.floor(Number(payment.remainingSeconds || 0) / 60)).padStart(2, '0')
+  - const initSec = String(Number(payment.remainingSeconds || 0) % 60).padStart(2, '0')
+
+  //- ── SUB-HEADER PROGRESS ──
+  section.w-full.bg-white.border-b.border-slate-200.py-4
+    .max-w-7xl.mx-auto.px-4.flex.flex-wrap.items-center.justify-between.gap-3(class="lg:px-16")
+      nav.flex.flex-wrap.items-center.gap-2(class="sm:gap-3" aria-label="Tiến trình thanh toán")
+        a.flex.items-center.gap-2.text-slate-500.text-xs.transition-colors(class="hover:text-vamos-red" href="/cart")
+          span.w-6.h-6.rounded-full.bg-emerald-100.text-emerald-700.flex.items-center.justify-center.text-xs.font-bold ✓
+          span.font-semibold 1. Giỏ hàng
+        span.w-6.h-px.bg-slate-300
+        .flex.items-center.gap-2.text-xs(class=isPaid ? 'text-emerald-700' : 'text-vamos-red')
+          span.w-6.h-6.rounded-full.flex.items-center.justify-center.text-xs.font-bold(
+            class=isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-vamos-red text-white shadow-sm'
+          )= isPaid ? '✓' : '2'
+          span.font-bold Chuyển khoản VietQR
+        span.w-6.h-px.bg-slate-300
+        .flex.items-center.gap-2.text-xs(class=isPaid ? 'text-emerald-700' : 'text-slate-400')
+          span.w-6.h-6.rounded-full.flex.items-center.justify-center.text-xs.font-bold(
+            class=isPaid ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'
+          ) 3
+          span.font-medium Hoàn tất
+
+      .flex.items-center.gap-2.px-3.py-1.bg-emerald-50.text-emerald-800.rounded-full.border.border-emerald-200
+        span.text-xs 🔒
+        span.text-xs.font-bold.tracking-tight(style="font-family:'Space Grotesk',sans-serif") SEPAY VIETQR
+
+  //- ── MAIN PAYMENT CONTAINER ──
+  main.flex-grow.max-w-5xl.mx-auto.w-full.px-4.py-8(class="lg:py-12")
+    //- Live Status Banner
+    #payment-status-banner.mb-6.p-4.rounded-xl.border.flex.flex-col.gap-3(
+      class=isPaid
+        ? 'bg-emerald-50 border-emerald-200 text-emerald-900 sm:flex-row sm:items-center sm:justify-between'
+        : isExpired
+          ? 'bg-red-50 border-red-200 text-red-900 sm:flex-row sm:items-center sm:justify-between'
+          : 'bg-amber-50 border-amber-200 text-amber-900 sm:flex-row sm:items-center sm:justify-between'
+    )
+      .flex.items-center.gap-3
+        if isPaid
+          span#payment-status-dot.w-3.h-3.rounded-full.bg-emerald-500.shrink-0
+          div
+            p#payment-status-title.text-sm.font-black(style="font-family:'Space Grotesk',sans-serif") ĐÃ THANH TOÁN THÀNH CÔNG
+            p#payment-status-subtitle.text-xs(class="mt-0.5") Hệ thống đã xác nhận thanh toán cho đơn hàng ##{order.order_code}.
+        else if isExpired
+          span#payment-status-dot.w-3.h-3.rounded-full.bg-red-500.shrink-0
+          div
+            p#payment-status-title.text-sm.font-black(style="font-family:'Space Grotesk',sans-serif") ĐƠN HÀNG ĐÃ HẾT HẠN THANH TOÁN
+            p#payment-status-subtitle.text-xs(class="mt-0.5") Đơn hàng không còn hiệu lực thanh toán. Vui lòng không chuyển khoản cho đơn này.
+        else
+          span#payment-status-dot.w-3.h-3.rounded-full.bg-amber-500.animate-pulse.shrink-0
+          div
+            p#payment-status-title.text-sm.font-black(style="font-family:'Space Grotesk',sans-serif") CHỜ THANH TOÁN CHUYỂN KHOẢN
+            p#payment-status-subtitle.text-xs(class="mt-0.5") Hệ thống tự động kiểm tra giao dịch mỗi vài giây sau khi bạn quét mã QR.
+
+      #payment-status-actions.flex.items-center.gap-2.flex-wrap
+        if !isPaid && !isExpired
+          .px-3.rounded-lg.bg-white.border.border-amber-300.text-xs.font-bold.text-amber-900.flex.items-center(class="py-1.5 gap-1.5")
+            span ⏱️
+            span Còn lại:
+            span#payment-countdown.font-black.text-vamos-red(style="font-family:'Space Grotesk',sans-serif")= `${initMin}:${initSec}`
+          button#btn-check-status.px-4.py-2.bg-slate-900.text-white.rounded-lg.text-xs.font-bold.transition-colors.cursor-pointer(
+            class="hover:bg-slate-700"
+            type="button"
+            onclick="checkPaymentStatusNow()"
+          ) Kiểm tra trạng thái
+        a#btn-go-success.px-4.py-2.bg-emerald-600.text-white.rounded-lg.text-xs.font-bold.transition-colors(
+          class=(isPaid ? 'hover:bg-emerald-700' : 'hidden hover:bg-emerald-700')
+          href=`/checkout/success/${order.id}`
+        ) Xem Xác Nhận Đơn Hàng →
+
+    //- Expired / Cancelled Notice Card (replaces active QR instructions when expired)
+    #payment-expired-box.bg-white.p-6.rounded-2xl.border.border-red-200.shadow-sm.text-center.space-y-4(
+      class=(isExpired ? 'sm:p-8' : 'hidden sm:p-8')
+    )
+      .w-14.h-14.rounded-full.bg-red-100.text-vamos-red.flex.items-center.justify-center.mx-auto.text-2xl ⏰
+      h1.text-xl.font-black.text-slate-900(style="font-family:'Space Grotesk',sans-serif") ĐƠN HÀNG KHÔNG CÒN HIỆU LỰC THANH TOÁN
+      p.text-xs.text-slate-600.max-w-lg.mx-auto.leading-relaxed
+        | Đơn hàng <strong>##{order.order_code}</strong> đã hết thời hạn thanh toán (hạn cuối: <strong>#{expiresAtDisplay}</strong>) hoặc đã bị hủy. Vui lòng không thực hiện chuyển khoản cho mã <strong>#{payment.paymentCode}</strong>.
+      .p-3.rounded-xl.bg-amber-50.border.border-amber-200.text-xs.text-amber-900.max-w-lg.mx-auto
+        | Nếu bạn đã lỡ chuyển khoản sau thời điểm hết hạn, hệ thống vẫn lưu đầy đủ giao dịch đối soát. Vui lòng liên hệ Hotline <strong>1900 2126</strong> kèm mã <strong>#{payment.paymentCode}</strong> để được Admin hỗ trợ thủ công.
+      .flex.flex-col.gap-3.justify-center.pt-2.max-w-md.mx-auto(class="sm:flex-row")
+        a.flex-1.btn-primary.text-xs.py-3.text-center(href="/account/orders")
+          | Quay Về Lịch Sử Đơn Hàng
+        a.flex-1.btn-outline.text-xs.py-3.text-center(href=`/account/orders/${order.id}`)
+          | Xem Chi Tiết Đơn Hàng
+
+    //- Two-Column Active QR & Transfer Card Layout (hidden when expired)
+    #payment-active-grid.grid.grid-cols-1.gap-6.items-start(
+      class=(isExpired ? 'hidden lg:grid-cols-12' : 'lg:grid-cols-12')
+    )
+      //- Left Column: Dynamic VietQR Code (strictly locked in TEST MODE)
+      section.bg-white.p-6.rounded-2xl.border.border-slate-200.shadow-sm.flex.flex-col.items-center.text-center(class="lg:col-span-5 sm:p-8")
+        if payment.isTestMode
+          #sepay-test-mode-banner.w-full.mb-4.p-3.rounded-xl.bg-amber-100.border-2.border-amber-400.text-amber-950
+            p.text-xs.font-black.tracking-wide(style="font-family:'Space Grotesk',sans-serif") TEST MODE – KHÔNG CHUYỂN TIỀN THẬT
+            p.text-2xs.mt-1 Môi trường kiểm thử cô lập trên vamos_store_test_db. Mã QR thật đã bị khóa.
+          #sepay-test-mode-box.w-full.max-w-xs.p-5.bg-slate-50.rounded-2xl.border-2.border-dashed.border-amber-400.flex.flex-col.items-center.justify-center.gap-3
+            .w-12.h-12.rounded-full.bg-amber-100.text-amber-800.flex.items-center.justify-center.text-xl 🧪
+            p.text-xs.font-black.text-slate-900(style="font-family:'Space Grotesk',sans-serif") MÔ PHỎNG GIAO DỊCH SEPAY TEST MODE
+            p.text-2xs.text-slate-600.leading-relaxed
+              | Không hiển thị mã QR hay tài khoản ngân hàng LIVE. Hãy mở <strong>SePay Test Mode Dashboard</strong> và tạo giao dịch mô phỏng với đúng số tiền <strong>#{formattedAmount}</strong> và nội dung chứa mã <strong>#{payment.paymentCode}</strong>.
+          .mt-4.w-full.p-3.rounded-xl.bg-slate-50.border.border-slate-200.text-left.text-xs(class="space-y-1.5")
+            p.font-bold.text-slate-900 Hướng dẫn kiểm thử mô phỏng:
+            p.text-slate-600 1. Mở SePay Dashboard và bật chế độ <strong>Test Mode</strong>.
+            p.text-slate-600 2. Tạo giao dịch tiền vào mô phỏng đúng số tiền #{formattedAmount} và nội dung #{payment.paymentCode}.
+            p.text-slate-600 3. Thực hiện trước <strong>#{expiresAtDisplay}</strong>; trang sẽ tự cập nhật khi webhook TEST được xác thực.
+        else
+          span.px-3.py-1.rounded-full.bg-slate-900.text-white.text-xs.font-bold.tracking-wider.mb-4(style="font-family:'Space Grotesk',sans-serif")
+            | QUÉT MÃ VIETQR
+          .w-full.max-w-xs.aspect-square.p-3.bg-white.rounded-2xl.border-2.border-slate-200.shadow-xs.flex.items-center.justify-center.overflow-hidden
+            if payment.qrUrl
+              img#sepay-qr-image.w-full.h-full.object-contain(
+                src=payment.qrUrl
+                alt=`Mã QR thanh toán đơn hàng ${order.order_code}`
+                data-custom-fallback="1"
+                onerror="handleSepayQrError(this)"
+              )
+            #sepay-qr-error.p-4.text-center.space-y-2(class=payment.qrUrl ? 'hidden' : '')
+              .w-10.h-10.rounded-full.bg-red-100.text-vamos-red.flex.items-center.justify-center.mx-auto.text-lg ⚠️
+              p.text-xs.font-bold.text-slate-900 Không thể tải mã QR VietQR
+              p#sepay-qr-error-detail.text-2xs.text-slate-600.leading-relaxed= payment.qrError || 'Vui lòng chuyển khoản thủ công bằng thông tin bên cạnh (đúng số tài khoản, số tiền và nội dung chuyển khoản).'
+          p.text-xs.text-slate-500.mt-4
+            | Mở ứng dụng ngân hàng hoặc ví điện tử hỗ trợ VietQR, quét mã để điền sẵn số tiền và nội dung chuyển khoản.
+          .mt-4.w-full.p-3.rounded-xl.bg-slate-50.border.border-slate-200.text-left.text-xs(class="space-y-1.5")
+            p.font-bold.text-slate-900 Hướng dẫn nhanh:
+            p.text-slate-600 1. Mở app ngân hàng trên điện thoại và chọn Quét QR.
+            p.text-slate-600 2. Kiểm tra đúng số tiền #{formattedAmount} và nội dung #{payment.paymentCode}.
+            p.text-slate-600 3. Xác nhận chuyển khoản trước <strong>#{expiresAtDisplay}</strong>; trang sẽ tự cập nhật khi nhận được tiền.
+
+      //- Right Column: Bank Transfer Details & Order Meta
+      section.bg-white.p-6.rounded-2xl.border.border-slate-200.shadow-sm.flex.flex-col.gap-5(class="lg:col-span-7 sm:p-8")
+        .flex.flex-wrap.items-center.justify-between.gap-2.border-b.border-slate-100.pb-4
+          div
+            h1.text-lg.font-black.text-slate-900(style="font-family:'Space Grotesk',sans-serif") THÔNG TIN CHUYỂN KHOẢN
+            p.text-xs.text-slate-500(class="mt-0.5")
+              | Mã đơn hàng:&nbsp;
+              strong.text-slate-900= `#${order.order_code}`
+          span#payment-badge.px-3.py-1.rounded-full.text-xs.font-bold(
+            class=isPaid
+              ? 'bg-emerald-100 text-emerald-700'
+              : 'bg-amber-100 text-amber-800'
+          )= isPaid ? 'ĐÃ THANH TOÁN' : 'CHƯA THANH TOÁN'
+
+        //- Transfer Fields (LIVE bank details are strictly hidden in TEST MODE)
+        .divide-y.divide-slate-100.text-xs
+          if !payment.isTestMode
+            .py-3.flex.flex-wrap.items-center.justify-between.gap-2
+              span.text-slate-500 Ngân hàng thụ hưởng
+              if payment.bankName
+                span#payment-bank-name.font-bold.text-slate-900.text-right= payment.bankName
+              else
+                span#payment-bank-name.font-bold.text-vamos-red.text-right Chưa cấu hình mã ngân hàng hợp lệ
+
+            .py-3.flex.flex-wrap.items-center.justify-between.gap-2
+              span.text-slate-500 Số tài khoản
+              .flex.items-center.gap-2.flex-wrap
+                span#copy-account-val.font-black.text-slate-900.text-sm.break-all(style="font-family:'Space Grotesk',sans-serif")= payment.bankAccount
+                button.py-1.rounded-md.bg-slate-100.text-slate-700.font-bold.text-xs.transition-colors(
+                  class="px-2.5 hover:bg-slate-200"
+                  type="button"
+                  onclick="copyPaymentField('copy-account-val', this)"
+                ) Sao chép
+
+            .py-3.flex.flex-wrap.items-center.justify-between.gap-2
+              span.text-slate-500 Chủ tài khoản
+              span.font-bold.text-slate-900.text-right.uppercase= payment.accountName || 'VAMOS STORE'
+          else
+            .py-3.flex.flex-wrap.items-center.justify-between.gap-2
+              span.text-slate-500 Chế độ thanh toán
+              span#payment-test-mode-label.font-black.text-amber-800.text-right TEST MODE – KHÔNG CHUYỂN TIỀN THẬT
+
+          .py-3.flex.flex-wrap.items-center.justify-between.gap-2
+            span.text-slate-500 Số tiền cần chuyển
+            span.text-xl.font-black.text-vamos-red(style="font-family:'Space Grotesk',sans-serif")= formattedAmount
+
+          .py-3.flex.flex-wrap.items-center.justify-between.gap-2
+            span.text-slate-500 Hạn thanh toán (#{payment.expireMinutes} phút)
+            span#payment-expires-at.font-bold.text-slate-900.text-right= expiresAtDisplay
+
+          .py-3.flex.flex-col.gap-2(class="sm:flex-row sm:items-center sm:justify-between")
+            div
+              span.text-slate-500.block Nội dung chuyển khoản (Mã thanh toán)
+              span.text-2xs.text-vamos-red.font-semibold Giữ nguyên chính xác mã này để tự động đối soát
+            .flex.items-center.gap-2.flex-wrap
+              span#copy-code-val.px-3.py-1.rounded-lg.bg-red-50.border.border-red-200.font-black.text-vamos-red.text-sm.break-all(style="font-family:'Space Grotesk',sans-serif")= payment.paymentCode
+              button.py-1.rounded-md.bg-slate-900.text-white.font-bold.text-xs.transition-colors(
+                class="px-2.5 hover:bg-slate-700"
+                type="button"
+                onclick="copyPaymentField('copy-code-val', this)"
+              ) Sao chép
+
+        //- Security & Important Note
+        .p-4.rounded-xl.bg-slate-50.border.border-slate-200.text-xs.text-slate-600.space-y-1
+          p.font-bold.text-slate-900 Lưu ý quan trọng:
+          p • Vui lòng chuyển đúng chính xác số tiền và nội dung chuyển khoản <strong>#{payment.paymentCode}</strong> trước <strong>#{expiresAtDisplay}</strong>.
+          p • Đơn hàng chưa thanh toán quá thời hạn sẽ tự động hủy để hoàn trả tồn kho.
+          p • Nếu đã chuyển khoản nhưng sau vài phút chưa cập nhật, vui lòng liên hệ Hotline 1900 2126.
+
+        //- Action Buttons
+        .flex.flex-col.gap-3.pt-2(class="sm:flex-row")
+          a.flex-1.btn-outline.text-xs.py-3.text-center(href=`/account/orders/${order.id}`)
+            | Xem Chi Tiết Đơn Hàng
+          a.flex-1.btn-primary.text-xs.py-3.text-center(href="/account/orders")
+            | Trở Về Danh Sách Đơn Hàng
+
+  script.
+    function handleSepayQrError(imgEl) {
+      if (imgEl) {
+        imgEl.onerror = null;
+        imgEl.classList.add('hidden');
+      }
+      var errBox = document.getElementById('sepay-qr-error');
+      if (errBox) errBox.classList.remove('hidden');
+    }
+
+    function copyPaymentField(elementId, btn) {
+      var el = document.getElementById(elementId);
+      if (!el || !navigator.clipboard) return;
+      navigator.clipboard.writeText(el.innerText.trim()).then(function() {
+        var oldText = btn.innerText;
+        btn.innerText = 'Đã chép ✓';
+        setTimeout(function() { btn.innerText = oldText; }, 1500);
+      }).catch(function() {});
+    }
+
+    (function initPaymentStatusPolling() {
+      var orderId = #{Number(order.id)};
+      var initialPaid = #{isPaid ? 'true' : 'false'};
+      var initialExpired = #{isExpired ? 'true' : 'false'};
+      var remainingSec = #{Math.max(0, Number(payment.remainingSeconds || 0))};
+      if (initialPaid || initialExpired) return;
+
+      var timerId = null;
+      var countdownId = null;
+      var inFlight = false;
+
+      function formatCountdown(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = String(Math.floor(s / 60)).padStart(2, '0');
+        var r = String(s % 60).padStart(2, '0');
+        return m + ':' + r;
+      }
+
+      function stopAllTimers() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        if (countdownId) { clearInterval(countdownId); countdownId = null; }
+      }
+
+      function renderPaidState() {
+        var banner = document.getElementById('payment-status-banner');
+        var dot = document.getElementById('payment-status-dot');
+        var title = document.getElementById('payment-status-title');
+        var subtitle = document.getElementById('payment-status-subtitle');
+        var badge = document.getElementById('payment-badge');
+        var goSuccess = document.getElementById('btn-go-success');
+        var checkBtn = document.getElementById('btn-check-status');
+        var cd = document.getElementById('payment-countdown');
+
+        if (banner) banner.className = 'mb-6 p-4 rounded-xl border flex flex-col gap-3 bg-emerald-50 border-emerald-200 text-emerald-900 sm:flex-row sm:items-center sm:justify-between';
+        if (dot) dot.className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
+        if (title) title.innerText = 'ĐÃ THANH TOÁN THÀNH CÔNG';
+        if (subtitle) subtitle.innerText = 'Hệ thống đã xác nhận thanh toán cho đơn hàng của bạn.';
+        if (badge) {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+          badge.innerText = 'ĐÃ THANH TOÁN';
+        }
+        if (goSuccess) goSuccess.classList.remove('hidden');
+        if (checkBtn) checkBtn.classList.add('hidden');
+        if (cd && cd.parentElement) cd.parentElement.classList.add('hidden');
+      }
+
+      function renderExpiredState() {
+        var banner = document.getElementById('payment-status-banner');
+        var dot = document.getElementById('payment-status-dot');
+        var title = document.getElementById('payment-status-title');
+        var subtitle = document.getElementById('payment-status-subtitle');
+        var checkBtn = document.getElementById('btn-check-status');
+        var cd = document.getElementById('payment-countdown');
+        var activeGrid = document.getElementById('payment-active-grid');
+        var expiredBox = document.getElementById('payment-expired-box');
+
+        if (banner) banner.className = 'mb-6 p-4 rounded-xl border flex flex-col gap-3 bg-red-50 border-red-200 text-red-900 sm:flex-row sm:items-center sm:justify-between';
+        if (dot) dot.className = 'w-3 h-3 rounded-full bg-red-500 shrink-0';
+        if (title) title.innerText = 'ĐƠN HÀNG ĐÃ HẾT HẠN THANH TOÁN';
+        if (subtitle) subtitle.innerText = 'Đơn hàng không còn hiệu lực thanh toán. Vui lòng không chuyển khoản cho đơn này.';
+        if (checkBtn) checkBtn.classList.add('hidden');
+        if (cd && cd.parentElement) cd.parentElement.classList.add('hidden');
+        if (activeGrid) activeGrid.classList.add('hidden');
+        if (expiredBox) expiredBox.classList.remove('hidden');
+      }
+
+      function pollStatus(isManual) {
+        if (inFlight) return;
+        inFlight = true;
+        var checkBtn = document.getElementById('btn-check-status');
+        if (isManual && checkBtn) {
+          checkBtn.disabled = true;
+          checkBtn.innerText = 'Đang kiểm tra...';
+        }
+        fetch('/checkout/payment/' + orderId + '/status', {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        })
+          .then(function(res) { return res.ok ? res.json() : null; })
+          .then(function(json) {
+            if (!json || !json.success || !json.data) return;
+            if (typeof json.data.remainingSeconds === 'number') {
+              remainingSec = json.data.remainingSeconds;
+              var cdEl = document.getElementById('payment-countdown');
+              if (cdEl) cdEl.innerText = formatCountdown(remainingSec);
+            }
+            if (json.data.paid) {
+              renderPaidState();
+              stopAllTimers();
+            } else if (json.data.expired || json.data.cancelled) {
+              renderExpiredState();
+              stopAllTimers();
+            } else if (isManual) {
+              var subtitle = document.getElementById('payment-status-subtitle');
+              if (subtitle) {
+                subtitle.innerText = 'Chưa ghi nhận giao dịch mới lúc ' + new Date().toLocaleTimeString('vi-VN') + '. Hệ thống vẫn đang tự động theo dõi.';
+              }
+            }
+          })
+          .catch(function() {})
+          .finally(function() {
+            inFlight = false;
+            if (isManual && checkBtn && !checkBtn.classList.contains('hidden')) {
+              checkBtn.disabled = false;
+              checkBtn.innerText = 'Kiểm tra trạng thái';
+            }
+          });
+      }
+
+      window.checkPaymentStatusNow = function() { pollStatus(true); };
+
+      // Display-only countdown synced with backend on expiry
+      countdownId = setInterval(function() {
+        if (remainingSec > 0) {
+          remainingSec -= 1;
+          var cdEl = document.getElementById('payment-countdown');
+          if (cdEl) cdEl.innerText = formatCountdown(remainingSec);
+          if (remainingSec === 0) {
+            pollStatus(false);
+          }
+        }
+      }, 1000);
+
+      timerId = setInterval(function() { pollStatus(false); }, 4000);
+    })();
