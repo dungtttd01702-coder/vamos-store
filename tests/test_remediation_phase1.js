@@ -180,6 +180,43 @@ async function main() {
     assert.ok((res.stdout || '').includes('WORKER_PROD_IMPORT_OK'));
   });
 
+  // REM-04: Phase 1.1 sepay-expiration-worker healthcheck never self-matches and distinguishes running vs stopped
+  test('REM-04 (Phase 1.1): checkSepayWorkerHealth excludes self/eval/decoy processes and matches only real worker script', () => {
+    const os = require('node:os');
+    const { isWorkerCmdline, isSepayWorkerRunning } = require('../src/workers/checkSepayWorkerHealth');
+
+    // Unit cmdline classification
+    assert.strictEqual(isWorkerCmdline(['node', '/app/src/workers/sepayExpirationWorker.js']), true);
+    assert.strictEqual(isWorkerCmdline(['/usr/local/bin/node', 'src/workers/sepayExpirationWorker.js']), true);
+    assert.strictEqual(isWorkerCmdline(['node', '-r', '/tmp/keep.js', '/app/src/workers/sepayExpirationWorker.js']), true);
+    assert.strictEqual(isWorkerCmdline(['node', '/app/src/workers/checkSepayWorkerHealth.js']), false);
+    assert.strictEqual(isWorkerCmdline(['node', '-e', 'includes("sepayExpirationWorker")']), false);
+    assert.strictEqual(isWorkerCmdline(['node', '-e', 'setTimeout(()=>{},5000)', '--', 'sepayExpirationWorker.js']), false);
+    assert.strictEqual(isWorkerCmdline(['sh', '-c', 'node src/workers/sepayExpirationWorker.js']), false);
+    assert.strictEqual(isWorkerCmdline(['npm', 'run', 'sepay:expire:worker']), false);
+
+    // Synthetic /proc fixture test: (1) stopped/decoy-only -> false, (2) running worker -> true, (3) self PID ignored -> false
+    const fakeProc = fs.mkdtempSync(path.join(os.tmpdir(), 'vamos-proc-test-'));
+    try {
+      fs.mkdirSync(path.join(fakeProc, '100'));
+      fs.writeFileSync(path.join(fakeProc, '100', 'cmdline'), 'node\0-e\0const x="sepayExpirationWorker.js";\0');
+      fs.mkdirSync(path.join(fakeProc, '200'));
+      fs.writeFileSync(path.join(fakeProc, '200', 'cmdline'), 'node\0/app/src/workers/sepayExpirationWorker.js\0');
+
+      // When only decoy (100) exists and selfPid=200 (self-exclusion), must return false
+      assert.strictEqual(isSepayWorkerRunning({ procDir: fakeProc, selfPid: 200, parentPid: 1 }), false);
+
+      // When worker (200) is a distinct process from healthcheck (selfPid=300), must return true
+      assert.strictEqual(isSepayWorkerRunning({ procDir: fakeProc, selfPid: 300, parentPid: 1 }), true);
+
+      // After worker (200) stops/exits, must return false
+      fs.rmSync(path.join(fakeProc, '200'), { recursive: true, force: true });
+      assert.strictEqual(isSepayWorkerRunning({ procDir: fakeProc, selfPid: 300, parentPid: 1 }), false);
+    } finally {
+      fs.rmSync(fakeProc, { recursive: true, force: true });
+    }
+  });
+
   assertSummary();
   process.exit(0);
 }

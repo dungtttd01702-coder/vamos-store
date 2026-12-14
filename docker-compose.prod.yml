@@ -111,7 +111,7 @@ services:
       - DB_TRUST_SERVER_CERTIFICATE=${DB_TRUST_SERVER_CERTIFICATE:-false}
       - SEPAY_PAYMENT_EXPIRE_MINUTES=${SEPAY_PAYMENT_EXPIRE_MINUTES:-15}
     healthcheck:
-      test: ["CMD", "node", "-e", "const fs=require('fs');const ok=fs.readdirSync('/proc').some(p=>/^\\d+$/.test(p)&&fs.readFileSync('/proc/'+p+'/cmdline','utf8').includes('sepayExpirationWorker'));process.exit(ok?0:1)"]
+      test: ["CMD", "node", "/app/src/workers/checkSepayWorkerHealth.js"]
       interval: 30s
       timeout: 5s
       retries: 3

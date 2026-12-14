@@ -156,6 +156,56 @@ jobs:
               console.log('WORKERS_PROD_IMPORT_IMAGE_PASS');
             "
 
+          # 6. Phase 1.1 runtime smoke: sepay-expiration-worker healthcheck (no self-match; stopped=Unhealthy, running=Healthy, after stop=Unhealthy)
+          docker run --rm --entrypoint sh vamos-store:ci-verify -c '
+            set -eu
+            # State 1: No worker running -> MUST be Unhealthy (exit 1)
+            if node /app/src/workers/checkSepayWorkerHealth.js; then
+              echo "FAIL: healthcheck returned Healthy when no worker was running"
+              exit 1
+            fi
+            echo "HC_NO_WORKER_UNHEALTHY_PASS"
+
+            # State 1b: Decoy node -e containing sepayExpirationWorker.js -> MUST still be Unhealthy (exit 1)
+            node -e "setTimeout(()=>{}, 10000)" -- sepayExpirationWorker.js &
+            DECOY_PID=$!
+            sleep 0.3
+            if node /app/src/workers/checkSepayWorkerHealth.js; then
+              kill "$DECOY_PID" 2>/dev/null || true
+              echo "FAIL: healthcheck matched decoy node -e process"
+              exit 1
+            fi
+            kill "$DECOY_PID" 2>/dev/null || true
+            wait "$DECOY_PID" 2>/dev/null || true
+            echo "HC_DECOY_EXCLUDED_PASS"
+
+            # State 2: Real worker script process running (unreachable local dummy DB port, no real DB) -> MUST be Healthy (exit 0)
+            printf "setInterval(()=>{}, 60000);\n" > /tmp/ci-keepalive.js
+            NODE_ENV=development DB_SERVER=127.0.0.1 DB_PORT=14399 node -r /tmp/ci-keepalive.js /app/src/workers/sepayExpirationWorker.js >/dev/null 2>&1 &
+            WORKER_PID=$!
+            sleep 0.5
+            if ! kill -0 "$WORKER_PID" 2>/dev/null; then
+              echo "FAIL: test worker process exited unexpectedly before healthcheck"
+              exit 1
+            fi
+            if ! node /app/src/workers/checkSepayWorkerHealth.js; then
+              kill "$WORKER_PID" 2>/dev/null || true
+              echo "FAIL: healthcheck returned Unhealthy while worker process was running"
+              exit 1
+            fi
+            echo "HC_WORKER_RUNNING_HEALTHY_PASS"
+
+            # State 3: After worker stops -> MUST return Unhealthy (exit 1)
+            kill "$WORKER_PID" 2>/dev/null || true
+            wait "$WORKER_PID" 2>/dev/null || true
+            rm -f /tmp/ci-keepalive.js
+            if node /app/src/workers/checkSepayWorkerHealth.js; then
+              echo "FAIL: healthcheck returned Healthy after worker stopped"
+              exit 1
+            fi
+            echo "HC_WORKER_STOPPED_UNHEALTHY_PASS"
+          '
+
   # ============================================================================
   # Job C: Production Docker Compose Validation (Synthetic .env.ci only)
   # ============================================================================
@@ -233,15 +283,14 @@ jobs:
               'app must mount review_uploads volume to /app/src/public/uploads'
             );
 
-            // Healthchecks (sepay-expiration-worker must NOT probe HTTP port 3000)
+            // Healthchecks (sepay-expiration-worker must use checkSepayWorkerHealth.js, NOT port 3000 or inline node -e)
             assert.ok(cfg.services.redis.healthcheck, 'Missing redis healthcheck');
             assert.ok(cfg.services.app.healthcheck, 'Missing app healthcheck');
             assert.ok(cfg.services['loyalty-worker'].healthcheck, 'Missing loyalty-worker healthcheck');
             assert.ok(cfg.services['sepay-expiration-worker'].healthcheck, 'Missing sepay-expiration-worker healthcheck');
-            assert.ok(
-              !JSON.stringify(cfg.services['sepay-expiration-worker'].healthcheck).includes(':3000'),
-              'sepay-expiration-worker healthcheck must NOT probe port 3000'
-            );
+            const sepayHcStr = JSON.stringify(cfg.services['sepay-expiration-worker'].healthcheck);
+            assert.ok(!sepayHcStr.includes(':3000'), 'sepay-expiration-worker healthcheck must NOT probe port 3000');
+            assert.ok(sepayHcStr.includes('checkSepayWorkerHealth.js'), 'sepay-expiration-worker must use checkSepayWorkerHealth.js');
 
             // Redis must NOT expose any port to host/Internet
             assert.ok(!cfg.services.redis.ports || cfg.services.redis.ports.length === 0, 'Redis must NOT publish host ports');
