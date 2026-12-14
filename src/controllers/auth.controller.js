@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { loginAccountLimiter } = require('../middlewares/rateLimit.middleware');
 const config = require('../config/app.config');
 const { sql, getPool, query, withTransaction } = require('../config/database');
 const CartController = require('./cart.controller');
@@ -248,8 +249,21 @@ class AuthController {
         });
       }
 
+      const loginLimitKey = `${req.ip || '127.0.0.1'}_${normalizedEmail}`;
+      const enforceLoginLimit = process.env.NODE_ENV !== 'test' || Boolean(req._testRateLimitEnforce) || process.env.TEST_ENFORCE_AUTH_RATE_LIMIT === '1';
+
+      if (enforceLoginLimit && loginAccountLimiter.isLimited(loginLimitKey)) {
+        res.status(429);
+        return renderLoginView(req, res, {
+          error_msg: loginAccountLimiter.message,
+          email,
+          returnUrl: safeReturnUrl,
+        });
+      }
+
       const isMatch = await bcrypt.compare(password, user.password_hash);
       if (!isMatch) {
+        if (enforceLoginLimit) loginAccountLimiter.recordAttempt(loginLimitKey);
         return renderLoginView(req, res, {
           error_msg: 'Email hoặc mật khẩu không chính xác.',
           email,
@@ -257,24 +271,28 @@ class AuthController {
         });
       }
 
-      // Ensure customer has a cart created in database
-      const cartRes = await query('SELECT id FROM carts WHERE user_id = @userId', { userId: user.id });
-      let cartId;
-      if (cartRes.recordset.length === 0) {
-        const newCart = await query('INSERT INTO carts (user_id) OUTPUT INSERTED.id VALUES (@userId)', { userId: user.id });
-        cartId = newCart.recordset[0].id;
-      } else {
-        cartId = cartRes.recordset[0].id;
-      }
+      if (enforceLoginLimit) loginAccountLimiter.reset(loginLimitKey);
 
-      // Count items in cart
-      const countRes = await query('SELECT SUM(quantity) AS total_items FROM cart_items WHERE cart_id = @cartId', { cartId });
-      let cartCount = countRes.recordset[0]?.total_items || 0;
+      // Admin accounts are strictly separated from Customer shopping carts (HIGH-07)
+      let cartId = null;
+      let cartCount = 0;
+      if (user.role !== 'ADMIN') {
+        const cartRes = await query('SELECT id FROM carts WHERE user_id = @userId', { userId: user.id });
+        if (cartRes.recordset.length === 0) {
+          const newCart = await query('INSERT INTO carts (user_id) OUTPUT INSERTED.id VALUES (@userId)', { userId: user.id });
+          cartId = newCart.recordset[0].id;
+        } else {
+          cartId = cartRes.recordset[0].id;
+        }
 
-      // Preserve and merge guest session cart if present (Decision Q2)
-      const guestCart = req.session?.guestCart || [];
-      if (guestCart.length > 0) {
-        cartCount = await CartController.constructor.mergeGuestCart(cartId, guestCart);
+        const countRes = await query('SELECT SUM(quantity) AS total_items FROM cart_items WHERE cart_id = @cartId', { cartId });
+        cartCount = countRes.recordset[0]?.total_items || 0;
+
+        // Preserve and merge guest session cart if present (Decision Q2)
+        const guestCart = req.session?.guestCart || [];
+        if (guestCart.length > 0) {
+          cartCount = await CartController.constructor.mergeGuestCart(cartId, guestCart);
+        }
       }
 
       // Regenerate session to protect against Session Fixation attacks

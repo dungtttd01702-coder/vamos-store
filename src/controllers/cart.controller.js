@@ -539,6 +539,13 @@ class CartController {
   async updateItem(req, res, next) {
     try {
       const user = req.session?.user;
+      if (user && user.role === 'ADMIN') {
+        if (req.xhr || req.headers.accept?.includes('application/json')) {
+          return res.status(403).json({ success: false, message: 'Tài khoản Quản trị viên không được phép thao tác giỏ hàng mua sắm.' });
+        }
+        if (req.flash) req.flash('warning', 'Tài khoản Quản trị viên không được phép thao tác giỏ hàng mua sắm.');
+        return res.redirect('/admin');
+      }
       const { itemId, quantity } = req.body;
       const rawQtyStr = String(quantity !== undefined && quantity !== null ? quantity : '').trim();
 
@@ -584,6 +591,12 @@ class CartController {
       }
 
       const cartItemId = Number.parseInt(itemId, 10);
+      if (!Number.isInteger(cartItemId) || cartItemId <= 0) {
+        if (req.xhr || req.headers.accept?.includes('application/json')) {
+          return res.status(400).json({ success: false, message: 'Mã sản phẩm trong giỏ hàng không hợp lệ.' });
+        }
+        return res.redirect('/cart');
+      }
       if (isRemoval || targetQty <= 0) {
         await query('DELETE FROM cart_items WHERE id = @itemId AND cart_id = @cartId', {
           itemId: cartItemId,
@@ -628,6 +641,13 @@ class CartController {
   async clearCart(req, res, next) {
     try {
       const user = req.session?.user;
+      if (user && user.role === 'ADMIN') {
+        if (req.xhr || req.headers.accept?.includes('application/json')) {
+          return res.status(403).json({ success: false, message: 'Tài khoản Quản trị viên không được phép thao tác giỏ hàng mua sắm.' });
+        }
+        if (req.flash) req.flash('warning', 'Tài khoản Quản trị viên không được phép thao tác giỏ hàng mua sắm.');
+        return res.redirect('/admin');
+      }
 
       if (!user) {
         req.session.guestCart = [];
@@ -652,6 +672,13 @@ class CartController {
   async removeItem(req, res, next) {
     try {
       const user = req.session?.user;
+      if (user && user.role === 'ADMIN') {
+        if (req.xhr || req.headers.accept?.includes('application/json')) {
+          return res.status(403).json({ success: false, message: 'Tài khoản Quản trị viên không được phép thao tác giỏ hàng mua sắm.' });
+        }
+        if (req.flash) req.flash('warning', 'Tài khoản Quản trị viên không được phép thao tác giỏ hàng mua sắm.');
+        return res.redirect('/admin');
+      }
       const itemId = req.params.itemId || req.body.itemId;
 
       if (!itemId) {
@@ -666,8 +693,15 @@ class CartController {
       }
 
       if (user.cartId) {
+        const parsedItemId = Number.parseInt(itemId, 10);
+        if (!Number.isInteger(parsedItemId) || parsedItemId <= 0) {
+          if (req.xhr || req.headers.accept?.includes('application/json')) {
+            return res.status(400).json({ success: false, message: 'Mã sản phẩm trong giỏ hàng không hợp lệ.' });
+          }
+          return res.redirect('/cart');
+        }
         await query('DELETE FROM cart_items WHERE id = @itemId AND cart_id = @cartId', {
-          itemId: Number.parseInt(itemId, 10),
+          itemId: parsedItemId,
           cartId: user.cartId,
         });
         const countRes = await query('SELECT SUM(quantity) AS total_items FROM cart_items WHERE cart_id = @cartId', { cartId: user.cartId });
