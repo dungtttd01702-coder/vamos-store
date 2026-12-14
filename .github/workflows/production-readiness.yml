@@ -85,11 +85,16 @@ jobs:
           echo "Healthcheck: $HC"
           echo "$HC" | grep -q "/health/live"
 
-          # 3. Verify Node.js 24 runtime & compiled CSS inside image
+          # 3. Verify Node.js 24 runtime, compiled CSS, upload dir permissions, and image hygiene (as USER node)
           docker run --rm --entrypoint node vamos-store:ci-verify -e "
             const fs = require('fs');
+            const path = require('path');
             if (!process.version.startsWith('v24.')) {
               console.error('Expected Node v24.x, got', process.version);
+              process.exit(1);
+            }
+            if (process.getuid() === 0) {
+              console.error('Container must NOT run as root');
               process.exit(1);
             }
             if (!fs.existsSync('/app/src/public/css/style.css')) {
@@ -103,8 +108,53 @@ jobs:
                 process.exit(1);
               }
             }
-            console.log('IMAGE_HYGIENE_PASS', process.version);
+
+            // CRIT-02 runtime smoke: require upload.middleware as USER node, verify non-777 mode, write/delete file
+            const uploadDir = '/app/src/public/uploads/reviews';
+            const mode = fs.statSync(uploadDir).mode & 0o777;
+            if (mode === 0o777) {
+              console.error('FORBIDDEN 0777 mode on upload directory');
+              process.exit(1);
+            }
+            require('/app/src/middlewares/upload.middleware');
+            const probeFile = path.join(uploadDir, '.ci-write-probe.tmp');
+            fs.writeFileSync(probeFile, 'ok');
+            if (fs.readFileSync(probeFile, 'utf8') !== 'ok') {
+              console.error('Upload dir readback mismatch');
+              process.exit(1);
+            }
+            fs.unlinkSync(probeFile);
+            console.log('IMAGE_UPLOAD_SMOKE_PASS', process.version, 'uid=' + process.getuid(), 'mode=0' + mode.toString(8));
           "
+
+          # 4. Verify write permissions persist after mounting a fresh Docker named volume as USER node
+          docker volume create vamos_ci_review_uploads >/dev/null
+          trap 'docker volume rm -f vamos_ci_review_uploads >/dev/null 2>&1 || true' EXIT
+          docker run --rm -v vamos_ci_review_uploads:/app/src/public/uploads --entrypoint node vamos-store:ci-verify -e "
+            const fs = require('fs');
+            const path = require('path');
+            require('/app/src/middlewares/upload.middleware');
+            const probeFile = path.join('/app/src/public/uploads/reviews', '.ci-vol-probe.tmp');
+            fs.writeFileSync(probeFile, 'vol-ok');
+            fs.unlinkSync(probeFile);
+            console.log('VOLUME_MOUNT_WRITE_PASS');
+          "
+
+          # 5. CRIT-01 runtime smoke: import both workers in NODE_ENV=production inside image (no job start, no DB connect)
+          docker run --rm \
+            -e NODE_ENV=production \
+            -e TRUST_PROXY=false \
+            -e SESSION_SECRET=ci_synthetic_prod_session_secret_value_32chars \
+            -e REDIS_URL=redis://:ci_synthetic_pass@redis:6379 \
+            -e DB_SERVER=sql.ci.internal \
+            -e DB_NAME=vamos_store_prod_db \
+            --entrypoint node vamos-store:ci-verify -e "
+              const sw = require('/app/src/workers/sepayExpirationWorker');
+              const lw = require('/app/src/workers/loyaltyWorker');
+              if (typeof sw.createSePayExpirationWorker !== 'function') process.exit(2);
+              if (typeof lw.createDedicatedLoyaltyWorkerRuntime !== 'function') process.exit(3);
+              console.log('WORKERS_PROD_IMPORT_IMAGE_PASS');
+            "
 
   # ============================================================================
   # Job C: Production Docker Compose Validation (Synthetic .env.ci only)
@@ -167,13 +217,31 @@ jobs:
 
             // Dependencies, networks, volumes
             assert.strictEqual(cfg.services.app.depends_on.redis.condition, 'service_healthy');
+            assert.strictEqual(cfg.services['sepay-expiration-worker'].depends_on.redis.condition, 'service_healthy');
+            assert.strictEqual(cfg.services['loyalty-worker'].depends_on.redis.condition, 'service_healthy');
             assert.ok(cfg.networks && cfg.networks.vamos_internal, 'Missing network vamos_internal');
             assert.ok(cfg.volumes && cfg.volumes.redis_data, 'Missing volume redis_data');
+            assert.ok(cfg.volumes && cfg.volumes.review_uploads, 'Missing volume review_uploads');
 
-            // Healthchecks
+            // Both workers must receive REDIS_URL on internal network
+            assert.ok(String(cfg.services['sepay-expiration-worker'].environment.REDIS_URL || '').startsWith('redis://'), 'sepay-expiration-worker missing REDIS_URL');
+            assert.ok(String(cfg.services['loyalty-worker'].environment.REDIS_URL || '').startsWith('redis://'), 'loyalty-worker missing REDIS_URL');
+
+            // App must mount persistent review_uploads volume
+            assert.ok(
+              (cfg.services.app.volumes || []).some((v) => v.source === 'review_uploads' && v.target === '/app/src/public/uploads'),
+              'app must mount review_uploads volume to /app/src/public/uploads'
+            );
+
+            // Healthchecks (sepay-expiration-worker must NOT probe HTTP port 3000)
             assert.ok(cfg.services.redis.healthcheck, 'Missing redis healthcheck');
             assert.ok(cfg.services.app.healthcheck, 'Missing app healthcheck');
             assert.ok(cfg.services['loyalty-worker'].healthcheck, 'Missing loyalty-worker healthcheck');
+            assert.ok(cfg.services['sepay-expiration-worker'].healthcheck, 'Missing sepay-expiration-worker healthcheck');
+            assert.ok(
+              !JSON.stringify(cfg.services['sepay-expiration-worker'].healthcheck).includes(':3000'),
+              'sepay-expiration-worker healthcheck must NOT probe port 3000'
+            );
 
             // Redis must NOT expose any port to host/Internet
             assert.ok(!cfg.services.redis.ports || cfg.services.redis.ports.length === 0, 'Redis must NOT publish host ports');
@@ -268,3 +336,6 @@ jobs:
 
       - name: 9. SePay Playwright E2E Tests
         run: node tests/test_sepay_e2e_playwright.js
+
+      - name: 10. Phase 1 Security Remediation Suite (XSS, Wishlist CSRF, Worker Boot)
+        run: node tests/test_remediation_phase1.js

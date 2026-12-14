@@ -29,6 +29,11 @@ RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=builder /app/src ./src
 COPY --from=builder /app/server.js ./server.js
 
+# Ensure upload directory exists and is writable by non-root USER node (0755, never 777)
+RUN mkdir -p /app/src/public/uploads/reviews \
+  && chown -R node:node /app/src/public/uploads \
+  && chmod 755 /app/src/public/uploads /app/src/public/uploads/reviews
+
 USER node
 
 EXPOSE 3000
