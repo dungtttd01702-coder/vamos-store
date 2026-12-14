@@ -388,3 +388,6 @@ jobs:
 
       - name: 10. Phase 1 Security Remediation Suite (XSS, Wishlist CSRF, Worker Boot)
         run: node tests/test_remediation_phase1.js
+
+      - name: 11. Phase 2A Integration & Concurrency Suite (Loyalty Idempotency, Payment State, Deadlocks)
+        run: node tests/test_remediation_phase2a.js

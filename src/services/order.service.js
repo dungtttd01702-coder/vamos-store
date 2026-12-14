@@ -250,6 +250,7 @@ class OrderService {
         JOIN sizes s ON pv.size_id = s.id
         JOIN colors c ON pv.color_id = c.id
         WHERE ct.user_id = @userId
+        ORDER BY ci.variant_id ASC
       `);
 
       const cartItems = cartItemsRes.recordset;
@@ -499,25 +500,61 @@ class OrderService {
         paymentCode,
       };
     } catch (err) {
-      await transaction.rollback();
+      try {
+        await transaction.rollback();
+      } catch (_) {}
       throw err;
     }
   }
 
   /**
    * Internal Shared Cancellation Execution (ACID, Row Locking, Inventory Restitution, Anti-Double Cancel)
+   * Canonical Lock Order (matching createOrder): orders (locked by caller) -> vouchers -> product_variants (variant_id ASC).
    */
   async _executeCancellation(transaction, { orderId, orderCode, actorId, note, cancelReason, previousStatus = 'PENDING' }) {
-    // 1. Fetch order items to restore stock
+    // 1. Release voucher quota FIRST (consistent global lock order: vouchers before product_variants)
+    const vouchReq = new sql.Request(transaction);
+    vouchReq.input('orderId', orderId);
+    const vouchRes = await vouchReq.query('SELECT voucher_id FROM orders WHERE id = @orderId');
+    const appliedVoucherId = vouchRes.recordset[0]?.voucher_id;
+    if (appliedVoucherId) {
+      const lockVouchReq = new sql.Request(transaction);
+      lockVouchReq.input('vouchId', appliedVoucherId);
+      await lockVouchReq.query('SELECT id FROM vouchers WITH (UPDLOCK, ROWLOCK) WHERE id = @vouchId');
+
+      const delVuReq = new sql.Request(transaction);
+      delVuReq.input('orderId', orderId);
+      await delVuReq.query('DELETE FROM voucher_usages WHERE order_id = @orderId');
+
+      const decVReq = new sql.Request(transaction);
+      decVReq.input('vouchId', appliedVoucherId);
+      await decVReq.query(`
+        UPDATE vouchers
+        SET used_count = CASE WHEN used_count > 0 THEN used_count - 1 ELSE 0 END
+        WHERE id = @vouchId
+      `);
+
+      // Restore personal voucher redemption status to AVAILABLE only if currently USED
+      const vrRestoreReq = new sql.Request(transaction);
+      vrRestoreReq.input('vouchId', appliedVoucherId);
+      await vrRestoreReq.query(`
+        UPDATE voucher_redemptions
+        SET status = 'AVAILABLE', used_at = NULL
+        WHERE voucher_id = @vouchId AND status = 'USED'
+      `);
+    }
+
+    // 2. Fetch order items in deterministic ascending variant_id order to prevent AB-BA deadlocks
     const itemsReq = new sql.Request(transaction);
     itemsReq.input('orderId', orderId);
     const itemsRes = await itemsReq.query(`
       SELECT product_variant_id, quantity, product_name_snapshot
       FROM order_items
       WHERE order_id = @orderId
+      ORDER BY product_variant_id ASC
     `);
 
-    // 2. Lock and restore stock for each variant with audit log
+    // 3. Lock and restore stock for each variant with audit log
     for (const item of itemsRes.recordset) {
       const stockReq = new sql.Request(transaction);
       stockReq.input('varId', item.product_variant_id);
@@ -554,7 +591,7 @@ class OrderService {
       }
     }
 
-    // 3. Update order status to CANCELLED
+    // 4. Update order status to CANCELLED
     const updateReq = new sql.Request(transaction);
     updateReq.input('orderId', orderId);
     await updateReq.query(`
@@ -563,35 +600,7 @@ class OrderService {
       WHERE id = @orderId
     `);
 
-    // 3b. Release voucher quota and remove voucher_usages record so customer can reuse the voucher
-    const vouchReq = new sql.Request(transaction);
-    vouchReq.input('orderId', orderId);
-    const vouchRes = await vouchReq.query('SELECT voucher_id FROM orders WHERE id = @orderId');
-    const appliedVoucherId = vouchRes.recordset[0]?.voucher_id;
-    if (appliedVoucherId) {
-      const delVuReq = new sql.Request(transaction);
-      delVuReq.input('orderId', orderId);
-      await delVuReq.query('DELETE FROM voucher_usages WHERE order_id = @orderId');
-
-      const decVReq = new sql.Request(transaction);
-      decVReq.input('vouchId', appliedVoucherId);
-      await decVReq.query(`
-        UPDATE vouchers
-        SET used_count = CASE WHEN used_count > 0 THEN used_count - 1 ELSE 0 END
-        WHERE id = @vouchId
-      `);
-
-      // Restore personal voucher redemption status to AVAILABLE
-      const vrRestoreReq = new sql.Request(transaction);
-      vrRestoreReq.input('vouchId', appliedVoucherId);
-      await vrRestoreReq.query(`
-        UPDATE voucher_redemptions
-        SET status = 'AVAILABLE', used_at = NULL
-        WHERE voucher_id = @vouchId
-      `);
-    }
-
-    // 4. Log status history
+    // 5. Log status history
     const histReq = new sql.Request(transaction);
     histReq.input('orderId', orderId);
     histReq.input('userId', actorId);
@@ -662,7 +671,9 @@ class OrderService {
       await transaction.commit();
       return { success: true, orderId: order.id, orderCode: order.order_code, status: 'CANCELLED' };
     } catch (err) {
-      await transaction.rollback();
+      try {
+        await transaction.rollback();
+      } catch (_) {}
       throw err;
     }
   }
@@ -883,13 +894,21 @@ class OrderService {
         return { id: orderId, oldStatus, newStatus: 'CANCELLED', paymentStatus: currentOrder.payment_status };
       }
 
-      // 5. Payment Rule: COD => PAID only when COMPLETED. BANK_TRANSFER => PAID is set ONLY by the SePay webhook,
-      //    so an unpaid bank-transfer order can never be completed (and never counted as revenue).
+      // 5. Payment Rule:
+      //    - BANK_TRANSFER orders MUST be PAID (confirmed by SePay webhook) before entering ANY fulfillment stage
+      //      (CONFIRMED, PROCESSING, SHIPPING, COMPLETED).
+      //    - COD orders follow standard flow and become PAID only when COMPLETED.
+      const BANK_TRANSFER_PAID_REQUIRED = ['CONFIRMED', 'PROCESSING', 'SHIPPING', 'COMPLETED'];
+      if (
+        currentOrder.payment_method === 'BANK_TRANSFER' &&
+        currentOrder.payment_status !== 'PAID' &&
+        BANK_TRANSFER_PAID_REQUIRED.includes(newStatus)
+      ) {
+        throw new Error(`Đơn hàng chuyển khoản #${currentOrder.order_code} chưa được thanh toán (UNPAID), không thể chuyển sang ${newStatus}.`);
+      }
+
       let newPaymentStatus = currentOrder.payment_status;
       if (newStatus === 'COMPLETED') {
-        if (currentOrder.payment_method === 'BANK_TRANSFER' && currentOrder.payment_status !== 'PAID') {
-          throw new Error(`Đơn hàng chuyển khoản #${currentOrder.order_code} chưa được thanh toán (UNPAID), không thể chuyển sang COMPLETED.`);
-        }
         newPaymentStatus = 'PAID';
 
         // 5b. VAMOS Club Loyalty: Award 3% purchase points on eligible merchandise amount (subtotal - discount)
@@ -927,7 +946,9 @@ class OrderService {
       await transaction.commit();
       return { id: orderId, oldStatus, newStatus, paymentStatus: newPaymentStatus };
     } catch (err) {
-      await transaction.rollback();
+      try {
+        await transaction.rollback();
+      } catch (_) {}
       throw err;
     }
   }

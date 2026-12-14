@@ -50,7 +50,7 @@ class LoyaltyController {
 
       const rawIdemKey = req.body?.idempotency_key || req.get('Idempotency-Key') || '';
       const idempotencyKey = typeof rawIdemKey === 'string' && rawIdemKey.trim()
-        ? rawIdemKey.trim().slice(0, 100)
+        ? rawIdemKey.trim().slice(0, 512)
         : undefined;
 
       const result = await loyaltyService.redeemVoucher(

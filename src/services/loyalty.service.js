@@ -444,6 +444,31 @@ class LoyaltyService {
   }
 
   /**
+   * Build a user-scoped, SQL-length-safe idempotency key for client-initiated voucher redemptions.
+   * Guarantees client keys can NEVER collide with system namespaces (EXP_BATCH_, ORDER_PURCHASE_, REVIEW_)
+   * or with other users' keys, while always fitting within NVARCHAR(100).
+   */
+  buildScopedRedemptionIdempotencyKey(userId, rawClientKey) {
+    if (rawClientKey === undefined || rawClientKey === null) return null;
+    const trimmed = String(rawClientKey).trim();
+    if (!trimmed) return null;
+
+    const uid = Number.parseInt(userId, 10);
+    if (!Number.isSafeInteger(uid) || uid <= 0) {
+      throw new Error('Mã người dùng không hợp lệ cho khóa idempotency.');
+    }
+
+    const prefix = `REDEEM_U${uid}_`;
+    const maxRawLen = 100 - prefix.length;
+    if (trimmed.length <= maxRawLen && /^[A-Za-z0-9._:-]+$/.test(trimmed)) {
+      return `${prefix}${trimmed}`;
+    }
+
+    const digest = crypto.createHash('sha256').update(trimmed).digest('hex').slice(0, 40);
+    return `${prefix}H_${digest}`;
+  }
+
+  /**
    * Look up an existing successful redemption by (userId, idempotencyKey) inside the current transaction.
    * @private
    */
@@ -563,9 +588,7 @@ class LoyaltyService {
         ? loyaltyCycle.toUtcDate(options.nowOverride, 'nowOverride')
         : await this.getDbNow(transaction);
 
-      const customIdempotencyKey = options.idempotencyKey
-        ? String(options.idempotencyKey).trim()
-        : null;
+      const customIdempotencyKey = this.buildScopedRedemptionIdempotencyKey(userId, options.idempotencyKey);
 
       if (customIdempotencyKey) {
         const cached = await this._findIdempotentRedemption(transaction, userId, customIdempotencyKey);
@@ -764,6 +787,20 @@ class LoyaltyService {
       try {
         await transaction.rollback();
       } catch (_) {}
+
+      // Handle concurrent duplicate redemption with the same user-scoped idempotency key
+      const scopedKey = this.buildScopedRedemptionIdempotencyKey(userId, options.idempotencyKey);
+      if (scopedKey && (err?.number === 2601 || err?.number === 2627)) {
+        const retryTx = new sql.Transaction(pool);
+        await retryTx.begin();
+        try {
+          const cached = await this._findIdempotentRedemption(retryTx, userId, scopedKey);
+          await retryTx.commit();
+          if (cached) return cached;
+        } catch (_) {
+          try { await retryTx.rollback(); } catch (__) {}
+        }
+      }
       throw err;
     }
   }
