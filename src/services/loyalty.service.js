@@ -472,13 +472,13 @@ class LoyaltyService {
    * Look up an existing successful redemption by (userId, idempotencyKey) inside the current transaction.
    * @private
    */
-  async _findIdempotentRedemption(transaction, userId, idempotencyKey) {
+  async _findIdempotentRedemption(transaction, userId, idempotencyKey, expectedRuleId = null) {
     const dupTxReq = new sql.Request(transaction);
     dupTxReq.input('userId', sql.Int, userId);
     dupTxReq.input('idem', sql.NVarChar(100), idempotencyKey);
     const dupTxRes = await dupTxReq.query(`
       SELECT pt.reference_id, pt.balance_after, pt.amount,
-             vr.id AS redemption_id, v.code AS voucher_code, v.name AS voucher_name,
+             vr.id AS redemption_id, vr.reward_rule_id, v.code AS voucher_code, v.name AS voucher_name,
              prr.stock_quantity AS remaining_stock
       FROM point_transactions pt
       LEFT JOIN vouchers v ON TRY_CAST(pt.reference_id AS INT) = v.id
@@ -490,12 +490,24 @@ class LoyaltyService {
       return null;
     }
     const existing = dupTxRes.recordset[0];
+    if (
+      expectedRuleId !== null &&
+      existing.reward_rule_id !== null &&
+      existing.reward_rule_id !== undefined &&
+      Number(existing.reward_rule_id) !== Number(expectedRuleId)
+    ) {
+      const conflictErr = new Error('Khóa idempotency đã được sử dụng cho một phần thưởng khác. Vui lòng tạo khóa mới cho yêu cầu này.');
+      conflictErr.status = 409;
+      conflictErr.code = 'IDEMPOTENCY_KEY_CONFLICT';
+      throw conflictErr;
+    }
     return {
       success: true,
       idempotent: true,
       voucherCode: existing.voucher_code,
       voucherId: Number.parseInt(existing.reference_id, 10),
       redemptionId: existing.redemption_id,
+      rewardRuleId: existing.reward_rule_id,
       voucherName: existing.voucher_name,
       pointsSpent: Math.abs(Number(existing.amount || 0)),
       balanceAfter: existing.balance_after,
@@ -517,7 +529,7 @@ class LoyaltyService {
     `);
 
     if (customIdempotencyKey) {
-      const cachedAfterLock = await this._findIdempotentRedemption(transaction, userId, customIdempotencyKey);
+      const cachedAfterLock = await this._findIdempotentRedemption(transaction, userId, customIdempotencyKey, ruleId);
       if (cachedAfterLock) {
         return { cached: cachedAfterLock, rule: null, currentStock: null };
       }
@@ -591,7 +603,7 @@ class LoyaltyService {
       const customIdempotencyKey = this.buildScopedRedemptionIdempotencyKey(userId, options.idempotencyKey);
 
       if (customIdempotencyKey) {
-        const cached = await this._findIdempotentRedemption(transaction, userId, customIdempotencyKey);
+        const cached = await this._findIdempotentRedemption(transaction, userId, customIdempotencyKey, ruleId);
         if (cached) {
           await transaction.commit();
           return cached;
@@ -794,11 +806,14 @@ class LoyaltyService {
         const retryTx = new sql.Transaction(pool);
         await retryTx.begin();
         try {
-          const cached = await this._findIdempotentRedemption(retryTx, userId, scopedKey);
+          const cached = await this._findIdempotentRedemption(retryTx, userId, scopedKey, ruleId);
           await retryTx.commit();
           if (cached) return cached;
-        } catch (_) {
+        } catch (retryErr) {
           try { await retryTx.rollback(); } catch (__) {}
+          if (retryErr?.code === 'IDEMPOTENCY_KEY_CONFLICT') {
+            throw retryErr;
+          }
         }
       }
       throw err;

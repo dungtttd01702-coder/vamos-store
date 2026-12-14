@@ -226,6 +226,52 @@ async function main() {
     assert.strictEqual(aw2.idempotent, true);
   });
 
+  await asyncTest('P2A-13 (HIGH-03 edge): Reusing same idempotency key for a different reward throws conflict without double-debiting', async () => {
+    const uA = await ensureCustomer(pool, 'idem_conflict_a');
+    const uB = await ensureCustomer(pool, 'idem_conflict_b');
+    await seedPoints(pool, uA, 500);
+    await seedPoints(pool, uB, 500);
+    const ruleA = await createRewardRule(pool, 100, 10);
+    const ruleB = await createRewardRule(pool, 150, 10);
+    const key = `REUSE_KEY_${Date.now()}`;
+
+    // 1. User A redeems Rule A with key -> succeeds
+    const rA = await loyaltyService.redeemVoucher(uA, ruleA, { idempotencyKey: key });
+    assert.strictEqual(rA.success, true);
+
+    // 2. User A retries Rule A with same key -> idempotent
+    const rARetry = await loyaltyService.redeemVoucher(uA, ruleA, { idempotencyKey: key });
+    assert.strictEqual(rARetry.idempotent, true);
+    assert.strictEqual(rARetry.voucherCode, rA.voucherCode);
+
+    // 3. User A attempts Rule B with SAME key -> MUST throw IDEMPOTENCY_KEY_CONFLICT (409)
+    await assert.rejects(
+      () => loyaltyService.redeemVoucher(uA, ruleB, { idempotencyKey: key }),
+      (err) => err.code === 'IDEMPOTENCY_KEY_CONFLICT' && err.status === 409
+    );
+
+    // Verify User A points stayed 400 (500 - 100) and Rule B stock stayed 10
+    const wA = (await pool.request().input('uid', sql.Int, uA).query('SELECT available_points FROM user_points_wallets WHERE user_id = @uid')).recordset[0];
+    assert.strictEqual(wA.available_points, 400);
+    const sB = (await pool.request().input('rid', sql.Int, ruleB).query('SELECT stock_quantity FROM point_reward_rules WHERE id = @rid')).recordset[0];
+    assert.strictEqual(sB.stock_quantity, 10);
+
+    // 4. User B using the exact same raw key on Rule B succeeds independently
+    const rB = await loyaltyService.redeemVoucher(uB, ruleB, { idempotencyKey: key });
+    assert.strictEqual(rB.success, true);
+    assert.notStrictEqual(rB.voucherCode, rA.voucherCode);
+
+    // 5. Concurrent User A requests with same fresh key for different rules -> 1 succeeds, 1 rejects with conflict
+    const raceKey = `REUSE_RACE_${Date.now()}`;
+    const raceRes = await Promise.allSettled([
+      loyaltyService.redeemVoucher(uA, ruleA, { idempotencyKey: raceKey }),
+      loyaltyService.redeemVoucher(uA, ruleB, { idempotencyKey: raceKey }),
+    ]);
+    assert.strictEqual(raceRes.filter((r) => r.status === 'fulfilled').length, 1, 'Exactly 1 concurrent mismatched-reward request may succeed');
+    const rejected = raceRes.find((r) => r.status === 'rejected');
+    assert.ok(rejected && rejected.reason.code === 'IDEMPOTENCY_KEY_CONFLICT', 'Competing mismatched-reward request must fail with IDEMPOTENCY_KEY_CONFLICT');
+  });
+
   // =========================================================================
   // PART B — HIGH-04: Block UNPAID BANK_TRANSFER Fulfillment + Concurrency
   // =========================================================================
