@@ -22,7 +22,7 @@
 | **Phase 8** | Final Production Readiness Gate (GO / CONDITIONAL GO / NO-GO) | `PASS` *(Verdict: CONDITIONAL GO)* | `docs/SEPAY_FINAL_PRODUCTION_READINESS.md` | Đánh giá đủ 16 tiêu chí; sẵn sàng bàn giao bước dựng hạ tầng Production & thử LIVE |
 | **Preflight** | Windows / Docker / Redis Environment Preflight (READ-ONLY) | `DONE` *(Khuyến nghị Phương án C)* | Cập nhật trực tiếp tại mục dưới | Win 10 Pro 2004 (`19041.264`), không Docker/WSL/Redis; khuyến nghị Linux Staging riêng |
 | **Phase 9** | GitHub Actions + Real Redis + Docker CI | `PASS` *(4/4 Jobs GREEN)* | `.github/workflows/production-readiness.yml`, `tests/test_redis_session.js`, `docs/SEPAY_GITHUB_ACTIONS_VERIFICATION.md` | Commit `e0e5e59`, Run `#49176974832`: Job A (Real Redis), Job B (Docker Build), Job C (Compose), Job D (Regression + Playwright E2E) đều `success` |
-| **Post-Phase 9** | Update Draft PR #1 (`main` ← `fix/master-repair-plan`) & `pull_request` CI | `IN_PROGRESS` | PR `#1` (`open`, `draft=true`) fast-forwarded from `f4bc4cf` → `assignment/advanced-testing` (12 commits, 226 files, 0 secret/backup/SYNC_DRAFT) | Đang theo dõi CI với trigger `pull_request` trên PR `#1` |
+| **Post-Phase 9** | Update Draft PR #1 (`main` ← `fix/master-repair-plan`), `pull_request` CI & SonarCloud Quality Gate | `PASS` *(ALL GREEN)* | PR `#1` (`open`, `draft=true`, head `2ec1e52`), Runs `#49181719519` (4/4), `#49181719679` (2/2), `#49181719522` (1/1) đều `success`; **SonarCloud Quality Gate `OK`** (`new_security_rating = A`, `OPEN_ISSUES_NEW_CODE = 0`) | Đã khắc phục `jssecurity:S5145` (CRLF log injection) & `javascript:S8786` (ReDoS); giữ Draft PR, chờ review trước khi merge `main` |
 
 ---
 

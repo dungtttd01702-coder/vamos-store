@@ -207,9 +207,17 @@ async function main() {
       assert.strictEqual(valid.data.code, 'VS1234567890');
       assert.strictEqual(valid.data.transferAmount, 500000);
 
-      // Invalid payloads
+      // Invalid payloads & strict transaction ID checks
       assert.strictEqual(sepayService.validateWebhookPayload(null).valid, false);
       assert.strictEqual(sepayService.validateWebhookPayload({ id: 0, accountNumber: '123', transferType: 'in', transferAmount: 100 }).valid, false);
+      assert.strictEqual(sepayService.validateWebhookPayload({ id: -5, accountNumber: '123', transferType: 'in', transferAmount: 100 }).valid, false);
+      assert.strictEqual(sepayService.validateWebhookPayload({ id: Number.MAX_SAFE_INTEGER + 1, accountNumber: '123', transferType: 'in', transferAmount: 100 }).valid, false);
+      assert.strictEqual(sepayService.validateWebhookPayload({ id: '9999999999999999', accountNumber: '123', transferType: 'in', transferAmount: 100 }).valid, false);
+      assert.strictEqual(sepayService.validateWebhookPayload({ id: '', accountNumber: '123', transferType: 'in', transferAmount: 100 }).valid, false);
+      assert.strictEqual(sepayService.validateWebhookPayload({ id: '   ', accountNumber: '123', transferType: 'in', transferAmount: 100 }).valid, false);
+      assert.strictEqual(sepayService.validateWebhookPayload({ id: '12345abc', accountNumber: '123', transferType: 'in', transferAmount: 100 }).valid, false);
+      assert.strictEqual(sepayService.validateWebhookPayload({ id: '12345\r\nFAKE', accountNumber: '123', transferType: 'in', transferAmount: 100 }).valid, false);
+      assert.strictEqual(sepayService.validateWebhookPayload({ id: '90002', accountNumber: '123', transferType: 'in', transferAmount: 100 }).valid, true);
       assert.strictEqual(sepayService.validateWebhookPayload({ id: 1, accountNumber: '123', transferType: 'other', transferAmount: 100 }).valid, false);
       assert.strictEqual(sepayService.validateWebhookPayload({ id: 1, accountNumber: '123', transferType: 'in', transferAmount: -1 }).valid, false);
       assert.strictEqual(sepayService.validateWebhookPayload({ id: 1, accountNumber: '', transferType: 'in', transferAmount: 100 }).valid, false);
@@ -517,26 +525,29 @@ async function main() {
     assert.throws(() => validateDatabaseConnection({ database: 'vamos_store_prod_db' }, 'test'), /BLOCKED|forbidden/i);
   });
 
-  test('UNIT-17: _verifyApiKey parses Authorization header in linear time without ReDoS backtracking', () => {
+  test('UNIT-17: _verifyApiKey handles ReDoS-shaped interior whitespace + newline input in linear time and rejects bad keys', () => {
     withEnv({ ...TEST_ENV, SEPAY_WEBHOOK_AUTH: 'apikey' }, () => {
       const raw = Buffer.from('{"id":1}', 'utf8');
-      // Edge cases: extra spaces, missing key, wrong scheme
+      // Valid & malformed edge cases
       assert.strictEqual(sepayService.verifyWebhookSignature({ rawBody: raw, headers: { authorization: `  Apikey   ${TEST_ENV.SEPAY_WEBHOOK_API_KEY}  ` } }).ok, true);
+      assert.strictEqual(sepayService.verifyWebhookSignature({ rawBody: raw, headers: { authorization: 'Apikey wrong_key_value' } }).code, 'BAD_API_KEY');
       assert.strictEqual(sepayService.verifyWebhookSignature({ rawBody: raw, headers: { authorization: 'Apikey    ' } }).code, 'MISSING_API_KEY');
       assert.strictEqual(sepayService.verifyWebhookSignature({ rawBody: raw, headers: { authorization: 'ApikeyNoSpace' } }).code, 'MISSING_API_KEY');
 
-      // ReDoS-shaped input: 100k spaces + newline must finish in linear time (< 100ms)
-      const evilHeader = `Apikey${' '.repeat(100000)}\n`;
+      // True ReDoS input for old regex /^Apikey\s+(.+)$/i:
+      // Interior spaces between "Apikey" and "a\nb" are NOT stripped by outer trim(),
+      // forcing old \s+(.+)$ to backtrack quadratically O(n^2) when failing at \n.
+      const evilHeader = `Apikey${' '.repeat(40000)}a\nb`;
       const t0 = Date.now();
       const res = sepayService.verifyWebhookSignature({ rawBody: raw, headers: { authorization: evilHeader } });
       const elapsed = Date.now() - t0;
       assert.strictEqual(res.ok, false);
-      assert.strictEqual(res.code, 'MISSING_API_KEY');
-      assert.ok(elapsed < 100, `Expected linear-time API key check (<100ms), took ${elapsed}ms`);
+      assert.strictEqual(res.code, 'BAD_API_KEY', 'Must reject non-matching key with BAD_API_KEY (not stripped by trim)');
+      assert.ok(elapsed < 500, `Expected linear-time API key check (<500ms), took ${elapsed}ms`);
     });
   });
 
-  await asyncTest('UNIT-18: SepayController sanitizes reconciliation logs against CRLF log injection', async () => {
+  await asyncTest('UNIT-18: SepayController sanitizes reconciliation logs against CRLF injection and rejects trailing-garbage IDs', async () => {
     const sepayController = require('../src/controllers/sepay.controller');
     const origVerify = sepayService.verifyWebhookSignature;
     const origValidate = sepayService.validateWebhookPayload;
@@ -573,9 +584,20 @@ async function main() {
       assert.ok(!/[\r\n]/.test(warns[0]), 'console.warn output must not contain CR/LF log injection characters');
       assert.ok(warns[0].includes('987654'));
       assert.strictEqual(infos.length, 1);
+      assert.ok(!/[\r\n]/.test(infos[0]), 'Structured JSON log line itself must not contain raw CR/LF');
       const parsed = JSON.parse(infos[0]);
       assert.strictEqual(parsed.transactionId, 987654);
       assert.ok(!/[\r\n]/.test(parsed.reason), 'Structured log reason must not contain CR/LF');
+
+      // Defense-in-depth: even if validator returned a malformed string with trailing garbage, controller must coerce to 0 (never parseInt -> 123)
+      sepayService.validateWebhookPayload = () => ({ valid: true, data: { id: '123\r\nFAKE' } });
+      warns.length = 0;
+      infos.length = 0;
+      await sepayController.handleWebhook(req, res);
+      assert.strictEqual(warns.length, 1);
+      assert.ok(!/[\r\n]/.test(warns[0]), 'Malformed ID must not inject CRLF into console.warn');
+      assert.ok(warns[0].includes('transaction 0 '), 'Trailing-garbage ID must coerce strictly to 0');
+      assert.strictEqual(JSON.parse(infos[0]).transactionId, 0);
     } finally {
       sepayService.verifyWebhookSignature = origVerify;
       sepayService.validateWebhookPayload = origValidate;
