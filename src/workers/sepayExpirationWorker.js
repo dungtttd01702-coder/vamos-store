@@ -88,6 +88,10 @@ if (require.main === module) {
   const handleStop = async (signal) => {
     console.log(JSON.stringify({ event: 'sepay_expiration_worker_stopping', signal, timestampUtc: new Date().toISOString() }));
     await worker.stop();
+    try {
+      const { closePool } = require('../config/database');
+      await closePool();
+    } catch (_) {}
     process.exit(0);
   };
 

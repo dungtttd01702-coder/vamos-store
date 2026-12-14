@@ -300,6 +300,11 @@ class OrderService {
         }
       }
 
+      // MED-01: Zero-total orders cannot be paid via VietQR/BANK_TRANSFER
+      if (paymentMethod === 'BANK_TRANSFER' && totalAmount <= 0) {
+        throw new Error('Đơn hàng có tổng thanh toán 0 đ không hỗ trợ chuyển khoản QR (SePay). Vui lòng chọn phương thức COD để hoàn tất đặt hàng.');
+      }
+
       // 3. Generate Order Code with Collision Handling
       let orderCode = null;
       let orderId = null;

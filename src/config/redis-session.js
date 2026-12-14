@@ -31,10 +31,9 @@ async function createRedisSessionStore(options = {}) {
         socket: {
           connectTimeout: connectTimeoutMs,
           reconnectStrategy: (retries) => {
-            // Fail-closed fast on initial boot; auto-reconnect with backoff only after a healthy connection existed.
+            // Fail-closed fast on initial boot; keep auto-reconnecting with capped backoff after a healthy connection existed.
             if (!hasConnectedOnce) return false;
-            if (retries > 20) return new Error('REDIS_RECONNECT_EXHAUSTED');
-            return Math.min(retries * 200, 3000);
+            return Math.min(retries * 200, 5000);
           },
         },
       });

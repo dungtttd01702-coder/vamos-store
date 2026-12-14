@@ -53,19 +53,37 @@ async function handleShutdown(signal) {
   console.log(`👋 ${signal} received. Shutting down gracefully...`);
 
   const finishCleanup = async () => {
-    if (sepayExpirationWorker) {
-      await sepayExpirationWorker.stop();
+    try {
+      if (sepayExpirationWorker) {
+        await sepayExpirationWorker.stop();
+      }
+      if (redisSession) {
+        await redisSession.close();
+      }
+      await closePool();
+      console.log('💤 Process terminated.');
+      process.exit(0);
+    } catch (err) {
+      console.error('[SHUTDOWN CLEANUP ERROR]:', err.message);
+      process.exit(1);
     }
-    if (redisSession) {
-      await redisSession.close();
-    }
-    await closePool();
-    console.log('💤 Process terminated.');
-    process.exit(0);
   };
 
   if (server) {
-    server.close(() => { void finishCleanup(); });
+    const forceTimer = setTimeout(() => {
+      console.warn('[SHUTDOWN]: Force-closing lingering connections after grace deadline.');
+      if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+      void finishCleanup();
+    }, 15000);
+    if (typeof forceTimer.unref === 'function') forceTimer.unref();
+
+    server.close(() => {
+      clearTimeout(forceTimer);
+      void finishCleanup();
+    });
+    if (typeof server.closeIdleConnections === 'function') {
+      server.closeIdleConnections();
+    }
   } else {
     await finishCleanup();
   }

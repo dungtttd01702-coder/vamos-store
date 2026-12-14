@@ -264,6 +264,40 @@ async function main() {
     await mgr.close();
   });
 
+  // P2B-06: MED-07 CSRF fail-closed without req.session & MED-12 protocol-relative open redirect blocked
+  await asyncTest('P2B-06 (MED-07 / MED-12): CSRF fails closed (403) when req.session missing and /set-locale blocks //evil.com', async () => {
+    const csrfMiddleware = require('../src/middlewares/csrf.middleware');
+    const homeController = require('../src/controllers/home.controller');
+
+    const app = express();
+    app.use((req, _res, next) => {
+      req._testCsrfEnforce = true;
+      next();
+    });
+    app.post('/__mutating', csrfMiddleware, (_req, res) => res.json({ ok: true }));
+    app.get('/set-locale/:lang', (req, res) => homeController.setLocale(req, res));
+    app.use((err, _req, res, _next) => res.status(err.status || 500).json({ success: false, message: err.message }));
+
+    await withServer(app, async (baseUrl) => {
+      const rCsrf = await fetch(`${baseUrl}/__mutating`, { method: 'POST' });
+      assert.strictEqual(rCsrf.status, 403, 'Mutating request with missing req.session must fail closed with 403');
+
+      const rRedir = await fetch(`${baseUrl}/set-locale/en`, {
+        headers: { Referrer: '//evil.com/phish' },
+        redirect: 'manual',
+      });
+      assert.strictEqual(rRedir.status, 302);
+      assert.strictEqual(rRedir.headers.get('location'), '/', 'Protocol-relative //evil.com must be rewritten to /');
+
+      const rSafe = await fetch(`${baseUrl}/set-locale/vi`, {
+        headers: { Referrer: '/products?page=2' },
+        redirect: 'manual',
+      });
+      assert.strictEqual(rSafe.status, 302);
+      assert.strictEqual(rSafe.headers.get('location'), '/products?page=2');
+    });
+  });
+
   assertSummary();
   process.exit(0);
 }

@@ -5,7 +5,11 @@ const { cleanupUploadedFiles } = require('../middlewares/upload.middleware');
 
 const ALLOWED_QUICK_TAGS = new Set([
   'Vừa vặn chuẩn size',
+  'Đi đúng size',
+  'Chuẩn size',
   'Đế Phylon cực êm',
+  'Rất êm chân',
+  'Êm chân',
   'Đẹp như hình',
   'Giao hàng nhanh',
   'Chất lượng xuất sắc',

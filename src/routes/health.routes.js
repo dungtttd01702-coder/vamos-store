@@ -48,11 +48,13 @@ function createHealthRouter(options = {}) {
       }
     };
 
-    const dbOk = await runWithTimeout(dbProbe);
     const shouldCheckRedis = requireRedis || Boolean(redisProbe);
-    const redisOk = shouldCheckRedis
-      ? (redisProbe ? await runWithTimeout(redisProbe) : false)
-      : null;
+    const [dbOk, redisOk] = await Promise.all([
+      runWithTimeout(dbProbe),
+      shouldCheckRedis
+        ? (redisProbe ? runWithTimeout(redisProbe) : Promise.resolve(false))
+        : Promise.resolve(null),
+    ]);
 
     const allOk = dbOk && (redisOk === null || redisOk === true);
     const body = {

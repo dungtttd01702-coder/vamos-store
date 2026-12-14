@@ -1791,7 +1791,11 @@ function initFormAndImageHardening() {
         submitBtn.disabled = true;
         submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
         const origText = submitBtn.textContent;
-        submitBtn.innerHTML = '<span class="inline-block animate-spin mr-2">⏳</span> Đang xác nhận đơn hàng COD...';
+        const selectedMethod = checkoutForm.querySelector('input[name="payment_method"]:checked')?.value || 'COD';
+        const loadingLabel = selectedMethod === 'BANK_TRANSFER'
+          ? 'Đang tạo đơn & chuyển tới trang thanh toán QR (SePay)...'
+          : 'Đang xác nhận đơn hàng COD...';
+        submitBtn.innerHTML = `<span class="inline-block animate-spin mr-2">⏳</span> ${loadingLabel}`;
         // Reset after 10s if response hung
         setTimeout(() => {
           checkoutForm.dataset.submitting = 'false';

@@ -41,7 +41,7 @@ class ProductController {
           maxPrice: cleanMaxPrice !== null ? cleanMaxPrice : undefined,
           search: q,
           sort,
-          page: Number.parseInt(page, 10) || 1,
+          page: Math.max(1, Number.parseInt(page, 10) || 1),
           limit: 12,
         }),
         productService.getAllCategories(),

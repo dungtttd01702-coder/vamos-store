@@ -27,6 +27,13 @@ async function acquireSessionLock(lockTimeoutMs = 0) {
     ...appConfig.db,
     pool: { max: 1, min: 1, idleTimeoutMillis: 30000 },
   });
+  lockPool.on('error', (err) => {
+    console.error(JSON.stringify({
+      event: 'sepay_expiration_lock_pool_error',
+      errorSummary: sanitizeErrorSummary(err),
+      timestampUtc: new Date().toISOString(),
+    }));
+  });
   await lockPool.connect();
 
   try {

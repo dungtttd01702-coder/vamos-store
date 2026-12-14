@@ -64,7 +64,7 @@ class SepayController {
     const rawIdStr = typeof validation.data.id === 'number' || typeof validation.data.id === 'string'
       ? String(validation.data.id).trim()
       : '';
-    const parsedId = /^\d{1,15}$/.test(rawIdStr) ? Number(rawIdStr) : NaN;
+    const parsedId = /^\d{1,15}$/.test(rawIdStr) ? Number(rawIdStr) : Number.NaN;
     const safeTransactionId = Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : 0;
 
     try {

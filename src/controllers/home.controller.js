@@ -84,7 +84,7 @@ function setLocale(req, res) {
   if (ref) {
     try {
       if (!ref.startsWith('http://') && !ref.startsWith('https://')) {
-        redirectUrl = ref.startsWith('/') ? ref : '/';
+        redirectUrl = ref.startsWith('/') && !ref.startsWith('//') ? ref : '/';
       } else {
         const parsed = new URL(ref);
         if (parsed.hostname === req.hostname) {
