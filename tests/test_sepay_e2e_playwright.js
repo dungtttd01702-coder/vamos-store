@@ -28,7 +28,7 @@ const app = require('../src/app');
 const { query, closePool } = require('../src/config/database');
 const { createSuiteRunner } = require('./helpers/loyalty-test-helpers');
 
-const SCREENSHOT_DIR = path.resolve(__dirname, '../docs/screenshots/sepay');
+const SCREENSHOT_DIR = path.resolve(__dirname, '../report/ASSETS/ASM/screenshots/sepay');
 
 function signHmac(rawBody, tsSec, secret = TEST_SEPAY_SECRET) {
   return crypto

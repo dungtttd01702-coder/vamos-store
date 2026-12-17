@@ -21,15 +21,15 @@ Khi có sự khác nhau về số lượng bảng, tên cột, hoặc công ngh�
 
 1. **Tài liệu hiện hành đã kiểm toán trực tiếp trên SQL Server 2025 (`Final`):**
    - [`docs/SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md`](SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md) & [`docs/SEPAY_FINAL_ACCEPTANCE_REPORT.md`](SEPAY_FINAL_ACCEPTANCE_REPORT.md) (Thanh toán SePay `BANK_TRANSFER`, Webhook, Payment Expiration, Late Payment & nghiệm thu).
-   - [`docs/BAO_CAO_CSDL/`](BAO_CAO_CSDL/README.md) (`DATA_DICTIONARY.md` đã đồng bộ **29** bảng, **248** cột, **37** FK, **60** CHECK, **10** Migrations `001`–`010`; bản DOCX/PDF CSDL gốc lưu giữ tại mốc 28 bảng trước Migration 010).
+   - [`report/CSDL/`](../report/CSDL/README.md) (`DATA_DICTIONARY.md` đã đồng bộ **29** bảng, **248** cột, **37** FK, **60** CHECK, **10** Migrations `001`–`010`; bản DOCX/PDF CSDL gốc lưu giữ tại mốc 28 bảng trước Migration 010).
    - [`docs/loyalty/`](loyalty/) và [`docs/qa/`](qa/) (các báo cáo triển khai & kiểm thử VAMOS CLUB mới nhất).
    - [`docs/DOCUMENTATION_AUDIT_REPORT.md`](DOCUMENTATION_AUDIT_REPORT.md) (Báo cáo kiểm toán đồng bộ toàn bộ tài liệu).
 2. **Tài liệu thiết kế & phân tích tổng hợp (`Reference`):**
    - [`report/README.md`](../report/README.md) (`START HERE` cho toàn bộ báo cáo ASM & Phân tích Thiết kế)
-   - [`report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf`](../report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf) (Báo cáo ASM chuẩn duy nhất)
-   - [`report/ANALYSIS_DESIGN/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf`](../report/ANALYSIS_DESIGN/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf) & [`report/HO_SO_BAO_CAO_PHAN_TICH_THIET_KE_VAMOS_STORE/`](../report/HO_SO_BAO_CAO_PHAN_TICH_THIET_KE_VAMOS_STORE/README.md)
+   - [`report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_ERD_REDESIGNED.pdf`](../report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_ERD_REDESIGNED.pdf) (Báo cáo ASM chuẩn duy nhất)
+   - [`report/ASM/ARCHIVE/20261121_analysis_design/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf`](../report/ASM/ARCHIVE/20261121_analysis_design/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf) & [`report/ASM/ARCHIVE/20261121_analysis_design/hoso/`](../report/ASM/ARCHIVE/20261121_analysis_design/hoso/README.md)
 3. **Tài liệu lịch sử giai đoạn đầu (`Historical / Reference`):**
-   - `labs/Lab 1..4` (giai đoạn MySQL 8 / `18` bảng) và các tài liệu cũ trong `docs/database/`, `docs/diagrams/erd/PHYSICAL_ERD.puml` (`27` bảng trước Migration `007`). Chi tiết sai lệch được ghi nhận đầy đủ tại [`docs/BAO_CAO_CSDL/DOI_CHIEU_ERD_SCHEMA.md`](BAO_CAO_CSDL/DOI_CHIEU_ERD_SCHEMA.md).
+   - `labs/Lab 1..4` (giai đoạn MySQL 8 / `18` bảng) và các tài liệu cũ trong `docs/database/`, `docs/diagrams/erd/PHYSICAL_ERD.puml` (`27` bảng trước Migration `007`). Chi tiết sai lệch được ghi nhận đầy đủ tại [`report/CSDL/SOURCE/DOI_CHIEU_ERD_SCHEMA.md`](../report/CSDL/SOURCE/DOI_CHIEU_ERD_SCHEMA.md).
 
 ---
 
@@ -37,9 +37,10 @@ Khi có sự khác nhau về số lượng bảng, tên cột, hoặc công ngh�
 
 | Nhóm tài liệu | Thư mục / Đường dẫn chính | Trạng thái | Mô tả nội dung |
 | :--- | :--- | :---: | :--- |
+| **Chỉ mục Điều hướng Tập trung** | [`docs/PROJECT_DOCUMENTATION_INDEX.md`](PROJECT_DOCUMENTATION_INDEX.md) | `Final` | Cầu nối trực tiếp `docs/` ↔ `report/` & `report/ASSETS/` |
 | **Chỉ mục kiểm kê toàn bộ** | [`docs/DOCUMENTATION_INDEX.md`](DOCUMENTATION_INDEX.md) | `Final` | Danh sách kiểm kê chi tiết 10 nhóm tài liệu, trạng thái & đường dẫn đã xác minh |
 | **SePay & Payment Expiration** | [`docs/SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md`](SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md) • [`docs/SEPAY_FINAL_ACCEPTANCE_REPORT.md`](SEPAY_FINAL_ACCEPTANCE_REPORT.md) | `Final` | Tài liệu kỹ thuật đầy đủ 15 bước, sơ đồ Sequence/Activity/State, API, Worker & báo cáo nghiệm thu |
-| **Báo cáo CSDL & ERD** | [`docs/BAO_CAO_CSDL/`](BAO_CAO_CSDL/README.md) | `Final` | Từ điển dữ liệu đồng bộ 29 bảng/248 cột (Mig 001–010), ERD PlantUML, cùng bộ báo cáo CSDL (`.md`, `.docx`, `.pdf`) |
+| **Báo cáo CSDL & ERD** | [`report/CSDL/`](../report/CSDL/README.md) | `Final` | Từ điển dữ liệu đồng bộ 29 bảng/248 cột (Mig 001–010), ERD PlantUML, cùng bộ báo cáo CSDL (`.md`, `.docx`, `.pdf`) |
 | **VAMOS CLUB & Loyalty** | [`docs/loyalty/`](loyalty/) | `Final` | Báo cáo thiết kế, audit & triển khai CSRF, Scheduler, Free Shipping, Review Display, Voucher Stock, Migration Checksum, Timezone UTC |
 | **Kiểm thử & QA** | [`docs/qa/`](qa/) | `Final` | Báo cáo kiểm toán validation cuối cùng (`VAMOS_FINAL_VALIDATION_AUDIT.md`) & kiểm thử Admin Login Phase 1 |
 | **Phân tích & Kiến trúc** | [`docs/analysis/`](analysis/), [`docs/architecture/`](architecture/), [`docs/audit/`](audit/) | `Reference` | Tài liệu phân tích nghiệp vụ, kiến trúc phân lớp và audit hệ thống |
@@ -53,8 +54,8 @@ Khi có sự khác nhau về số lượng bảng, tên cột, hoặc công ngh�
 ## 4. Thứ tự đọc khuyến nghị (Từ đầu đến cuối)
 
 1. **Tổng quan dự án & hướng dẫn chạy:** [`README.md`](../README.md)
-2. **Bức tranh CSDL & ERD đầy đủ:** [`docs/BAO_CAO_CSDL/README.md`](BAO_CAO_CSDL/README.md) -> [`BAO_CAO_CSDL_VAMOS_STORE.md`](BAO_CAO_CSDL/BAO_CAO_CSDL_VAMOS_STORE.md) (kèm `Hình 02` & `Hình 17` Physical ERD 28 bảng) -> [`DATA_DICTIONARY.md`](BAO_CAO_CSDL/DATA_DICTIONARY.md)
-3. **Đối chiếu lịch sử & minh chứng SQL Server:** [`DOI_CHIEU_ERD_SCHEMA.md`](BAO_CAO_CSDL/DOI_CHIEU_ERD_SCHEMA.md) -> [`DATABASE_VERIFICATION.md`](BAO_CAO_CSDL/DATABASE_VERIFICATION.md)
+2. **Bức tranh CSDL & ERD đầy đủ:** [`report/CSDL/README.md`](../report/CSDL/README.md) -> [`BAO_CAO_CSDL_VAMOS_STORE.md`](../report/CSDL/SOURCE/BAO_CAO_CSDL_VAMOS_STORE.md) (kèm `Hình 02` & `Hình 17` Physical ERD 28 bảng) -> [`DATA_DICTIONARY.md`](../report/CSDL/SOURCE/DATA_DICTIONARY.md)
+3. **Đối chiếu lịch sử & minh chứng SQL Server:** [`DOI_CHIEU_ERD_SCHEMA.md`](../report/CSDL/SOURCE/DOI_CHIEU_ERD_SCHEMA.md) -> [`DATABASE_VERIFICATION.md`](../report/CSDL/SOURCE/DATABASE_VERIFICATION.md)
 4. **Tính năng VAMOS CLUB & các bản vá bảo mật/chất lượng:** Các báo cáo trong [`docs/loyalty/`](loyalty/)
 5. **Kiểm thử & Xác minh chất lượng:** [`docs/qa/VAMOS_FINAL_VALIDATION_AUDIT.md`](qa/VAMOS_FINAL_VALIDATION_AUDIT.md)
-6. **Ôn tập phản biện bảo vệ đồ án:** [`VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md`](BAO_CAO_CSDL/VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md) và Chương 7 của `BAO_CAO_CSDL_VAMOS_STORE.md`.
+6. **Ôn tập phản biện bảo vệ đồ án:** [`VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md`](../report/CSDL/SOURCE/VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md) và Chương 7 của `BAO_CAO_CSDL_VAMOS_STORE.md`.

@@ -42,12 +42,12 @@ Tài liệu này phân loại toàn bộ hồ sơ dự án **VAMOS STORE** theo 
 
 | Tên file | Đường dẫn | Định dạng | Mục đích | Trạng thái |
 | :--- | :--- | :---: | :--- | :---: |
-| `DATA_DICTIONARY.md` | [`docs/BAO_CAO_CSDL/DATA_DICTIONARY.md`](BAO_CAO_CSDL/DATA_DICTIONARY.md) | Markdown | Từ điển dữ liệu hiện hành **29 bảng / 248 cột / 37 FK / 60 CHECK / 10 Migrations** | `Final` |
-| `ERD_GIO_HANG_DON_HANG.puml` | [`docs/BAO_CAO_CSDL/diagrams/source/ERD_GIO_HANG_DON_HANG.puml`](BAO_CAO_CSDL/diagrams/source/ERD_GIO_HANG_DON_HANG.puml) | PlantUML | Sơ đồ ERD Nhóm 4 đã bổ sung `orders.payment_code` & `sepay_transactions` | `Final` |
-| `ERD_TOAN_HE_THONG_DAY_DU.puml` | [`docs/BAO_CAO_CSDL/diagrams/source/ERD_TOAN_HE_THONG_DAY_DU.puml`](BAO_CAO_CSDL/diagrams/source/ERD_TOAN_HE_THONG_DAY_DU.puml) | PlantUML | Sơ đồ Physical ERD toàn hệ thống **29 bảng / 37 FK** | `Final` |
-| `BAO_CAO_CSDL_VAMOS_STORE.*` | [`BAO_CAO_CSDL_VAMOS_STORE.md`](BAO_CAO_CSDL/BAO_CAO_CSDL_VAMOS_STORE.md) • [`.docx`](BAO_CAO_CSDL/BAO_CAO_CSDL_VAMOS_STORE.docx) • [`.pdf`](BAO_CAO_CSDL/BAO_CAO_CSDL_VAMOS_STORE.pdf) | MD/DOCX/PDF | Báo cáo chuyên đề CSDL (bản DOCX/PDF gốc tại mốc 28 bảng trước Mig 010) | `Final` |
-| `DOI_CHIEU_ERD_SCHEMA.md` | [`docs/BAO_CAO_CSDL/DOI_CHIEU_ERD_SCHEMA.md`](BAO_CAO_CSDL/DOI_CHIEU_ERD_SCHEMA.md) | Markdown | Đối chiếu chéo ERD – Migrations – DB – Code | `Final` |
-| `DATABASE_VERIFICATION.md` | [`docs/BAO_CAO_CSDL/DATABASE_VERIFICATION.md`](BAO_CAO_CSDL/DATABASE_VERIFICATION.md) | Markdown | Nhật ký kiểm chứng Read-Only trên SQL Server | `Final` |
+| `DATA_DICTIONARY.md` | [`report/CSDL/SOURCE/DATA_DICTIONARY.md`](../report/CSDL/SOURCE/DATA_DICTIONARY.md) | Markdown | Từ điển dữ liệu hiện hành **29 bảng / 248 cột / 37 FK / 60 CHECK / 10 Migrations** | `Final` |
+| `ERD_GIO_HANG_DON_HANG.puml` | [`report/ASSETS/CSDL/erd/ERD_GIO_HANG_DON_HANG.puml`](../report/ASSETS/CSDL/erd/ERD_GIO_HANG_DON_HANG.puml) | PlantUML | Sơ đồ ERD Nhóm 4 đã bổ sung `orders.payment_code` & `sepay_transactions` | `Final` |
+| `ERD_TOAN_HE_THONG_DAY_DU.puml` | [`report/ASSETS/CSDL/erd/ERD_TOAN_HE_THONG_DAY_DU.puml`](../report/ASSETS/CSDL/erd/ERD_TOAN_HE_THONG_DAY_DU.puml) | PlantUML | Sơ đồ Physical ERD toàn hệ thống **29 bảng / 37 FK** | `Final` |
+| `BAO_CAO_CSDL_VAMOS_STORE_FINAL.*` | [`BAO_CAO_CSDL_VAMOS_STORE.md`](../report/CSDL/SOURCE/BAO_CAO_CSDL_VAMOS_STORE.md) • [`.docx`](../report/CSDL/FINAL/BAO_CAO_CSDL_VAMOS_STORE_FINAL.docx) • [`.pdf`](../report/CSDL/FINAL/BAO_CAO_CSDL_VAMOS_STORE_FINAL.pdf) | MD/DOCX/PDF | Báo cáo chuyên đề CSDL **FINAL (`64` trang, 29 bảng, 10 Migrations)** | `Final` |
+| `DOI_CHIEU_ERD_SCHEMA.md` | [`report/CSDL/SOURCE/DOI_CHIEU_ERD_SCHEMA.md`](../report/CSDL/SOURCE/DOI_CHIEU_ERD_SCHEMA.md) | Markdown | Đối chiếu chéo ERD – Migrations – DB – Code | `Final` |
+| `DATABASE_VERIFICATION.md` | [`report/CSDL/SOURCE/DATABASE_VERIFICATION.md`](../report/CSDL/SOURCE/DATABASE_VERIFICATION.md) | Markdown | Nhật ký kiểm chứng Read-Only trên SQL Server | `Final` |
 | `MIGRATION_OPERATIONS_AND_RECOVERY.md` | [`docs/database/MIGRATION_OPERATIONS_AND_RECOVERY.md`](database/MIGRATION_OPERATIONS_AND_RECOVERY.md) | Markdown | Quy trình vận hành & khôi phục migration | `Reference` |
 | `docs/database/` (bản cũ v2.2) | [`docs/database/DATABASE_OVERVIEW.md`](database/DATABASE_OVERVIEW.md) | Markdown | Tài liệu DB giai đoạn trước Migration 007 | `Historical` |
 
@@ -100,8 +100,8 @@ Tài liệu này phân loại toàn bộ hồ sơ dự án **VAMOS STORE** theo 
 
 | Tên file | Đường dẫn | Định dạng | Mục đích | Trạng thái |
 | :--- | :--- | :---: | :--- | :---: |
-| `VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md` | [`docs/BAO_CAO_CSDL/VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md`](BAO_CAO_CSDL/VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md) | Markdown | Hướng dẫn ôn tập phản biện phần CSDL | `Final` |
-| `HUONG_DAN_THUYET_TRINH_4_PHAN.md` | [`report/HO_SO_BAO_CAO_PHAN_TICH_THIET_KE_VAMOS_STORE/03_HUONG_DAN_BAO_CAO/HUONG_DAN_THUYET_TRINH_4_PHAN.md`](../report/HO_SO_BAO_CAO_PHAN_TICH_THIET_KE_VAMOS_STORE/03_HUONG_DAN_BAO_CAO/HUONG_DAN_THUYET_TRINH_4_PHAN.md) | Markdown | Hướng dẫn thuyết trình báo cáo Phân tích Thiết kế | `Reference` |
+| `VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md` | [`report/CSDL/SOURCE/VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md`](../report/CSDL/SOURCE/VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md) | Markdown | Hướng dẫn ôn tập phản biện phần CSDL | `Final` |
+| `HUONG_DAN_THUYET_TRINH_4_PHAN.md` | [`report/ASM/ARCHIVE/20261121_analysis_design/hoso/03_HUONG_DAN_BAO_CAO/HUONG_DAN_THUYET_TRINH_4_PHAN.md`](../report/ASM/ARCHIVE/20261121_analysis_design/hoso/03_HUONG_DAN_BAO_CAO/HUONG_DAN_THUYET_TRINH_4_PHAN.md) | Markdown | Hướng dẫn thuyết trình báo cáo Phân tích Thiết kế | `Reference` |
 
 ---
 
@@ -111,6 +111,6 @@ Tài liệu này phân loại toàn bộ hồ sơ dự án **VAMOS STORE** theo 
 | :--- | :--- | :---: | :--- | :---: |
 | `SEPAY_FINAL_ACCEPTANCE_REPORT.md` | [`docs/SEPAY_FINAL_ACCEPTANCE_REPORT.md`](SEPAY_FINAL_ACCEPTANCE_REPORT.md) | Markdown | Báo cáo nghiệm thu toàn bộ tính năng SePay & Payment Expiration (kèm 8 ảnh Playwright) | `Final` |
 | `DOCUMENTATION_AUDIT_REPORT.md` | [`docs/DOCUMENTATION_AUDIT_REPORT.md`](DOCUMENTATION_AUDIT_REPORT.md) | Markdown | Báo cáo kiểm toán đồng bộ tài liệu cuối kỳ, kiểm tra liên kết & nhất quán | `Final` |
-| `Bao_cao_ASM_VAMOS_STORE_FINAL.*` | [`report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf`](../report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf) • [`.docx`](../report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.docx) | DOCX / PDF | Báo cáo ASM đồ án chính thức (giữ nguyên trang bìa FPT chuẩn đã duyệt) | `Final` |
-| `BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.*` | [`report/ANALYSIS_DESIGN/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf`](../report/ANALYSIS_DESIGN/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf) | DOCX / PDF | Báo cáo Phân tích & Thiết kế Hệ thống | `Final` |
+| `Bao_cao_ASM_VAMOS_STORE_ERD_REDESIGNED.*` | [`report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_ERD_REDESIGNED.pdf`](../report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_ERD_REDESIGNED.pdf) • [`.docx`](../report/ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_ERD_REDESIGNED.docx) | DOCX / PDF | Báo cáo ASM đồ án chính thức (giữ nguyên trang bìa FPT chuẩn đã duyệt) | `Final` |
+| `BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.*` | [`report/ASM/ARCHIVE/20261121_analysis_design/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf`](../report/ASM/ARCHIVE/20261121_analysis_design/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf) | DOCX / PDF | Báo cáo Phân tích & Thiết kế Hệ thống | `Final` |
 | `report/README.md` | [`report/README.md`](../report/README.md) | Markdown | Chỉ mục các bản FINAL và ARCHIVE trong `report/` | `Final` |

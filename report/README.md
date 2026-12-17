@@ -1,42 +1,55 @@
-# TRUNG TÂM TÀI LIỆU BÁO CÁO ĐỒ ÁN VAMOS STORE (`START HERE`)
+# TRUNG TÂM TÀI LIỆU BÁO CÁO ĐỒ ÁN VAMOS STORE (`report/`)
 
-Đây là trang bắt đầu chính thức dành cho sinh viên và giảng viên tra cứu bộ hồ sơ **ASM**, hồ sơ **Phân tích & Thiết kế Hệ thống**, và liên kết tới hồ sơ **Cơ sở dữ liệu** của dự án **VAMOS STORE**.
-
----
-
-## 1. BẠN CẦN TÌM GÌ?
-
-| Mục tiêu tra cứu | Tài liệu chuẩn nên mở (`Final`) | Ghi chú |
-| :--- | :--- | :--- |
-| **1. Báo cáo ASM cần nộp** (Word & PDF) | [`ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf`](ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf) • [`.docx`](ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_FINAL.docx) | Bản chuẩn duy nhất xuất từ `BAO_CAO_ASM_MASTER.md` |
-| **2. Mã nguồn Markdown ASM** | [`ASM/SOURCE/BAO_CAO_ASM_MASTER.md`](ASM/SOURCE/BAO_CAO_ASM_MASTER.md) • [`chapters/`](ASM/SOURCE/chapters/) | 9 phần `01_front_matter` đến `09_references` |
-| **3. Báo cáo Phân tích & Thiết kế** | [`ANALYSIS_DESIGN/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf`](ANALYSIS_DESIGN/FINAL/BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.pdf) | Xem thêm chỉ mục tại [`ANALYSIS_DESIGN/README.md`](ANALYSIS_DESIGN/README.md) |
-| **4. Báo cáo CSDL & ERD 28 bảng** | [`docs/BAO_CAO_CSDL/README.md`](../docs/BAO_CAO_CSDL/README.md) • [`BAO_CAO_CSDL_VAMOS_STORE.pdf`](../docs/BAO_CAO_CSDL/BAO_CAO_CSDL_VAMOS_STORE.pdf) | Bản kiểm toán mới nhất SQL Server 2025 (`28` bảng / `233` cột) |
-| **5. Sơ đồ ERD toàn hệ thống (28 bảng)** | [`H17_ERD_FULL_ALL_TABLES.png`](../docs/BAO_CAO_CSDL/images/H17_ERD_FULL_ALL_TABLES.png) • [`ERD_TOAN_HE_THONG_DAY_DU.puml`](../docs/BAO_CAO_CSDL/diagrams/source/ERD_TOAN_HE_THONG_DAY_DU.puml) | Đầy đủ 28 bảng, 233 cột và 36 khóa ngoại |
-| **6. Data Dictionary (Từ điển dữ liệu)** | [`docs/BAO_CAO_CSDL/DATA_DICTIONARY.md`](../docs/BAO_CAO_CSDL/DATA_DICTIONARY.md) | Chi tiết từng cột, kiểu T-SQL, PK/FK/CHECK/Indexes |
-| **7. Hướng dẫn demo & trả lời phản biện** | [`ASM/QA/FINAL_QA_ISSUES.md`](ASM/QA/FINAL_QA_ISSUES.md) • [`VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md`](../docs/BAO_CAO_CSDL/VAMOS_STORE_HUONG_DAN_ON_VAN_DAP_CSDL.md) | Kèm checklist trước giờ bảo vệ |
-| **8. Kết quả kiểm thử & Bằng chứng** | [`ASM/EVIDENCE/REPORT_EVIDENCE_MAP.md`](ASM/EVIDENCE/REPORT_EVIDENCE_MAP.md) • [`docs/qa/VAMOS_FINAL_VALIDATION_AUDIT.md`](../docs/qa/VAMOS_FINAL_VALIDATION_AUDIT.md) | Phân định rõ Unit / Integration / E2E / `NOT VERIFIED` |
-| **9. Bản ASM cũ & Tài liệu lịch sử (Archive)** | [`ASM/ARCHIVE/`](ASM/ARCHIVE/) • [`Bao_cao_ASM_VAMOS_STORE_FINAL.pdf`](ASM/ARCHIVE/Bao_cao_ASM_VAMOS_STORE_FINAL.pdf) | Bảo toàn bản ASM cũ (`.docx`, `.pdf`, `.html`, `.md`) để đối chiếu/khôi phục |
+> Mở file này để tra cứu mọi **Báo cáo ASM**, **Báo cáo CSDL**, **Nguồn biên soạn** và **Hình ảnh/Sơ đồ**. Toàn bộ ảnh và nguồn sơ đồ nằm tập trung tại [`ASSETS/ASSET_INDEX.md`](ASSETS/ASSET_INDEX.md).
 
 ---
 
-## 2. CẤU TRÚC THƯ MỤC `report/`
+## 1. Tra cứu Nhanh theo Mục tiêu
+
+| Bạn muốn tìm | Đường dẫn chính thức | Tình trạng & Ghi chú |
+|---|---|---|
+| **Báo cáo ASM Chính thức (Nộp & Bảo vệ)** | [`ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_ERD_REDESIGNED.pdf`](ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_ERD_REDESIGNED.pdf) · [`.docx`](ASM/FINAL/Bao_cao_ASM_VAMOS_STORE_ERD_REDESIGNED.docx) | **FINAL ERD RELEASE – PASS** (`90` trang, `4` ERD Landscape mới `Hình 9–12`) |
+| **Chỉ mục chi tiết khu vực ASM** | [`ASM/README.md`](ASM/README.md) | Phân rõ `FINAL/`, `WORKING/`, `SOURCE/`, `ARCHIVE/` |
+| **Báo cáo CSDL Chính thức (`FINAL`)** | [`CSDL/FINAL/BAO_CAO_CSDL_VAMOS_STORE_FINAL.pdf`](CSDL/FINAL/BAO_CAO_CSDL_VAMOS_STORE_FINAL.pdf) · [`.docx`](CSDL/FINAL/BAO_CAO_CSDL_VAMOS_STORE_FINAL.docx) | **FINAL (`64` trang, PASS 64/64)** — Đồng bộ hoàn toàn `29 bảng / 248 cột / 49 PK-UQ / 37 FK / 60 CHECK / 68 Indexes (8 Filtered) / 10 Migrations` + 17 hình mới |
+| **Chỉ mục chi tiết khu vực CSDL** | [`CSDL/README.md`](CSDL/README.md) | Chứa Data Dictionary 29 bảng, kiểm chứng SQL Server, đối chiếu ERD & bản cũ 28 bảng |
+| **Toàn bộ Hình ảnh, Sơ đồ `.puml/.svg/.png`, Screenshot** | [`ASSETS/ASSET_INDEX.md`](ASSETS/ASSET_INDEX.md) | Danh mục đầy đủ ASM (`architecture`, `use-case`, `activity`, `erd`, `sitemap`, `screenshots`), CSDL & `SHARED/logos/` |
+| **Slide PowerPoint Bảo vệ (15 slide)** | [`presentation/rebuilt/VAMOS_STORE_FINAL_PRESENTATION.pptx`](../presentation/rebuilt/VAMOS_STORE_FINAL_PRESENTATION.pptx) · [`.pdf`](../presentation/rebuilt/VAMOS_STORE_FINAL_PRESENTATION.pdf) | Kèm [`SPEAKER_NOTES.md`](../presentation/rebuilt/SPEAKER_NOTES.md) |
+| **Bộ câu hỏi & Kịch bản Demo Bảo vệ** | [`DEFENSE_KIT/FILE_INDEX.md`](../DEFENSE_KIT/FILE_INDEX.md) | Bộ ôn vấn đáp & demo JAV102 / SOF309 |
+| **Chỉ mục Tài liệu Kỹ thuật (`docs/`)** | [`docs/PROJECT_DOCUMENTATION_INDEX.md`](../docs/PROJECT_DOCUMENTATION_INDEX.md) | Cầu nối từ báo cáo sang tài liệu kiến trúc, SePay, VAMOS CLUB, QA |
+
+---
+
+## 2. Cấu trúc Thư mục Chuẩn Sau Tổ chức
 
 ```text
 report/
-├── README.md                          # Trang bắt đầu (file này)
-├── DOCUMENTATION_INDEX.md             # Bảng kiểm kê Final / Reference / Historical
+├── README.md                          # Trang điều hướng trung tâm này
+├── WORKSPACE_MIGRATION_PLAN.md        # Kế hoạch kiểm kê Giai đoạn 1
+├── WORKSPACE_ORGANIZATION_REPORT.md   # Báo cáo nghiệm thu Giai đoạn 2
 ├── ASM/
-│   ├── FINAL/                         # Bản DOCX & PDF ASM chuẩn duy nhất
-│   ├── SOURCE/                        # BAO_CAO_ASM_MASTER.md, bìa & 9 chương nguồn
-│   ├── EVIDENCE/                      # Bản đồ chứng cứ kiểm thử & đối chiếu code
-│   ├── QA/                            # Hồ sơ kiểm toán & hướng dẫn phản biện ASM
-│   └── ARCHIVE/                       # Các bản HTML/audit lịch sử
-├── ANALYSIS_DESIGN/
-│   ├── README.md                      # Chỉ mục hồ sơ Phân tích & Thiết kế
-│   ├── FINAL/                         # BAO_CAO_PHAN_TICH_VA_THIET_KE_VAMOS_STORE.docx/.pdf
-│   └── SOURCE/                        # Bản Markdown, HTML, bìa & danh mục sơ đồ
-├── HO_SO_BAO_CAO_PHAN_TICH_THIET_KE_VAMOS_STORE/
-├── images/                            # 24 ảnh sơ đồ & UI dùng trong ASM
-└── analysis_design_images/            # Bộ ảnh dùng trong báo cáo Phân tích Thiết kế
+│   ├── README.md
+│   ├── FINAL/                         # Duy nhất Bao_cao_ASM_VAMOS_STORE_ERD_REDESIGNED.{docx,pdf} + audit ERD
+│   ├── WORKING/                       # Bản đang soạn/chờ nghiệm thu
+│   ├── SOURCE/                        # BAO_CAO_ASM_MASTER.md, chapters/, bìa, QA/, EVIDENCE/
+│   └── ARCHIVE/                       # Các phiên bản ASM trước (Release Candidate, Remediated, Activity Revised, Legacy Final, PTTK 21/11)
+├── CSDL/
+│   ├── README.md
+│   ├── FINAL/                         # Duy nhất BAO_CAO_CSDL_VAMOS_STORE_FINAL.{docx,pdf} (64p, 29 bảng)
+│   ├── WORKING/                       # Trống sạch sau khi xuất bản FINAL
+│   ├── SOURCE/                        # BAO_CAO_CSDL_VAMOS_STORE.md, DATA_DICTIONARY.md, tài liệu đối chiếu & ôn vấn đáp
+│   ├── DIAGRAMS/                      # Chỉ mục mã nguồn PlantUML CSDL
+│   └── ARCHIVE/                       # 20261201_28_tables/ (57p) & 20261213_sync_draft/ (61p)
+└── ASSETS/
+    ├── ASSET_INDEX.md                 # Chỉ mục tất cả ảnh & sơ đồ
+    ├── ASM/                           # diagrams/{architecture,use-case,activity,erd,sitemap}, screenshots/, reference/
+    ├── CSDL/                          # erd/, diagrams/, reference/
+    └── SHARED/logos/                  # Logo & khung viền FPT Polytechnic
 ```
+
+---
+
+## 3. Kho Bài tập & Gói Nộp Đã Đóng Băng (`Q4 — Giữ nguyên`)
+
+- **Gói nộp LMS (`15/12/2026`):** [`submission/`](../submission/) (`JAV102_FINAL_SUBMISSION.zip`, `CSDL_FINAL_SUBMISSION.zip`, `SOF309_FINAL_SUBMISSION.zip`) — giữ nguyên trạng thái, không chỉnh sửa.
+- **Thư viện lưu trữ theo môn:** [`SCHOOL_SUBJECTS/`](../SCHOOL_SUBJECTS/) — giữ nguyên để tra cứu lịch sử phân loại 3 môn.
+- **Kho sao lưu trước các đợt sửa:** [`backups/`](../backups/) — giữ nguyên đầy đủ checksum & rollback manifests.

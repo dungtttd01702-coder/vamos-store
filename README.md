@@ -206,9 +206,11 @@ npm run test:browser
 
 ## 10. Tài Liệu Dự Án
 
+- **Trung tâm báo cáo & hình ảnh (`report/`):** [report/README.md](report/README.md) • [report/ASSETS/ASSET_INDEX.md](report/ASSETS/ASSET_INDEX.md)
+- **Chỉ mục cầu nối tài liệu (`docs/` ↔ `report/`):** [docs/PROJECT_DOCUMENTATION_INDEX.md](docs/PROJECT_DOCUMENTATION_INDEX.md)
 - **Chỉ mục toàn bộ tài liệu:** [docs/DOCUMENTATION_INDEX.md](docs/DOCUMENTATION_INDEX.md)
 - **Tổng quan thư mục tài liệu:** [docs/README.md](docs/README.md)
 - **Hướng dẫn kỹ thuật SePay & Payment Expiration:** [docs/SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md](docs/SEPAY_PAYMENT_AND_EXPIRATION_GUIDE.md)
 - **Báo cáo nghiệm thu SePay:** [docs/SEPAY_FINAL_ACCEPTANCE_REPORT.md](docs/SEPAY_FINAL_ACCEPTANCE_REPORT.md)
-- **Từ điển dữ liệu (29 bảng / 248 cột):** [docs/BAO_CAO_CSDL/DATA_DICTIONARY.md](docs/BAO_CAO_CSDL/DATA_DICTIONARY.md)
+- **Từ điển dữ liệu (29 bảng / 248 cột):** [report/CSDL/SOURCE/DATA_DICTIONARY.md](report/CSDL/SOURCE/DATA_DICTIONARY.md)
 - **Báo cáo kiểm toán đồng bộ tài liệu:** [docs/DOCUMENTATION_AUDIT_REPORT.md](docs/DOCUMENTATION_AUDIT_REPORT.md)
