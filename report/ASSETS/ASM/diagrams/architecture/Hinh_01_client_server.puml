@@ -1,0 +1,29 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ranksep 110
+skinparam nodesep 70
+skinparam ArrowColor #1E293B
+skinparam ArrowThickness 2
+skinparam RectangleBorderColor #1E3A5F
+skinparam RectangleBackgroundColor #F8FAFC
+skinparam DatabaseBorderColor #1E3A5F
+skinparam DatabaseBackgroundColor #EFF6FF
+
+title Hình 1: Mô hình Client - Server VAMOS STORE (Node.js & SQL Server)
+
+left to right direction
+
+rectangle "1. Tầng Máy khách (Client)\n• Trình duyệt Web / Mobile\n• HTML / CSS (Tailwind) & JS\n• Gửi HTTP / HTTPS Request\n• Nhận giao diện SSR (Pug)" as Client
+
+rectangle "2. Tầng Máy chủ (Node.js / Express)\n• server.js & src/app.js\n• 12 Route Modules + index.js\n• Security Headers, Session, CSRF\n• Controllers & Domain Services\n• Workers (SePay & Loyalty)" as Server
+
+database "3. Tầng Dữ liệu\nMicrosoft SQL Server 2025\n• Driver: mssql (Connection Pool)\n• 29 bảng / 248 cột / 37 FK\n• 10 Migrations (001–010)\n• Transaction (UPDLOCK, ROWLOCK)" as DB
+
+Client <--> Server : "HTTP / HTTPS Request\n& Pug SSR HTML / JSON"
+Server <--> DB : "SQL Tham số hóa (mssql Pool)\n& Recordset / Transaction"
+@enduml

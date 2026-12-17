@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam ArrowColor #1E293B
+skinparam ArrowThickness 1.8
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #1E293B
+skinparam ActivityBorderThickness 1.5
+skinparam ActivityFontColor #0F172A
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #1E293B
+skinparam ActivityDiamondBorderThickness 1.5
+skinparam ActivityDiamondFontColor #0F172A
+
+title Hình 15: Đặt hàng COD và Chuyển khoản SePay (UC07)
+
+start
+:Khách hàng từ giỏ hàng nhấn Thanh toán;
+:Chọn địa chỉ nhận hàng và nhập mã giảm giá (nếu có);
+:Chọn phương thức (COD hoặc Chuyển khoản SePay QR);
+:Nhấn Xác nhận đặt hàng;
+if (Tồn kho và điều kiện đơn/voucher hợp lệ?) then (Có)
+  :Tạo đơn hàng mới và trừ tồn kho sản phẩm;
+  if (Chọn Chuyển khoản SePay QR?) then (Có)
+    :Hiển thị mã QR thanh toán và chờ xác nhận giao dịch;
+  else (Không - COD)
+    :Hiển thị trang đặt hàng thành công;
+  endif
+else (Không)
+  :Thông báo lỗi để khách kiểm tra lại;
+endif
+stop
+@enduml

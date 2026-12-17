@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam ArrowColor #1E293B
+skinparam ArrowThickness 1.8
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #1E293B
+skinparam ActivityBorderThickness 1.5
+skinparam ActivityFontColor #0F172A
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #1E293B
+skinparam ActivityDiamondBorderThickness 1.5
+skinparam ActivityDiamondFontColor #0F172A
+
+title Hình 17: Hủy đơn hàng và Hoàn kho tự động (UC09, UC10)
+
+start
+:Khách hàng hoặc Quản trị viên gửi yêu cầu hủy đơn;
+:Kiểm tra quyền, trạng thái đơn và tình trạng thanh toán;
+if (Đơn có đủ điều kiện hủy?) then (Có)
+  :Cập nhật trạng thái đơn sang Đã hủy (một lần duy nhất);
+  :Tự động hoàn tồn kho sản phẩm và khôi phục mã giảm giá;
+  :Lưu lịch sử thay đổi trạng thái và thông báo thành công;
+else (Không)
+  :Từ chối hủy đơn (do sai trạng thái hoặc đã thanh toán chuyển khoản);
+endif
+stop
+@enduml

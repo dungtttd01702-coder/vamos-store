@@ -1,0 +1,157 @@
+@startuml ERD_GIO_HANG_DON_HANG_SEPAY
+!theme plain
+title Hình 11: Sơ đồ ERD phân hệ Giỏ hàng, Voucher, Đơn hàng & SePay (9 bảng)
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 11
+
+package "Thực thể tham chiếu liên nhóm" #F8FAFC {
+  entity "users (Tham chiếu Nhóm 1)" as stub_users #F8FAFC {
+    * id : INT [ID]
+    * full_name : NVARCHAR(100)
+    * email : NVARCHAR(150)
+  }
+  entity "products (Tham chiếu Nhóm 2)" as stub_products #F8FAFC {
+    * id : INT [ID]
+    * product_code : NVARCHAR(50)
+    * name : NVARCHAR(200)
+  }
+  entity "product_variants (Tham chiếu N2)" as stub_product_variants #F8FAFC {
+    * id : INT [ID]
+    * sku : NVARCHAR(100)
+    * stock_quantity : INT >= 0
+  }
+}
+
+package "4. Giỏ hàng, Wishlist, Voucher, Đơn hàng & Thanh toán SePay (9 bảng chính — đầy đủ 100% cột & Migration 010)" #FFF1F2 {
+  entity "carts" as carts {
+    * id : INT <<PK, IDENTITY>>
+    * user_id : INT <<FK, UQ>>
+    * created_at : DATETIME2
+    * updated_at : DATETIME2
+  }
+  entity "cart_items" as cart_items {
+    * id : INT <<PK, IDENTITY>>
+    * cart_id : INT <<FK>>
+    * variant_id : INT <<FK>>
+    * quantity : INT
+    * created_at : DATETIME2
+    * updated_at : DATETIME2
+    -- UQ(cart_id, variant_id)
+  }
+  entity "wishlist_items" as wishlist_items {
+    * id : INT <<PK, IDENTITY>>
+    * user_id : INT <<FK>>
+    * product_id : INT <<FK>>
+    * created_at : DATETIME2
+    -- UQ(user_id, product_id)
+  }
+  entity "vouchers" as vouchers {
+    * id : INT <<PK, IDENTITY>>
+    * code : NVARCHAR(50) <<UQ>>
+    * name : NVARCHAR(100)
+    * discount_type : NVARCHAR(20)
+    * discount_value : DECIMAL(12,0)
+    * min_order_value : DECIMAL(12,0)
+    o max_discount_amount : DECIMAL(12,0)
+    * start_date : DATETIME2
+    * end_date : DATETIME2
+    * usage_limit : INT
+    * used_count : INT
+    * is_active : BIT
+    * created_at : DATETIME2
+    -- CK: percentage|fixed_amount|free_shipping; end_date >= start_date
+  }
+  entity "voucher_usages" as voucher_usages {
+    * id : INT <<PK, IDENTITY>>
+    * voucher_id : INT <<FK>>
+    * user_id : INT <<FK>>
+    * order_id : INT <<FK>>
+    * used_at : DATETIME2
+    -- UQ(voucher_id, user_id)
+  }
+  entity "orders" as orders {
+    * id : INT <<PK, IDENTITY>>
+    * order_code : NVARCHAR(50) <<UQ>>
+    * user_id : INT <<FK>>
+    * recipient_name_snapshot : NVARCHAR(100)
+    * recipient_phone_snapshot : NVARCHAR(20)
+    * delivery_address_snapshot : NVARCHAR(255)
+    * subtotal : DECIMAL(12,0)
+    * discount_amount : DECIMAL(12,0)
+    * shipping_fee : DECIMAL(12,0)
+    * total_amount : DECIMAL(12,0)
+    o voucher_id : INT <<FK>>
+    o voucher_code_snapshot : NVARCHAR(50)
+    * payment_method : NVARCHAR(20)
+    * payment_status : NVARCHAR(20)
+    * order_status : NVARCHAR(20)
+    o customer_note : NVARCHAR(500)
+    o admin_note : NVARCHAR(500)
+    * created_at : DATETIME2
+    * updated_at : DATETIME2
+    * shipping_discount_amount : DECIMAL(12,0)
+    o payment_code : NVARCHAR(32)
+    -- Filtered UQ(payment_code) WHERE payment_code IS NOT NULL
+    -- CK: shipping_discount_amount <= shipping_fee; payment=COD|BANK_TRANSFER
+  }
+  entity "sepay_transactions" as sepay_transactions {
+    * id : INT <<PK, IDENTITY>>
+    * sepay_transaction_id : BIGINT <<UQ>>
+    o order_id : INT <<FK>>
+    o gateway : NVARCHAR(100)
+    o account_number : NVARCHAR(50)
+    o payment_code : NVARCHAR(64)
+    o transfer_type : NVARCHAR(10)
+    o transfer_amount : DECIMAL(15,0)
+    o reference_code : NVARCHAR(100)
+    o transaction_date : DATETIME2
+    * raw_payload : NVARCHAR(MAX)
+    * processing_status : NVARCHAR(20)
+    o rejection_reason : NVARCHAR(255)
+    * created_at : DATETIME2
+    -- Filtered UQ(order_id) WHERE processing_status = 'PROCESSED'
+    -- CK: processing_status IN (PROCESSED|REJECTED|IGNORED)
+  }
+  entity "order_items" as order_items {
+    * id : INT <<PK, IDENTITY>>
+    * order_id : INT <<FK>>
+    * product_variant_id : INT <<FK>>
+    * product_name_snapshot : NVARCHAR(200)
+    * sku_snapshot : NVARCHAR(100)
+    * size_snapshot : NVARCHAR(20)
+    * color_snapshot : NVARCHAR(50)
+    * unit_price : DECIMAL(12,0)
+    * quantity : INT
+    * line_total : DECIMAL(12,0)
+  }
+  entity "order_status_histories" as order_status_histories {
+    * id : INT <<PK, IDENTITY>>
+    * order_id : INT <<FK>>
+    * changed_by : INT <<FK>>
+    o previous_status : NVARCHAR(50)
+    * new_status : NVARCHAR(50)
+    o note : NVARCHAR(255)
+    * created_at : DATETIME2
+  }
+}
+
+stub_users ||--o{ carts : "fk_carts_user"
+carts ||--o{ cart_items : "fk_cart_items_cart"
+stub_product_variants ||--o{ cart_items : "fk_cart_items_variant"
+stub_users ||--o{ orders : "fk_orders_user"
+vouchers ||--o{ orders : "fk_orders_voucher"
+orders ||--o{ order_items : "fk_order_items_order"
+stub_product_variants ||--o{ order_items : "fk_order_items_variant"
+orders ||--o{ order_status_histories : "fk_order_histories_order"
+stub_users ||--o{ order_status_histories : "fk_order_histories_user"
+orders ||--o{ sepay_transactions : "fk_sepay_transactions_order"
+stub_users ||--o{ wishlist_items : "fk_wishlist_items_user"
+stub_products ||--o{ wishlist_items : "fk_wishlist_items_product"
+vouchers ||--o{ voucher_usages : "FK_voucher_usages_voucher"
+stub_users ||--o{ voucher_usages : "FK_voucher_usages_user"
+orders ||--o{ voucher_usages : "FK_voucher_usages_order"
+@enduml

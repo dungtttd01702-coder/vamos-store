@@ -1,0 +1,34 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #0F2942
+skinparam ArrowThickness 1.8
+skinparam ParticipantBorderColor #1E3A5F
+skinparam ParticipantBackgroundColor #F8FAFC
+
+title Hình 3: Luồng xử lý một Request trong kiến trúc Hybrid MVC
+
+actor "Người dùng\n(Browser)" as Client
+participant "src/app.js\n(Session, CSRF)" as App
+participant "src/routes/\n(12 Modules)" as Router
+participant "Middlewares\n(auth / upload)" as MW
+participant "Controllers\n(Cart / Order...)" as Ctrl
+participant "Services / Repos\n(Order / Sepay...)" as Svc
+database "SQL Server\n(mssql Pool)" as DB
+
+Client -> App : 1. HTTP Request (GET / POST)
+App -> Router : 2. Kiểm tra Session & CSRF
+Router -> MW : 3. Kiểm tra RBAC (Customer / Admin)
+MW -> Ctrl : 4. Điều phối vào Controller
+Ctrl -> Svc : 5. Gọi Service / Repository (nếu có)
+Svc -> DB : 6. Mở Transaction (UPDLOCK, ROWLOCK)\nvà chạy SQL tham số hóa
+DB --> Svc : 7. Trả Recordset / Commit
+Svc --> Ctrl : 8. Trả kết quả nghiệp vụ
+Ctrl --> Router : 9. Trả dữ liệu / Kết xuất View
+Router --> App : 10. Trả Pug HTML / JSON
+App --> Client : 11. Gửi HTTP Response
+@enduml

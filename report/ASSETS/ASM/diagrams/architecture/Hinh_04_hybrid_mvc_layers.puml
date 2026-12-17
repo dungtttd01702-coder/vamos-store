@@ -1,0 +1,58 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ranksep 40
+skinparam nodesep 24
+skinparam ArrowColor #1E3A5F
+skinparam ArrowThickness 1.6
+skinparam PackageBorderColor #475569
+skinparam PackageBackgroundColor #F8FAFC
+skinparam RectangleBorderColor #1E3A5F
+skinparam RectangleBackgroundColor #FFFFFF
+
+title Cấu trúc tầng thực tế (Hybrid MVC) trong VAMOS STORE
+
+top to bottom direction
+
+package "Tầng Giao diện (src/views/)" {
+  rectangle "45 mẫu Pug SSR (Guest / Customer / Admin) + Tailwind CSS + main.js" as Views
+}
+
+package "Tầng Định tuyến & Bảo vệ" {
+  rectangle "src/app.js + src/routes/ (12 modules + index.js)\nauth.middleware.js | csrf.middleware.js | rateLimit.middleware.js | error.middleware.js" as Routing
+}
+
+package "Tầng Điều phối" {
+  rectangle "Nhánh 3 tầng chuẩn\nHomeController | ProductController\nWishlistController" as C4
+  rectangle "Nhánh qua Service\nLoyaltyController\nSepayController" as C3
+  rectangle "Nhánh hỗn hợp (Service + DB)\nCheckoutController\nAccountController | AdminController" as C2
+  rectangle "Nhánh 2 tầng (DB trực tiếp)\nAuthController\nCartController" as C1
+}
+
+package "Tầng Nghiệp vụ & Kho dữ liệu (Services & Repositories)" {
+  rectangle "src/workers/\nsepayExpirationWorker.js\nloyaltyWorker.js" as Workers
+  rectangle "src/services/\nProductService | WishlistService | OrderService\nSepayService | LoyaltyService | ReviewService" as Services
+  rectangle "src/models/repositories/\nProductRepository | WishlistRepository" as Repos
+}
+
+database "Microsoft SQL Server (src/config/database.js — mssql)\n29 bảng | 248 cột | 37 FK | 10 Migrations (001–010)\nCô lập môi trường test: db-guard.js" as DB
+
+Views --> Routing : "HTTP Form / Fetch"
+Routing --> C4
+Routing --> C3
+Routing --> C2
+Routing --> C1
+C4 --> Services
+C3 --> Services
+C2 --> Services
+C2 --> DB : "query() / getPool()"
+C1 --> DB : "query() / getPool()"
+Workers --> Services
+Services --> Repos
+Services --> DB : "Service SQL"
+Repos --> DB : "Repository SQL"
+@enduml

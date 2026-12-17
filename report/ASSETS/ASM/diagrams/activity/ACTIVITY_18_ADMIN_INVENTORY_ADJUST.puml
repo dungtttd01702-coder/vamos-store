@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam ArrowColor #1E293B
+skinparam ArrowThickness 1.8
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #1E293B
+skinparam ActivityBorderThickness 1.5
+skinparam ActivityFontColor #0F172A
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #1E293B
+skinparam ActivityDiamondBorderThickness 1.5
+skinparam ActivityDiamondFontColor #0F172A
+
+title Hình 18: Quản lý và điều chỉnh tồn kho Admin (UC11)
+
+start
+:Quản trị viên mở trang Quản lý kho;
+:Chọn biến thể sản phẩm (SKU, Size, Màu) cần điều chỉnh;
+:Nhập số lượng thay đổi (+/-) và lý do điều chỉnh bắt buộc;
+if (Số lượng thay đổi khác 0, có lý do và tồn kho mới >= 0?) then (Có)
+  :Cập nhật số lượng tồn kho mới một cách an toàn;
+  :Lưu lịch sử biến động tồn kho kèm lý do;
+else (Không)
+  :Thông báo lỗi để quản trị viên nhập lại;
+endif
+stop
+@enduml

@@ -1,0 +1,48 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #2563EB
+skinparam ActorBorderColor #1E293B
+skinparam ActorBackgroundColor #F8FAFC
+skinparam UsecaseBorderColor #2563EB
+skinparam UsecaseBackgroundColor #EFF6FF
+skinparam RectangleBorderColor #64748B
+
+title Hình 6: Sơ đồ Use Case Đặt hàng & Đơn hàng (UC07–UC10, UC18)
+
+left to right direction
+
+actor "Khách hàng\n(Customer)" as Customer
+actor "SePay Webhook" as SePay
+actor "Quản trị viên\n(Admin)" as Admin
+
+rectangle "Phân hệ Đơn hàng & Thanh toán (UC07, UC08, UC09, UC10, UC18)" {
+  usecase "UC07: Đặt hàng (COD & SePay)" as UC07
+  usecase "Chọn địa chỉ & Áp mã Voucher" as UC_Addr
+  usecase "Trừ tồn kho theo Transaction" as UC_Stock
+  usecase "Thanh toán Chuyển khoản SePay QR" as UC_QR
+  usecase "UC08: Tra cứu & theo dõi đơn" as UC08
+  usecase "UC09: Hủy đơn hàng (PENDING)" as UC09
+  usecase "Hoàn tồn kho & Voucher 1 lần" as UC_Restock
+  usecase "UC10: Duyệt & cập nhật trạng thái đơn" as UC10
+  usecase "UC18: Tự hủy đơn QR quá hạn 15 phút" as UC18
+
+  UC07 ..> UC_Addr : <<include>>
+  UC07 ..> UC_Stock : <<include>>
+  UC07 <.. UC_QR : <<extend>>
+  UC08 <.. UC09 : <<extend>>
+  UC09 ..> UC_Restock : <<include>>
+  UC18 ..> UC_Restock : <<include>>
+}
+
+Customer --> UC07
+Customer --> UC08
+Customer --> UC09
+SePay --> UC_QR : "Xác nhận PAID"
+Admin --> UC10
+Admin --> UC18 : "Đối soát giao dịch muộn"
+@enduml

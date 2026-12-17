@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam ArrowColor #1E293B
+skinparam ArrowThickness 1.8
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #1E293B
+skinparam ActivityBorderThickness 1.5
+skinparam ActivityFontColor #0F172A
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #1E293B
+skinparam ActivityDiamondBorderThickness 1.5
+skinparam ActivityDiamondFontColor #0F172A
+
+title Hình 13: Đăng ký và Đăng nhập tài khoản (UC01, UC02)
+
+start
+:Người dùng chọn Đăng ký (UC01) hoặc Đăng nhập (UC02);
+if (Chọn Đăng ký?) then (Có)
+  :Nhập họ tên, email, số điện thoại và mật khẩu;
+else (Không)
+  :Nhập email và mật khẩu;
+endif
+:Hệ thống kiểm tra thông tin hợp lệ và xác thực;
+if (Thông tin hợp lệ?) then (Có)
+  :Lưu tài khoản mới (nếu đăng ký) và gộp giỏ hàng (nếu có);
+  :Điều hướng vào Trang chủ hoặc Trang quản trị theo vai trò;
+else (Không)
+  :Hiển thị thông báo lỗi cho người dùng;
+endif
+stop
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam ArrowColor #1E293B
+skinparam ArrowThickness 1.8
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #1E293B
+skinparam ActivityBorderThickness 1.5
+skinparam ActivityFontColor #0F172A
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #1E293B
+skinparam ActivityDiamondBorderThickness 1.5
+skinparam ActivityDiamondFontColor #0F172A
+
+title Hình 14: Quản lý giỏ hàng (UC06)
+
+start
+:Khách hàng xem sản phẩm hoặc mở trang Giỏ hàng;
+if (Thêm mới hay Sửa / Xóa trong giỏ?) then (Thêm mới)
+  :Chọn Size, Màu, số lượng (1–10) và nhấn Thêm vào giỏ;
+else (Sửa / Xóa)
+  :Thay đổi số lượng (1–10) hoặc chọn Xóa sản phẩm khỏi giỏ;
+endif
+if (Còn đủ tồn kho và trong giới hạn 10 đôi/mặt hàng?) then (Có)
+  :Cập nhật giỏ hàng và tính lại tổng tiền tạm tính;
+else (Không)
+  :Thông báo hết hàng hoặc vượt giới hạn cho phép;
+endif
+stop
+@enduml

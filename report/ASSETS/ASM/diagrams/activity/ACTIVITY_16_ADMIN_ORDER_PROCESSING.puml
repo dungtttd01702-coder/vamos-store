@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam ArrowColor #1E293B
+skinparam ArrowThickness 1.8
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #1E293B
+skinparam ActivityBorderThickness 1.5
+skinparam ActivityFontColor #0F172A
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #1E293B
+skinparam ActivityDiamondBorderThickness 1.5
+skinparam ActivityDiamondFontColor #0F172A
+
+title Hình 16: Xử lý và cập nhật trạng thái đơn hàng Admin (UC10)
+
+start
+:Quản trị viên mở danh sách và chọn đơn hàng cần xử lý;
+:Chọn trạng thái tiếp theo (Xác nhận / Đóng gói / Giao / Hoàn tất);
+:Kiểm tra quy trình chuyển trạng thái và trạng thái thanh toán;
+if (Đúng quy trình và đã thanh toán nếu là đơn chuyển khoản?) then (Có)
+  :Cập nhật trạng thái đơn hàng mới và lưu lịch sử;
+  :Ghi nhận đã thu tiền (nếu COD hoàn tất) và cộng điểm thưởng;
+else (Không)
+  :Thông báo từ chối cập nhật và giữ nguyên trạng thái cũ;
+endif
+stop
+@enduml

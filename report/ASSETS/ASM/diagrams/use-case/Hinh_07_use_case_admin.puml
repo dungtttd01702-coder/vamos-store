@@ -1,0 +1,60 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ranksep 45
+skinparam nodesep 20
+skinparam ArrowColor #2563EB
+skinparam ActorBorderColor #1E293B
+skinparam ActorBackgroundColor #F8FAFC
+skinparam UsecaseBorderColor #2563EB
+skinparam UsecaseBackgroundColor #EFF6FF
+skinparam RectangleBorderColor #64748B
+
+title Hình 7: Sơ đồ Use Case chi tiết Phân hệ Quản trị Admin (UC10–UC14, UC16, UC18)
+
+left to right direction
+
+actor "Quản trị viên\n(Admin)" as Admin
+
+rectangle "Phân hệ Quản trị & Vận hành (VAMOS STORE)" {
+  usecase "UC10: Xử lý &\ncập nhật đơn hàng" as UC10
+  usecase "Kiểm tra PAID\nvới SePay" as M1
+  usecase "Hủy nội bộ\n& Hoàn kho" as M2
+
+  usecase "UC11: Quản lý\ntồn kho" as UC11
+  usecase "Cảnh báo tồn\nthấp (<= 5)" as I1
+  usecase "Điều chỉnh kho\n& Thẻ kho" as I2
+
+  usecase "UC12: Quản lý Sản phẩm,\nDanh mục, Brand & Banner" as UC12
+  usecase "Danh mục &\nThương hiệu" as P1
+  usecase "Sản phẩm &\nBiến thể SKU" as P2
+  usecase "Banner slider\ntrang chủ" as P3
+
+  usecase "UC13: Quản lý\nmã giảm giá" as UC13
+  usecase "UC14: Báo cáo &\nKPI Dashboard" as UC14
+  usecase "UC16: Quản lý\ntài khoản khách" as UC16
+  usecase "UC18: Đối soát SePay\nđến muộn" as UC18
+
+  UC10 .down.> M1 : <<include>>
+  UC10 <.up. M2 : <<extend>>
+  UC11 .down.> I1 : <<include>>
+  UC11 <.up. I2 : <<extend>>
+  UC12 <.right. P1 : <<extend>>
+  UC12 <.right. P2 : <<extend>>
+  UC12 <.right. P3 : <<extend>>
+  P1 -[hidden]down-> P2
+  P2 -[hidden]down-> P3
+}
+
+Admin --> UC10
+Admin --> UC11
+Admin --> UC12
+Admin --> UC13
+Admin --> UC14
+Admin --> UC16
+Admin --> UC18
+@enduml

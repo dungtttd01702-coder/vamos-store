@@ -1,0 +1,115 @@
+@startuml ERD_DANH_MUC_SAN_PHAM_KHO
+!theme plain
+title Hình 10: Sơ đồ ERD phân hệ Sản phẩm, Kho hàng và Banner (9 bảng)
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 11
+
+package "2. Danh mục & Sản phẩm (7 bảng chính)" #ECFDF5 {
+  entity "categories" as categories {
+    * id : INT <<PK, IDENTITY>>
+    * name : NVARCHAR(100)
+    * slug : NVARCHAR(120) <<UQ>>
+    o description : NVARCHAR(MAX)
+    * is_active : BIT
+    * created_at : DATETIME2
+  }
+  entity "brands" as brands {
+    * id : INT <<PK, IDENTITY>>
+    * name : NVARCHAR(100)
+    * slug : NVARCHAR(120) <<UQ>>
+    o description : NVARCHAR(MAX)
+    * created_at : DATETIME2
+  }
+  entity "sizes" as sizes {
+    * id : INT <<PK, IDENTITY>>
+    * size_name : NVARCHAR(20) <<UQ>>
+    * display_order : INT
+  }
+  entity "colors" as colors {
+    * id : INT <<PK, IDENTITY>>
+    * color_name : NVARCHAR(50) <<UQ>>
+    o hex_code : NVARCHAR(10)
+  }
+  entity "products" as products {
+    * id : INT <<PK, IDENTITY>>
+    * category_id : INT <<FK>>
+    o brand_id : INT <<FK>>
+    * product_code : NVARCHAR(50) <<UQ>>
+    * name : NVARCHAR(200)
+    * slug : NVARCHAR(255) <<UQ>>
+    o description : NVARCHAR(MAX)
+    * gender_target : NVARCHAR(20)
+    * base_price : DECIMAL(12,0)
+    o sale_price : DECIMAL(12,0)
+    * status : NVARCHAR(20)
+    * created_at : DATETIME2
+    * updated_at : DATETIME2
+    -- CK: base_price >= 0; sale_price IS NULL OR sale_price < base_price
+  }
+  entity "product_images" as product_images {
+    * id : INT <<PK, IDENTITY>>
+    * product_id : INT <<FK>>
+    * image_url : NVARCHAR(1000)
+    * is_primary : BIT
+    * display_order : INT
+    -- Filtered UQ(product_id) WHERE is_primary = 1
+  }
+  entity "product_variants" as product_variants {
+    * id : INT <<PK, IDENTITY>>
+    * product_id : INT <<FK>>
+    * size_id : INT <<FK>>
+    * color_id : INT <<FK>>
+    * sku : NVARCHAR(100) <<UQ>>
+    * stock_quantity : INT
+    * status : NVARCHAR(20)
+    * created_at : DATETIME2
+    * updated_at : DATETIME2
+    -- UQ(product_id, size_id, color_id)
+    -- CK: stock_quantity >= 0
+  }
+}
+
+package "3. Kho hàng & Nội dung Trang chủ (2 bảng chính)" #F0F9FF {
+  entity "inventory_transactions" as inventory_transactions {
+    * id : INT <<PK, IDENTITY>>
+    * variant_id : INT <<FK>>
+    * user_id : INT <<FK>>
+    * old_quantity : INT
+    * new_quantity : INT
+    * change_quantity : INT
+    * reason : NVARCHAR(255)
+    * created_at : DATETIME2
+    -- CK: old_quantity >= 0 AND new_quantity >= 0; change_quantity <> 0
+  }
+  entity "banners" as banners {
+    * id : INT <<PK, IDENTITY>>
+    * title : NVARCHAR(150)
+    * image_url : NVARCHAR(1000)
+    o link_url : NVARCHAR(255)
+    * display_order : INT
+    * is_active : BIT
+    * created_at : DATETIME2
+  }
+}
+
+package "Tham chiếu ngoài phân hệ (không tính lặp vào 9 bảng)" #F8FAFC {
+  entity "users (Tham chiếu Nhóm 1)" as stub_users #F8FAFC {
+    * id : INT [ID]
+    * full_name : NVARCHAR(100)
+    * role : NVARCHAR(20)
+  }
+}
+
+product_variants ||--o{ inventory_transactions : "fk_inv_trans_variant"
+stub_users ||--o{ inventory_transactions : "fk_inv_trans_user"
+products ||--o{ product_images : "fk_product_images_product"
+categories ||--o{ products : "fk_products_category"
+brands ||--o{ products : "fk_products_brand"
+products ||--o{ product_variants : "fk_variants_product"
+sizes ||--o{ product_variants : "fk_variants_size"
+colors ||--o{ product_variants : "fk_variants_color"
+@enduml

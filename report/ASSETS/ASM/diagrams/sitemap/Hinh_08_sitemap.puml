@@ -1,0 +1,28 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #334155
+skinparam ArrowThickness 1.5
+skinparam RectangleBorderColor #1E3A5F
+skinparam RectangleBackgroundColor #F8FAFC
+
+title Hình 8: Sơ đồ điều hướng màn hình (Sitemap) thực tế VAMOS STORE
+
+top to bottom direction
+
+rectangle "Trang chủ (/)\n• Lookbook (/lookbook)\n• Danh mục (/categories)\n• Khuyến mãi (/promotions)\n• Giới thiệu (/about) & Chính sách (/policies/:type)" as Home
+
+rectangle "Mua sắm Công khai (Guest & Customer)\n• Cửa hàng & Lọc (/products)\n• Chi tiết & Biến thể (/products/:slug)\n• Giỏ hàng Session/DB (/cart)\n• Đăng nhập (/auth/login) & Đăng ký (/auth/register)" as Shop
+
+rectangle "Tài khoản & Thanh toán (Customer - requireCustomer)\n• Đặt hàng COD & SePay (/checkout)\n• Thanh toán SePay QR (/checkout/payment/:orderId)\n• Đặt hàng thành công (/checkout/success/:orderId)\n• Hồ sơ (/account/profile) & Sổ địa chỉ (/account/addresses)\n• Yêu thích (/account/wishlist)\n• Lịch sử & Chi tiết đơn + Review (/account/orders, /:id)\n• Trung tâm VAMOS CLUB (/account/rewards)" as CustomerArea
+
+rectangle "Cổng Quản trị (Admin - requireAdmin)\n• KPI Dashboard (/admin/dashboard)\n• Đơn hàng & Chi tiết (/admin/orders, /:id)\n• Sản phẩm & Biến thể (/admin/products)\n• Kho hàng & Lịch sử thẻ kho (/admin/inventory, /history)\n• Danh mục & Thương hiệu (/admin/categories)\n• Mã giảm giá (/admin/vouchers)\n• Khách hàng (/admin/customers) & Banners (/admin/banners)" as AdminArea
+
+Home --> Shop
+Shop --> CustomerArea : "Đăng nhập (CUSTOMER)"
+Home --> AdminArea : "Đăng nhập (ADMIN)"
+@enduml
