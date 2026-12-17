@@ -29,43 +29,47 @@ Truy vấn đọc trực tiếp từ `vamos_store_test_db` qua driver `mssql@12.
 
 ---
 
-## 3. Kết quả kiểm kê đối tượng vật lý trong `vamos_store_test_db`
+## 3. Kết quả kiểm kê đối tượng vật lý trong `vamos_store_test_db` (Ngày `2026-12-17`)
 
-So sánh kết quả đếm từ catalog hệ thống (`sys.*` trên bảng người dùng `is_ms_shipped = 0`) với tệp snapshot `database/mssql_schema.sql` và chuỗi migration `001`–`009`:
+So sánh kết quả đếm Read-Only từ catalog hệ thống (`sys.*` trên bảng người dùng `is_ms_shipped = 0`) với `database/mssql_schema.sql` và chuỗi migration `001`–`010`:
 
-| Chỉ số | Số lượng đo trong `vamos_store_test_db` | Khớp với Migrations `001–009` |
+| Chỉ số | Số lượng đo trong `vamos_store_test_db` | Khớp với Migrations `001–010` |
 | :--- | :---: | :---: |
-| Bảng (`sys.tables WHERE is_ms_shipped = 0`) | **28** | Khớp |
-| Cột (`sys.columns` JOIN `sys.tables`) | **233** | Khớp |
-| Khóa chính & Unique (`sys.key_constraints`) | **47** (`28 PK` + `19 UQ`) | Khớp |
-| Khóa ngoại (`sys.foreign_keys`) | **36** (`13 CASCADE`, `21 NO ACTION`, `2 SET NULL`; `36/36 ON UPDATE NO ACTION`) | Khớp |
-| Ràng buộc `CHECK` (`sys.check_constraints`) | **58** | Khớp |
-| Chỉ mục (`sys.indexes`) | **62** (`28 PK clustered` + `19 UQ constraint` + `6 filtered` + `9 secondary/unique`) | Khớp |
+| Bảng (`sys.tables WHERE is_ms_shipped = 0`) | **29** | Khớp |
+| Cột (`sys.columns` JOIN `sys.tables`) | **248** | Khớp (`mssql_schema.sql` 247 + Mig `008` `checksum`) |
+| Khóa chính & Unique (`sys.key_constraints`) | **49** (`29 PK` + `20 UQ`) | Khớp |
+| Khóa ngoại (`sys.foreign_keys`) | **37** (`13 CASCADE`, `22 NO ACTION`, `2 SET NULL`; `37/37 ON UPDATE NO ACTION`) | Khớp |
+| Ràng buộc `CHECK` (`sys.check_constraints`) | **60** | Khớp |
+| Ràng buộc `DEFAULT` (`sys.default_constraints`) | **80** | Khớp |
+| Chỉ mục (`sys.indexes`) | **68** (`29 PK clustered` + `20 UQ constraint` + `5 Filtered UQ` + `1 Unfiltered UQ` + `3 Filtered Non-UQ` + `10 Secondary`) | Khớp |
 
 ### 3.1. Xác minh lịch sử Migrations (`dbo.schema_migrations`)
 
 | ID | Phiên bản (`version`) | Tiền tố Checksum SHA-256 | Thời điểm áp dụng (`applied_at`) | Trạng thái |
 | :-: | :--- | :--- | :--- | :---: |
-| 1 | `001_initial_schema` | `1d9b3e61fec3...` | `2026-11-26T08:58:07.717Z` | **PASS** |
-| 2 | `002_add_filtered_indexes` | `bbe0a6a79558...` | `2026-11-26T08:58:07.786Z` | **PASS** |
-| 3 | `003_voucher_customer_usage` | `eeed106c41a5...` | `2026-11-26T08:58:07.927Z` | **PASS** |
-| 4 | `004_create_wishlist_items` | `179ac2b3bc48...` | `2026-11-26T08:58:07.967Z` | **PASS** |
-| 5 | `005_vamos_club_loyalty_system` | `2b36bdb6147b...` | `2026-11-26T08:58:08.164Z` | **PASS** |
-| 6 | `006_vamos_club_expiration_and_tier_cycle` | `d26996c68660...` | `2026-11-26T08:58:08.360Z` | **PASS** |
-| 7 | `007_vamos_club_true_free_shipping` | `92dd1fe5cbe3...` | `2026-11-26T08:58:08.448Z` | **PASS** |
-| 8 | `008_add_schema_migration_checksum` | `d890a2203984...` | `2026-11-26T08:58:08.463Z` | **PASS** |
-| 9 | `009_standardize_utc_timestamp_defaults` | `17660c955642...` | `2026-11-26T08:58:08.854Z` | **PASS** |
+| 1 | `001_initial_schema` | `1d9b3e61fec3...` | `2026-12-17T01:03:30.983Z` | **PASS** |
+| 2 | `002_add_filtered_indexes` | `bbe0a6a79558...` | `2026-12-17T01:03:31.010Z` | **PASS** |
+| 3 | `003_voucher_customer_usage` | `eeed106c41a5...` | `2026-12-17T01:03:31.062Z` | **PASS** |
+| 4 | `004_create_wishlist_items` | `179ac2b3bc48...` | `2026-12-17T01:03:31.095Z` | **PASS** |
+| 5 | `005_vamos_club_loyalty_system` | `2b36bdb6147b...` | `2026-12-17T01:03:31.220Z` | **PASS** |
+| 6 | `006_vamos_club_expiration_and_tier_cycle` | `d26996c68660...` | `2026-12-17T01:03:31.314Z` | **PASS** |
+| 7 | `007_vamos_club_true_free_shipping` | `92dd1fe5cbe3...` | `2026-12-17T01:03:31.371Z` | **PASS** |
+| 8 | `008_add_schema_migration_checksum` | `d890a2203984...` | `2026-12-17T01:03:31.387Z` | **PASS** |
+| 9 | `009_standardize_utc_timestamp_defaults` | `17660c955642...` | `2026-12-17T01:03:31.593Z` | **PASS** |
+| 10 | `010_add_sepay_bank_transfer` | `7530da0f65c5...` | `2026-12-17T01:03:31.704Z` | **PASS** |
 
-### 3.2. Xác minh 6 Filtered Indexes chuyên biệt trong SQL Server
+### 3.2. Xác minh 8 Filtered Indexes chuyên biệt trong SQL Server (`5` Unique + `3` Non-Unique)
 
-| Bảng | Tên Index | Loại | Biểu thức lọc (`filter_definition`) | Cột khóa / `INCLUDE` |
+| Bảng | Tên Index | Loại | Biểu thức lọc (`filter_definition`) | Mục đích nghiệp vụ / Hiệu năng |
 | :--- | :--- | :--- | :--- | :--- |
-| `addresses` | `uq_user_default_address` | `UNIQUE NONCLUSTERED` | `([is_default]=(1))` | `user_id` |
-| `product_images` | `uq_product_primary_image` | `UNIQUE NONCLUSTERED` | `([is_primary]=(1))` | `product_id` |
-| `point_transactions` | `uq_point_tx_idempotency` | `UNIQUE NONCLUSTERED` | `([idempotency_key] IS NOT NULL)` | `idempotency_key` |
-| `loyalty_point_batches` | `ix_point_batches_exp_due` | `NONCLUSTERED` | `([status]='ACTIVE')` | `expires_at, user_id, id` + `INC(remaining_points)` |
-| `loyalty_point_batches` | `ix_point_batches_fefo` | `NONCLUSTERED` | `([status]='ACTIVE')` | `user_id, expires_at, id` + `INC(remaining_points)` |
-| `user_points_wallets` | `ix_wallets_cycle_due` | `NONCLUSTERED` | `([cycle_end_at] IS NOT NULL)` | `cycle_end_at` + `INC(tier_code, cycle_anchor_at, cycle_number, cycle_start_at, qualifying_points_cycle)` |
+| `addresses` | `uq_user_default_address` | `UNIQUE NONCLUSTERED` | `([is_default]=(1))` | Mỗi user chỉ có tối đa 1 địa chỉ mặc định |
+| `product_images` | `uq_product_primary_image` | `UNIQUE NONCLUSTERED` | `([is_primary]=(1))` | Mỗi sản phẩm chỉ có tối đa 1 ảnh đại diện chính |
+| `orders` | `uq_orders_payment_code` | `UNIQUE NONCLUSTERED` | `([payment_code] IS NOT NULL)` | Đảm bảo mỗi mã `payment_code` ánh xạ 1-1 đơn hàng (`COD` được phép `NULL`) |
+| `sepay_transactions` | `uq_sepay_transactions_order_processed` | `UNIQUE NONCLUSTERED` | `([processing_status]='PROCESSED')` | Chốt cứng tối đa 1 giao dịch SePay thành công cho mỗi đơn hàng |
+| `point_transactions` | `uq_point_tx_idempotency` | `UNIQUE NONCLUSTERED` | `([idempotency_key] IS NOT NULL)` | Ngăn cộng/trừ điểm lặp lại khi retry yêu cầu |
+| `loyalty_point_batches` | `ix_point_batches_exp_due` | `NONCLUSTERED` | `([status]='ACTIVE')` | Covering Index hỗ trợ worker quét lô điểm hết hạn |
+| `loyalty_point_batches` | `ix_point_batches_fefo` | `NONCLUSTERED` | `([status]='ACTIVE')` | Covering Index trừ điểm theo thứ tự hết hạn sớm nhất (FEFO) |
+| `user_points_wallets` | `ix_wallets_cycle_due` | `NONCLUSTERED` | `([cycle_end_at] IS NOT NULL)` | Covering Index hỗ trợ quét chu kỳ xếp hạng 12 tháng |
 
 ---
 

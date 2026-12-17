@@ -281,7 +281,7 @@
 | 6 | `is_active` | `BIT` | NOT NULL | — | `1` | Trạng thái bật/tắt hiển thị banner (`1` = hiển thị). |
 | 7 | `created_at` | `DATETIME2` | NOT NULL | — | `sysutcdatetime()` | Thời điểm tạo banner (UTC). |
 
-## Nhóm 4 — Giỏ hàng, Yêu thích, Khuyến mãi & Đơn hàng COD (8 bảng)
+## Nhóm 4 — Giỏ hàng, Yêu thích, Khuyến mãi, Đơn hàng & SePay (`9` bảng gồm Bảng `13–20` và Bảng `29`)
 
 ### Bảng 13: `carts`
 
@@ -618,8 +618,8 @@
 
 ### Bảng 28: `schema_migrations`
 
-**Mô tả nghiệp vụ:** Nhật ký thực thi migration tuần tự (`001`–`009`) kèm SHA-256 `checksum` 64 ký tự (Migration `008`) chống sai lệch schema.
-- **Thống kê:** `5` cột | `2` PK/UQ constraints | `0` FK | `1` CHECK | `2` Indexes | Seed hiện có trong `vamos_store_test_db`: `9` dòng.
+**Mô tả nghiệp vụ:** Nhật ký thực thi migration tuần tự (`001`–`010`) kèm SHA-256 `checksum` 64 ký tự (Migration `008`) chống sai lệch schema.
+- **Thống kê:** `5` cột | `2` PK/UQ constraints | `0` FK | `1` CHECK | `2` Indexes | Seed hiện có trong `vamos_store_test_db`: `10` dòng.
 
 | # | Tên cột | Kiểu dữ liệu | Null | Ràng buộc & Khóa | Giá trị mặc định | Mô tả nghiệp vụ |
 | :-: | :--- | :--- | :-: | :--- | :--- | :--- |
@@ -635,7 +635,7 @@
 
 ---
 
-## Nhóm 7 — Thanh toán Chuyển khoản SePay & Đối soát (Migration `010`)
+### Nhóm 4 (Bổ sung Migration `010`) — Thanh toán Chuyển khoản SePay & Đối soát (`sepay_transactions`)
 
 ### Bảng 29: `sepay_transactions`
 
@@ -682,6 +682,6 @@
    - Một đơn `BANK_TRANSFER` có thể gắn với nhiều bản ghi trong `sepay_transactions` (ví dụ 1 lần chuyển thiếu tiền bị `REJECTED` + 1 lần chuyển đúng tiền được `PROCESSED`, hoặc 1 giao dịch đến muộn bị `LATE_PAYMENT_MANUAL_REVIEW`), và cũng có giao dịch `order_id = NULL` khi khách nhập sai mã thanh toán.
 4. **Cơ chế hết hạn đơn & Hoàn kho/Voucher:**
    - Không cần thêm cột `expires_at` mới vào `orders` để tránh thay đổi schema không cần thiết: hạn thanh toán được tính nhất quán bằng `DATEADD(MINUTE, SEPAY_PAYMENT_EXPIRE_MINUTES, orders.created_at)` so với `SYSUTCDATETIME()` của SQL Server.
-   - Worker `src/jobs/expireSePayOrders.js` dùng `sp_getapplock` (`VAMOS_SEPAY_EXPIRATION_WORKER_LOCK`) chống chạy trùng đa tiến trình và khóa từng đơn bằng `WITH (UPDLOCK, ROWLOCK)`, gọi `orderService._executeCancellation()` hoàn tồn kho + ghi `inventory_transactions` + giải phóng `voucher_usages` / `vouchers.used_count` / `voucher_redemptions` đúng 1 lần.
+   - Worker `src/workers/sepayExpirationWorker.js` (gọi job `src/jobs/expireSePayOrders.js`) dùng `sp_getapplock` (`VAMOS_SEPAY_EXPIRATION_WORKER_LOCK`) chống chạy trùng đa tiến trình và khóa từng đơn bằng `WITH (UPDLOCK, ROWLOCK)`, gọi `orderService._executeCancellation()` hoàn tồn kho + ghi `inventory_transactions` + giải phóng `voucher_usages` / `vouchers.used_count` / `voucher_redemptions` đúng 1 lần.
 5. **Xử lý giao dịch đến muộn (Late Payment):**
    - Giao dịch tiền thật gửi sau khi đơn hết hạn không bao giờ bị bỏ rơi: được lưu nguyên vẹn vào `sepay_transactions` (`processing_status = 'REJECTED'`, `rejection_reason = 'LATE_PAYMENT_MANUAL_REVIEW'`) kèm note `[SEPAY LATE PAYMENT]` trong `order_status_histories` để Admin đối soát thủ công.

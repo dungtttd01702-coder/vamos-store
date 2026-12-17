@@ -12,11 +12,11 @@ actor "Trình duyệt / Client" as Client
 package "Node.js Express Process (server.js -> src/app.js)" #F8FAFC {
   component "Middleware Stack\n(session MemoryStore, CSRF, Auth, i18n)" as MW
   component "Routes (src/routes/*.routes.js)" as Routes
-  component "Controllers (src/controllers/*.js)\nAuth, Admin, Cart, Account, Product, Checkout, Loyalty, Wishlist" as Ctrl
+  component "Controllers (src/controllers/*.js)\nAuth, Admin, Cart, Account, Product, Checkout, Sepay, Loyalty, Wishlist" as Ctrl
 
   package "Business & Repository Layer (Hybrid)" #EFF6FF {
     component "ProductRepository\nWishlistRepository\n(src/models/repositories/)" as Repo
-    component "Services (src/services/)\nOrderService, LoyaltyService,\nReviewService, WishlistService, ProductService" as Svc
+    component "Services (src/services/)\nOrderService, SepayService, LoyaltyService,\nReviewService, WishlistService, ProductService" as Svc
   }
 
   package "Database Infrastructure Layer" #ECFDF5 {
@@ -28,8 +28,8 @@ package "Node.js Express Process (server.js -> src/app.js)" #F8FAFC {
 }
 
 package "Background Worker & CLI Jobs (Tách biệt HTTP Server)" #FEFCE8 {
-  component "src/workers/loyaltyWorker.js\n+ src/jobs/processLoyaltyCycle.js\n(sp_getapplock Session Lock)" as Worker
-  component "database/init_mssql.js\n+ migrations/001..009.sql" as Migrator
+  component "src/workers/loyaltyWorker.js & sepayExpirationWorker.js\n+ src/jobs/ (sp_getapplock Session Lock)" as Worker
+  component "database/init_mssql.js\n+ migrations/001..010.sql" as Migrator
 }
 
 database "Microsoft SQL Server 2025\n(127.0.0.1:1433)\n- vamos_store_db (dev)\n- vamos_store_test_db (test)" as SQL

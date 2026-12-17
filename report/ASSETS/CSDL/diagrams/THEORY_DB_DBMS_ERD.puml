@@ -10,7 +10,7 @@ title MÔ HÌNH TƯƠNG TÁC ỨNG DỤNG - DBMS VÀ 3 MỨC TRỪU TƯỢNG ERD
 
 rectangle "1. Tầng Ứng dụng\n(Express Controller / Service / Repository)" as APP #EFF6FF
 rectangle "2. Hệ quản trị CSDL (DBMS)\nMicrosoft SQL Server 2025\n(Query Optimizer, Lock Manager, ACID Engine)" as DBMS #0F2942
-database "3. Dữ liệu vật lý (28 Bảng)\nusers, products, product_variants, orders..." as DB #ECFDF5
+database "3. Dữ liệu vật lý (29 Bảng)\nusers, products, product_variants, orders, sepay_transactions..." as DB #ECFDF5
 
 APP -right-> DBMS : "T-SQL + @param qua giao thức TDS (TCP/1433)"
 DBMS -right-> DB : "Quản lý lưu trữ, Index, FK, CHECK"

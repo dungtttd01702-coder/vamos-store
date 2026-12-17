@@ -10,7 +10,7 @@ skinparam ClassBorderColor #1E3A5F
 skinparam ClassBackgroundColor #FFFFFF
 skinparam ClassHeaderBackgroundColor #EFF6FF
 
-title SƠ ĐỒ ERD TỔNG QUAN HỆ THỐNG VAMOS STORE (6 NHÓM — 28 BẢNG THỰC TẾ)\nMicrosoft SQL Server 2025 RTM (27 Bảng Nghiệp vụ + 1 Bảng Quản trị Phiên bản Schema)
+title SƠ ĐỒ ERD TỔNG QUAN HỆ THỐNG VAMOS STORE (6 NHÓM — 29 BẢNG THỰC TẾ)\nMicrosoft SQL Server 2025 RTM (28 Bảng Nghiệp vụ + 1 Bảng Quản trị Phiên bản Schema)
 
 package "Nhóm 1. Tài khoản, Phân quyền & Địa chỉ (3 bảng)" #EFF6FF {
   entity "users" as users {
@@ -90,7 +90,7 @@ package "Nhóm 3. Kho hàng & Nội dung Trang chủ (2 bảng)" #F0F9FF {
   }
 }
 
-package "Nhóm 4. Giỏ hàng, Wishlist, Voucher & Đơn hàng (8 bảng)" #FFF1F2 {
+package "Nhóm 4. Giỏ hàng, Wishlist, Voucher, Đơn hàng & SePay (9 bảng)" #FFF1F2 {
   entity "carts" as carts {
     * id : INT <<PK>>
     * user_id : INT <<FK, UQ>>
@@ -120,6 +120,7 @@ package "Nhóm 4. Giỏ hàng, Wishlist, Voucher & Đơn hàng (8 bảng)" #FFF1
   entity "orders" as orders {
     * id : INT <<PK>>
     order_code : NVARCHAR(50) <<UQ>>
+    payment_code : NVARCHAR(32) <<Filtered UQ, NULL>>
     * user_id : INT <<FK>>
     voucher_id : INT <<FK, NULL>>
     shipping_discount_amount : DECIMAL(12,0)
@@ -135,6 +136,12 @@ package "Nhóm 4. Giỏ hàng, Wishlist, Voucher & Đơn hàng (8 bảng)" #FFF1
     * id : INT <<PK>>
     * order_id : INT <<FK>>
     * changed_by : INT <<FK>>
+  }
+  entity "sepay_transactions" as sepay_transactions {
+    * id : INT <<PK>>
+    sepay_transaction_id : BIGINT <<UQ>>
+    order_id : INT <<FK, NULL>>
+    processing_status : NVARCHAR(20)
   }
 }
 
@@ -214,6 +221,7 @@ product_variants ||--o{ order_items
 carts ||--o{ cart_items
 orders ||--o{ order_items
 orders ||--o{ order_status_histories
+orders |o--o{ sepay_transactions
 orders ||--o{ voucher_usages
 orders ||--o{ reviews
 vouchers |o--o{ orders
